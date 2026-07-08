@@ -431,7 +431,6 @@ const styles = {
     display:       'block',
     width:         '100%',
     padding:       '8px 14px',
-    borderTop:     `1px solid ${C.border}`,
     background:    'transparent',
     border:        'none',
     borderTop:     `1px solid ${C.border}`,

@@ -31,6 +31,9 @@ const shadowRoutes       = require('./customs/shadow/shadowRoutes')
 const onboardingRoutes   = require('./onboarding/onboardingRoutes')
 const auditRoutes        = require('./audit/auditRoutes')
 const reportingRoutes    = require('./reporting/reportingRoutes')
+const processingRoutes      = require('./processing/processingRoutes')
+const intelligenceRoutes    = require('./customs/intelligence/intelligenceRoutes')
+const { cleanupFile }       = require('./utils/cleanupFile')
 
 const app  = express()
 const PORT = process.env.PORT || 4000
@@ -74,6 +77,9 @@ app.use('/api/customs',         customsRoutes)
 app.use('/api/onboarding',      onboardingRoutes)
 app.use('/api/audit',           auditRoutes)
 app.use('/api/reporting',       reportingRoutes)
+app.use('/api/process',              processingRoutes)
+app.use('/api/customs/intelligence', intelligenceRoutes)
+app.use('/api/invoice',              require('./invoice/invoiceRoutes'))
 
 
 app.get('/api/onboarding/test', (req, res) => {
@@ -133,15 +139,16 @@ app.post('/api/extract', upload.single('file'), async (req, res) => {
 
     } else {
       // ── Unsupported type ──────────────────────────────────────────────
-      fs.unlinkSync(filePath)
+      // Cleanup after multer has fully written the file (stream is already closed)
+      await cleanupFile(filePath)
       return res.json({
         text: '',
         warning: `File type "${mimetype}" is not supported. Supported: PDF, DOCX, TXT, CSV, XML. Please paste the text manually.`
       })
     }
 
-    // Clean up temp file
-    fs.unlinkSync(filePath)
+    // All extractors have completed — safe to remove temp file
+    await cleanupFile(filePath)
 
     // Sanity check – did we actually get text?
     if (!text || text.trim().length < 10) {
@@ -155,8 +162,8 @@ app.post('/api/extract', upload.single('file'), async (req, res) => {
     return res.json({ text: text.trim(), filename: originalname })
 
   } catch (err) {
-    // Clean up on error
-    try { fs.unlinkSync(filePath) } catch {}
+    // Extraction failed — clean up but do not let cleanup failure mask the real error
+    await cleanupFile(filePath)
     console.error('Extraction error:', err.message)
     return res.status(500).json({ error: 'Failed to extract text: ' + err.message })
   }
@@ -222,6 +229,16 @@ if (process.env.NODE_ENV === 'production') {
     res.status(404).json({ error: `Route ${req.originalUrl} not found` })
   })
 }
+
+// ── Auto-create tables ────────────────────────────────────────────────────────
+const db = require('./db')
+const { runSqlFile, runIntelligenceInstall, verifySelfHeal } = require('./customs/intelligence/installer')
+
+;(async () => {
+  await runSqlFile(path.join(__dirname, 'processing/schema.sql'), 'Processing')
+  await runIntelligenceInstall()
+  await verifySelfHeal()
+})()
 
 // ── Start ─────────────────────────────────────────────────────────────────
 app.listen(PORT, () => {

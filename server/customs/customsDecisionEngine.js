@@ -10,6 +10,62 @@ const { reviewClassification } = require('./review/reviewWorkflow');
 
 const ENGINE_VERSION = '4.0.0';
 
+// ── Phase 7H: DB-driven rule helpers ─────────────────────────────────────────
+// Lazy-load db so the engine still works if DB is unavailable at startup.
+let _db = null;
+function getDb() {
+  if (!_db) { try { _db = require('../db'); } catch {} }
+  return _db;
+}
+
+async function queryLearnedClassification(desc) {
+  const db = getDb(); if (!db) return null;
+  try {
+    const [rows] = await db.query(
+      `SELECT hs_code, confidence FROM learned_classifications
+       WHERE status IN ('active','promoted') AND LOWER(description_pattern) = LOWER(?)
+       ORDER BY confidence DESC LIMIT 1`,
+      [desc]
+    );
+    return rows.length > 0 ? rows[0] : null;
+  } catch { return null; }
+}
+
+async function queryTariffRuleDB(hs) {
+  const db = getDb(); if (!db) return null;
+  try {
+    const [rows] = await db.query(
+      `SELECT duty_rate, vat_rate, surtax_rate, cbca_required, licence_required
+       FROM tariff_rules WHERE hs_code = ? AND status = 'active' LIMIT 1`,
+      [hs]
+    );
+    return rows.length > 0 ? rows[0] : null;
+  } catch { return null; }
+}
+
+async function queryLicenceRulesDB(hs) {
+  const db = getDb(); if (!db) return null;
+  try {
+    const [rows] = await db.query(
+      `SELECT licence_name, issuing_authority FROM licence_rules
+       WHERE hs_code = ? AND status = 'active' AND required = 1 LIMIT 5`,
+      [hs]
+    );
+    return rows;
+  } catch { return null; }
+}
+
+async function queryCbcaRuleDB(hs) {
+  const db = getDb(); if (!db) return null;
+  try {
+    const [rows] = await db.query(
+      `SELECT cbca_required FROM cbca_rules WHERE hs_code = ? AND status = 'active' LIMIT 1`,
+      [hs]
+    );
+    return rows.length > 0 ? rows[0] : null;
+  } catch { return null; }
+}
+
 // ── Explanation trail ─────────────────────────────────────────────────────────
 
 function buildReasons({
@@ -199,6 +255,10 @@ async function evaluate({
 
   const desc = String(description).trim();
 
+  // ── Phase 7H Step 0: Learned classifications (highest priority) ───────────
+  let learnedOverride = null;
+  try { learnedOverride = await queryLearnedClassification(desc); } catch {}
+
   // ── Step 1: Review-aware classification ───────────────────────────────────
   // reviewClassification runs classify(), applies learned boosts from approved
   // reviews, routes to the correct tier, and persists the result to the DB.
@@ -221,6 +281,15 @@ async function evaluate({
       learned:     null,
       thresholds:  { autoApprove: 95, warning: 80 },
     };
+  }
+
+  // Apply learned override if it beats the review result confidence
+  if (learnedOverride && learnedOverride.hs_code &&
+      (learnedOverride.confidence || 0) >= 75 &&
+      (learnedOverride.confidence || 0) > (reviewResult.confidence || 0)) {
+    reviewResult.suggestedHs  = learnedOverride.hs_code;
+    reviewResult.confidence   = learnedOverride.confidence;
+    reviewResult._learnedDbSource = true;
   }
 
   const hsCode        = reviewResult.suggestedHs;
@@ -246,13 +315,38 @@ async function evaluate({
       };
 
   // ── CBCA trigger ──────────────────────────────────────────────────────────
-  // Prefer FOB; fall back to CIF if FOB not supplied.
   const fobForCheck   = fobValue ?? cifValue ?? null;
   const cbcaTriggered = cbcaBase.cbcaAlways ||
     (cbcaBase.cbcaIfAboveUsd1000 &&
      fobForCheck != null          &&
      fobForCheck >= (cbcaBase.threshold || 1000));
   const cbca = { ...cbcaBase, triggered: cbcaTriggered };
+
+  // ── Phase 7H: DB-driven rule overrides (tariff/licence/cbca) ─────────────
+  if (hsCode) {
+    try {
+      const [dbTariff, dbLicRows, dbCbca] = await Promise.all([
+        queryTariffRuleDB(hsCode),
+        queryLicenceRulesDB(hsCode),
+        queryCbcaRuleDB(hsCode),
+      ]);
+      if (dbTariff) {
+        if (!tariff.duty) tariff.duty = {};
+        tariff.duty.general = Number(dbTariff.duty_rate);
+        if (dbTariff.cbca_required)    cbca.triggered = true;
+        if (dbTariff.licence_required) licences.importLicenceRequired = true;
+        tariff._dbSource = true;
+      }
+      if (dbLicRows && dbLicRows.length > 0) {
+        licences.importLicenceRequired = true;
+        licences._dbLicences = dbLicRows;
+      }
+      if (dbCbca && dbCbca.cbca_required) {
+        cbca.triggered = true;
+        cbca._dbSource = true;
+      }
+    } catch { /* DB unavailable — use existing engine results */ }
+  }
 
   // ── Collect all SI references across all engines ──────────────────────────
   const siSet = new Set();

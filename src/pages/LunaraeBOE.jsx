@@ -1,6 +1,12 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import { useAuth } from "../context/AuthContext.jsx";
 import ClassificationReviewModal from "../components/review/ClassificationReviewModal.jsx";
+import ProcessingProgress from "../components/processing/ProcessingProgress.jsx";
+import InvoiceReviewGrid from "../components/invoice/InvoiceReviewGrid.jsx";
+import ReadinessScore from '../components/invoice/ReadinessScore.jsx'
+import RepairSuggestions from '../components/invoice/RepairSuggestions.jsx'
+import DebugPanel from '../components/invoice/DebugPanel.jsx'
+import DocumentTimeline from '../components/invoice/DocumentTimeline.jsx'
 
 /* ═══════════════════════════════════════════════════════════════════
    ZIMBABWE HS CODE + CBCA/LICENCE KNOWLEDGE BASE
@@ -311,7 +317,7 @@ function lookupHS(raw) {
    Splits large invoices into batches of MAX_BATCH items before
    sending to Claude to avoid token-limit JSON truncation errors.
    ═══════════════════════════════════════════════════════════════════ */
-const MAX_BATCH = 80;  // max line items per API call
+const MAX_BATCH = 50;  // max line items per API call / hybrid chunk size
 
 function chunkLines(lines) {
   const chunks = [];
@@ -321,24 +327,62 @@ function chunkLines(lines) {
   return chunks;
 }
 
-// Parse raw text to extract line-item table rows
-function parseLineTable(text) {
-  const lines = text.split("\n");
-  const rows = [];
-  for (const line of lines) {
-    // Match patterns like: "1 Chocolate 18069010 5 103.59" or "1 Chocolate 5 103.59"
-    const m = line.match(/^\s*(\d+)\s+(.+?)\s+(\d{8})?\s+(\d+)\s+([\d,]+\.?\d*)\s*$/);
-    if (m) {
-      rows.push({
-        no: parseInt(m[1]),
-        desc: m[2].trim(),
-        hs: m[3] || null,
-        qty: parseInt(m[4]),
-        value: parseFloat(m[5].replace(",", "")),
-      });
+
+// Normalize any parser output into a guaranteed array with numeric fields.
+// Prevents .reduce() errors when review-grid rows have string values.
+function normalizeRows(input) {
+  const arr = Array.isArray(input) ? input
+    : (input && Array.isArray(input.rows)) ? input.rows
+    : []
+  return arr.map((r, i) => ({
+    no:         r.no         ?? (i + 1),
+    desc:       String(r.desc || '').trim(),
+    hs:         r.hs         || null,
+    qty:        Number(r.qty) > 0 ? Number(r.qty) : 1,
+    packages:   r.packages   != null ? Number(r.packages) : null,
+    unit:       r.unit       || null,
+    unitPrice:  r.unitPrice  != null ? Number(r.unitPrice) : null,
+    value:      Number(r.value) || 0,
+    parseConfidence: r.parseConfidence ?? 0,
+    rawLine:    r.rawLine    || '',
+  }))
+}
+
+
+/* ── Safe JSON extraction — never throws, handles AI markdown fences ───────── */
+function safeJsonParse(text) {
+  // Strip markdown code fences if present
+  const clean = String(text || '').replace(/```json|```/g, '').trim();
+  const s = clean.indexOf('{');
+  const e = clean.lastIndexOf('}');
+  if (s === -1 || e <= s) {
+    console.error('[BOE] safeJsonParse: no JSON object in response. Preview:', clean.slice(0, 200));
+    return { line_items: [], parse_error: true };
+  }
+  try {
+    return JSON.parse(clean.slice(s, e + 1));
+  } catch (err) {
+    console.error('[BOE] safeJsonParse failed:', err.message);
+    console.error('[BOE] Attempted (first 400 chars):', clean.slice(s, s + 400));
+    return { line_items: [], parse_error: true };
+  }
+}
+
+/* ── Fetch with exponential-backoff retry ──────────────────────────────────── */
+async function fetchWithRetry(url, opts, maxAttempts = 3) {
+  let last;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const res  = await fetch(url, opts);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error?.message || data.error || `HTTP ${res.status}`);
+      return data;
+    } catch (e) {
+      last = e;
+      if (attempt < maxAttempts) await new Promise(r => setTimeout(r, attempt * 1500));
     }
   }
-  return rows;
+  throw last;
 }
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -742,10 +786,14 @@ export default function LunaraeV2({ onNavigate }) {
   const [view, setView]           = useState("input");
   const [fileLoading, setFileLoading] = useState(false);
   const [fileWarning, setFileWarning] = useState("");
-  const [progress, setProgress]   = useState("");
+  const [progress, setProgress]   = useState(null);  // null | {step,text,pct,chunk,totalChunks,retries,detail}
+  const [queuedJob, setQueuedJob] = useState(null);  // null | {jobId,status,total,processed}
   const fileRef = useRef();
   const timerRef = useRef();
   const [mobParams, setMobParams] = useState(false);
+  const [reviewData, setReviewData]         = useState(null);   // parsed invoice rows for review
+  const [confirmedRows, setConfirmedRows]   = useState(null);   // rows confirmed from review grid
+  const [ingestData, setIngestData]         = useState(null);   // intelligence data from /api/invoice/ingest
 
   const { user } = useAuth();
 
@@ -795,20 +843,86 @@ export default function LunaraeV2({ onNavigate }) {
   const handleFile = useCallback(async (f) => {
     if (!f) return;
     setFileName(f.name); setFileWarning(""); setFileLoading(true);
+    setReviewData(null); setConfirmedRows(null); setIngestData(null); setView("input");
+
+    const ext = f.name.split('.').pop().toLowerCase();
+    const NEW_FORMATS = ['xlsx','xls','csv','jpg','jpeg','png','tiff','tif','webp','heic','heif'];
+    const isNewFormat = NEW_FORMATS.includes(ext);
+
     try {
-      if (f.type==="text/plain" || f.name.endsWith(".txt") || f.name.endsWith(".csv")) {
-        setDocText(await f.text());
-      } else if (f.name.endsWith(".xml")) {
-        setDocText(await f.text());
-      } else {
+      let extractedText = '';
+      let parsePayload  = null;
+
+      if (isNewFormat) {
+        // ── New cascading extractor for Excel / images ─────────────────────
         const fd = new FormData();
         fd.append("file", f);
-        const res = await fetch("/api/extract", { method:"POST", body:fd });
+        const res  = await fetch("/api/invoice/extract", { method:"POST", body:fd });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error||"Extraction failed");
-        if (data.warning) setFileWarning(data.warning);
-        if (data.text) setDocText(data.text);
+        if (!res.ok) throw new Error(data.error || "Extraction failed");
+        if (data.warnings?.length) setFileWarning(data.warnings.join(' · '));
+        if (data.text) { extractedText = data.text; setDocText(data.text); }
+        parsePayload = { text: data.text || '', tables: data.tables || [], method: data.method || '', filename: f.name };
+
+      } else if (f.type==="text/plain" || ext === "txt") {
+        extractedText = await f.text();
+        setDocText(extractedText);
+        parsePayload = { text: extractedText, tables: [], method: 'plaintext', filename: f.name };
+
+      } else if (ext === "xml") {
+        extractedText = await f.text();
+        setDocText(extractedText);
+        // XML is not an invoice — skip parse
+
+      } else {
+        // ── PDF / DOCX — use the invoice extractor (cascading) ────────────
+        const fd = new FormData();
+        fd.append("file", f);
+        const res  = await fetch("/api/invoice/extract", { method:"POST", body:fd });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Extraction failed");
+        if (data.warnings?.length) setFileWarning(data.warnings.join(' · '));
+        if (data.text) { extractedText = data.text; setDocText(data.text); }
+        parsePayload = { text: data.text || '', tables: data.tables || [], method: data.method || 'pdf_embedded', filename: f.name };
       }
+
+      // ── Parse to structured rows — always go through Review ───────────
+      if (parsePayload) {
+        try {
+          const token = localStorage.getItem("lunarae_auth_token");
+          const pr = await fetch("/api/invoice/parse", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+            body: JSON.stringify(parsePayload),
+          });
+          if (pr.ok) {
+            const pd = await pr.json();
+            // Always show review when we get any rows (including reviewRequired ones)
+            if (pd.rows && pd.rows.length > 0) {
+              setReviewData({ ...pd, filename: f.name });
+              setView("review");
+              // Fire intelligence enrichment (non-blocking; shows readiness + repair suggestions)
+              const tok = localStorage.getItem('lunarae_auth_token')
+              const fd2 = new FormData()
+              fd2.append('file', f)
+              fetch('/api/invoice/ingest', {
+                method: 'POST',
+                headers: tok ? { Authorization: `Bearer ${tok}` } : {},
+                body: fd2,
+              })
+                .then(r => r.ok ? r.json() : null)
+                .then(d => { if (d?.uploadId) setIngestData(d) })
+                .catch(() => {})
+            } else {
+              setFileWarning("No product rows detected. Paste invoice text and try again.");
+            }
+          }
+        } catch (parseErr) {
+          // Non-fatal — user can still generate BOE from pasted text
+          console.warn('[handleFile] Parse failed:', parseErr.message);
+        }
+      }
+
     } catch (e) {
       setFileWarning(`Could not read file: ${e.message}. Paste text manually.`);
     } finally {
@@ -816,132 +930,242 @@ export default function LunaraeV2({ onNavigate }) {
     }
   }, []);
 
-  /* ── Run analysis with chunking for large invoices ── */
-  const run = useCallback(async () => {
-    if (!docText.trim()) return;
-    setLoading(true); setResult(null); setError(null); setView("results"); setProgress("");
+  /* ── Run analysis — 4-path routing based on parsed item count ── */
+  const run = useCallback(async (rowsOverride = null) => {
+    if (!docText.trim() && !rowsOverride) return;
+    setLoading(true);
+    setResult(null);
+    setError(null);
+    setView("results");
+    setProgress(null);
+    setQueuedJob(null);
+
+    let queueModeActive = false;
 
     try {
-      // Parse line table from document to determine if chunking is needed
-      const parsedLines = parseLineTable(docText);
-      const needsChunking = parsedLines.length > MAX_BATCH;
+      const token = localStorage.getItem("lunarae_auth_token");
+      let   parsedLines;
 
-      let finalResult = null;
+      if (rowsOverride) {
+        // Confirmed rows from the Invoice Review Grid — use directly
+        parsedLines = normalizeRows(rowsOverride);
+      } else {
+        // Text-paste workflow: send to server for parsing
+        const parseRes = await fetch("/api/invoice/parse", {
+          method:  "POST",
+          headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+          body:    JSON.stringify({ text: docText, tables: [], method: "plaintext", filename: "" }),
+        });
+        if (!parseRes.ok) throw new Error("Server failed to parse invoice text");
+        const pd = await parseRes.json();
+        parsedLines = normalizeRows(pd.rows || []);
+        if (parsedLines.length === 0) {
+          throw new Error("No product rows detected. Paste invoice text and try again, or upload a file.");
+        }
+      }
 
-      if (needsChunking) {
-        // --- CHUNKED PROCESSING ---
-        const chunks = chunkLines(parsedLines);
-        setProgress(`Processing ${parsedLines.length} items in ${chunks.length} batches…`);
+      const totalItems  = parsedLines.length;
+      const totalFob    = parsedLines.reduce((s, l) => s + l.value, 0);
+      let   finalResult = null;
 
-        // First call: get header info + first batch
-        const headerPrompt = `Process this invoice. Entry: ${entryType}. Transport: ${transport}. Port: ${portEntry}. RBZ: ${rbzRate}.
-Total items in full invoice: ${parsedLines.length}. Total FOB: USD ${parsedLines.reduce((s,l)=>s+l.value,0).toFixed(2)}.
-Freight estimate: USD ${(parsedLines.reduce((s,l)=>s+l.value,0)*0.005).toFixed(2)}. Insurance: USD ${(parsedLines.reduce((s,l)=>s+l.value,0)*0.001).toFixed(2)}.
+      console.log(`[BOE] Rows: ${totalItems} items | FOB: ${totalFob.toFixed(2)}`);
 
-PROCESS ONLY THESE ${chunks[0].length} ITEMS (batch 1 of ${chunks.length}):
-${chunks[0].map(l=>`${l.no}. ${l.desc}${l.hs?" HS:"+l.hs:""} QTY:${l.qty} USD:${l.value}`).join("\n")}
+      if (totalItems > 1000) {
+        // ── PATH A: QUEUE MODE (>1000 items) ────────────────────────────────
+        console.log(`[BOE] MODE: Queue Processing → /api/process/queue (${totalItems} items)`);
+        queueModeActive = true;
+        setProgress({ step: 'queue', text: `Submitting ${totalItems} items to processing queue…`, pct: 5 });
 
-Return ONLY line_items array for these items (no totals/header needed):
-{"line_items":[...]}`;
+        const queueData = await fetchWithRetry('/api/process/queue', {
+          method:  'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body:    JSON.stringify({ items: parsedLines, context: { entryType, transport, portEntry, rbzRate } }),
+        });
 
-        const allItems = [];
-        let headerInfo = null;
+        setQueuedJob({ jobId: queueData.jobId, status: 'queued', total: totalItems, processed: 0 });
+        setProgress({ step: 'queue', text: `${totalItems} items queued — processing in background`, pct: 100 });
 
-        for (let ci = 0; ci < chunks.length; ci++) {
-          setProgress(`Batch ${ci+1}/${chunks.length} — items ${chunks[ci][0].no}–${chunks[ci][chunks[ci].length-1].no}…`);
+        const pollTimer = setInterval(async () => {
+          try {
+            const t       = localStorage.getItem("lunarae_auth_token");
+            const jobData = await fetchWithRetry(`/api/process/jobs/${queueData.jobId}`, {
+              headers: { Authorization: `Bearer ${t}` },
+            });
+            const job = jobData.job;
+            const pct = job.total_items > 0 ? Math.round((job.processed_items / job.total_items) * 100) : 0;
+            setQueuedJob({ jobId: job.id, status: job.status, total: job.total_items, processed: job.processed_items });
+            setProgress({ step: 'queue', text: `Queue: ${job.status} — ${job.processed_items}/${job.total_items} items`, pct });
 
-          const batchPrompt = ci === 0
-            ? headerPrompt
-            : `Continue processing. Same invoice (${entryType}, ${portEntry}, RBZ ${rbzRate}).
-PROCESS ONLY THESE ${chunks[ci].length} ITEMS (batch ${ci+1} of ${chunks.length}):
-${chunks[ci].map(l=>`${l.no}. ${l.desc}${l.hs?" HS:"+l.hs:""} QTY:${l.qty} USD:${l.value}`).join("\n")}
+            if (job.status === 'done' || job.status === 'partial') {
+              clearInterval(pollTimer);
+              if (job.result_json?.line_items) {
+                const freight   = totalFob * 0.005;
+                const insurance = totalFob * 0.001;
+                const assembled = {
+                  entry_type: entryType, importer: "SEE INVOICE", importer_tin: "",
+                  exporter: "SEE INVOICE", country_of_origin: "South Africa",
+                  port_of_entry: portEntry, mode_of_transport: transport,
+                  freight_usd: +freight.toFixed(2), insurance_usd: +insurance.toFixed(2),
+                  line_items: job.result_json.line_items,
+                  totals: {
+                    total_fob_usd: +totalFob.toFixed(2),
+                    total_cif_usd: +(totalFob + freight + insurance).toFixed(2),
+                    total_customs_duty_usd: 0, total_vat_usd: 0,
+                    total_duty_payable_usd: 0, total_duty_payable_zwg: 0,
+                  },
+                  compliance_alerts: [],
+                  boe_notes: `Queue job ${job.id}: ${job.processed_items}/${totalItems} items processed.`,
+                  ready_to_register: false,
+                };
+                const enriched = enrichWithKnowledgeBase(assembled, rbzRate);
+                setResult(enriched);
+                setQueuedJob(null);
+                saveBoeAsync(enriched, rbzRate);
+              }
+              setLoading(false);
+              setProgress(null);
+            } else if (job.status === 'failed') {
+              clearInterval(pollTimer);
+              setError('Queue job failed: ' + (job.error_message || 'Unknown error'));
+              setLoading(false);
+              setProgress(null);
+            }
+          } catch {}
+        }, 5000);
 
-Return ONLY: {"line_items":[...]}`;
+      } else if (totalItems > 20) {
+        // ── PATH B: PARALLEL HYBRID (21 … 1000 items) ───────────────────────
+        console.log(`[BOE] MODE: Parallel Hybrid → /api/process/classify-items (${totalItems} items)`);
+        const chunks      = chunkLines(parsedLines);
+        const totalChunks = chunks.length;
+        const MAX_WORKERS    = 5;
+        const MAX_CHUNK_ATTEMPTS = 3;
+        const freightShare   = 0.005;
+        const insuranceShare = 0.001;
 
-          const res = await fetch("/api/claude", {
-            method:"POST",
-            headers:{"Content-Type":"application/json"},
-            body: JSON.stringify({
-              model:"claude-sonnet-4-20250514",
-              max_tokens:4000,
-              system: SYSTEM,
-              messages:[{ role:"user", content:batchPrompt }]
+        const allItems    = [];
+        let   completed   = 0;
+        let   totalRetries = 0;
+
+        setProgress({ step: 'classify', text: `Processing ${totalItems} items in ${totalChunks} batches…`, pct: 2, chunk: 0, totalChunks });
+
+        for (let wave = 0; wave < totalChunks; wave += MAX_WORKERS) {
+          const waveChunks = chunks.slice(wave, wave + MAX_WORKERS);
+
+          const waveResults = await Promise.allSettled(
+            waveChunks.map(async (chunk) => {
+              for (let attempt = 1; attempt <= MAX_CHUNK_ATTEMPTS; attempt++) {
+                try {
+                  const data = await fetchWithRetry('/api/process/classify-items', {
+                    method:  'POST',
+                    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+                    body:    JSON.stringify({ items: chunk, context: { freightShare, insuranceShare, rbzRate } }),
+                  }, 1);
+                  return data.line_items || [];
+                } catch {
+                  totalRetries++;
+                  if (attempt >= MAX_CHUNK_ATTEMPTS) throw new Error(`Chunk failed after ${MAX_CHUNK_ATTEMPTS} attempts`);
+                  await new Promise(r => setTimeout(r, attempt * 2000));
+                }
+              }
             })
-          });
-          const data = await res.json();
-          if (!res.ok) throw new Error(data.error?.message||"API error");
-          const raw = (data.content?.[0]?.text||"").replace(/```json|```/g,"").trim();
-          const s = raw.indexOf("{"), e = raw.lastIndexOf("}");
-          if (s===-1) throw new Error(`Batch ${ci+1}: No JSON`);
-          const batch = JSON.parse(raw.slice(s,e+1));
+          );
 
-          // Extract header info from first batch
-          if (ci===0 && batch.importer) headerInfo = batch;
-          if (batch.line_items) allItems.push(...batch.line_items);
+          for (const r of waveResults) {
+            if (r.status === 'fulfilled') allItems.push(...(r.value || []));
+          }
+          completed += waveChunks.length;
+          setProgress({
+            step: 'classify',
+            text: `Classifying — ${completed}/${totalChunks} batches done`,
+            pct:  Math.round(2 + (completed / totalChunks) * 90),
+            chunk: completed, totalChunks,
+            retries: totalRetries,
+            detail: `${allItems.length} of ${totalItems} items classified`,
+          });
         }
 
-        // Assemble final result
-        const totalFob = parsedLines.reduce((s,l)=>s+l.value,0);
-        const freight = totalFob * 0.005;
-        const insurance = totalFob * 0.001;
+        const freight   = totalFob * freightShare;
+        const insurance = totalFob * insuranceShare;
         finalResult = {
-          entry_type: entryType,
-          importer: headerInfo?.importer || "UNKNOWN",
-          importer_tin: headerInfo?.importer_tin || "",
-          exporter: headerInfo?.exporter || "UNKNOWN",
-          country_of_origin: headerInfo?.country_of_origin || "South Africa",
-          port_of_entry: portEntry,
-          mode_of_transport: transport,
-          freight_usd: parseFloat(freight.toFixed(2)),
-          insurance_usd: parseFloat(insurance.toFixed(2)),
+          entry_type: entryType, importer: "SEE INVOICE", importer_tin: "",
+          exporter: "SEE INVOICE", country_of_origin: "South Africa",
+          port_of_entry: portEntry, mode_of_transport: transport,
+          freight_usd: +freight.toFixed(2), insurance_usd: +insurance.toFixed(2),
           line_items: allItems,
           totals: {
-            total_fob_usd: parseFloat(totalFob.toFixed(2)),
-            total_cif_usd: parseFloat((totalFob+freight+insurance).toFixed(2)),
-            total_customs_duty_usd: 0,
-            total_vat_usd: 0,
-            total_duty_payable_usd: 0,
-            total_duty_payable_zwg: 0,
+            total_fob_usd: +totalFob.toFixed(2),
+            total_cif_usd: +(totalFob + freight + insurance).toFixed(2),
+            total_customs_duty_usd: 0, total_vat_usd: 0,
+            total_duty_payable_usd: 0, total_duty_payable_zwg: 0,
           },
-          compliance_alerts: headerInfo?.compliance_alerts || [],
-          boe_notes: `Processed ${allItems.length} items in ${chunks.length} batches. All items subject to CBCA (SI 35/2024).`,
+          compliance_alerts: [],
+          boe_notes: `Parallel hybrid: ${allItems.length} items, ${totalChunks} batches, ${totalRetries} retries.`,
+          ready_to_register: false,
+        };
+
+      } else if (totalItems > 0) {
+        // ── PATH C: HYBRID CLASSIFICATION (1 … MAX_BATCH structured items) ──
+        console.log(`[BOE] MODE: Hybrid Classification → /api/process/classify-items (${totalItems} items, single batch)`);
+        setProgress({ step: 'classify', text: `Classifying ${totalItems} items via Zimbabwe Customs Engine…`, pct: 30 });
+
+        const data = await fetchWithRetry('/api/process/classify-items', {
+          method:  'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body:    JSON.stringify({
+            items:   parsedLines,
+            context: { freightShare: 0.005, insuranceShare: 0.001, rbzRate },
+          }),
+        });
+
+        const freight   = totalFob * 0.005;
+        const insurance = totalFob * 0.001;
+        finalResult = {
+          entry_type: entryType, importer: "SEE INVOICE", importer_tin: "",
+          exporter: "SEE INVOICE", country_of_origin: "South Africa",
+          port_of_entry: portEntry, mode_of_transport: transport,
+          freight_usd: +freight.toFixed(2), insurance_usd: +insurance.toFixed(2),
+          line_items: data.line_items || [],
+          totals: {
+            total_fob_usd: +totalFob.toFixed(2),
+            total_cif_usd: +(totalFob + freight + insurance).toFixed(2),
+            total_customs_duty_usd: 0, total_vat_usd: 0,
+            total_duty_payable_usd: 0, total_duty_payable_zwg: 0,
+          },
+          compliance_alerts: [],
+          boe_notes: `Hybrid classification: ${totalItems} items via Zimbabwe Customs Engine (KB + tariff + CBCA/licence rules). No AI used.`,
           ready_to_register: false,
         };
 
       } else {
-        // --- SINGLE CALL (small invoices) ---
-        const res = await fetch("/api/claude", {
-          method:"POST",
-          headers:{"Content-Type":"application/json"},
-          body: JSON.stringify({
-            model:"claude-sonnet-4-20250514",
-            max_tokens:4000,
-            system: SYSTEM,
-            messages:[{
-              role:"user",
-              content:`Process this invoice. Entry: ${entryType}. Transport: ${transport}. Port: ${portEntry}. RBZ: ${rbzRate} ZWG/USD.\n\nDOCUMENT:\n${docText}`
-            }]
-          })
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error?.message||"API error");
-        const raw = (data.content?.[0]?.text||"").replace(/```json|```/g,"").trim();
-        const s = raw.indexOf("{"), e = raw.lastIndexOf("}");
-        if (s===-1) throw new Error("No JSON in response");
-        finalResult = JSON.parse(raw.slice(s,e+1));
+        // ── PATH D: NO STRUCTURED ITEMS DETECTED ────────────────────────────
+        console.log(`[BOE] MODE: Undetected — 0 items parsed from ${docText.length} chars. Aborting (AI full-BOE fallback removed).`);
+        throw new Error(
+          "No line items could be detected in your document.\n\n" +
+          "The engine tried multiple formats (space-separated, pipe-separated, tab-separated) but could not extract product rows.\n\n" +
+          "Please format each item as one of:\n" +
+          "  • Description   Qty   Value\n" +
+          "  • Description | Qty | Value\n" +
+          "  • No. Description HS-Code Qty Value\n\n" +
+          "Paste the formatted text and try again."
+        );
       }
 
-      // Apply local knowledge base enrichment
-      setProgress("Applying Zimbabwe knowledge base…");
-      finalResult = enrichWithKnowledgeBase(finalResult, rbzRate);
-      setResult(finalResult);
-      saveBoeAsync(finalResult, rbzRate);
+      if (finalResult && !finalResult.parse_error) {
+        setProgress({ step: 'done', text: 'Applying Zimbabwe knowledge base…', pct: 98 });
+        finalResult = enrichWithKnowledgeBase(finalResult, rbzRate);
+        setResult(finalResult);
+        saveBoeAsync(finalResult, rbzRate);
+      }
 
-    } catch(e) {
+    } catch (e) {
+      console.error('[BOE] Processing error:', e.message);
       setError(e.message);
     } finally {
-      setLoading(false);
-      setProgress("");
+      if (!queueModeActive) {
+        setLoading(false);
+        setProgress(null);
+      }
     }
   }, [docText, entryType, transport, portEntry, rbzRate]);
 
@@ -1075,7 +1299,7 @@ Return ONLY: {"line_items":[...]}`;
             <div className={`dz ${dragging?"drag":""}`} onClick={()=>fileRef.current.click()}
               onDrop={e=>{e.preventDefault();setDragging(false);handleFile(e.dataTransfer.files[0]);}}
               onDragOver={e=>{e.preventDefault();setDragging(true);}} onDragLeave={()=>setDragging(false)}>
-              <input ref={fileRef} type="file" accept=".pdf,.txt,.csv,.xml" style={{ display:"none" }} onChange={e=>handleFile(e.target.files[0])}/>
+              <input ref={fileRef} type="file" accept=".pdf,.docx,.txt,.csv,.xml,.xlsx,.xls,.jpg,.jpeg,.png,.tiff,.tif,.webp,.heic" style={{ display:"none" }} onChange={e=>handleFile(e.target.files[0])}/>
               <div style={{ fontSize:24, marginBottom:6 }}>📄</div>
               {fileName
                 ? <div style={{ fontSize:12, color:"#eab308", fontWeight:500 }}>
@@ -1083,7 +1307,7 @@ Return ONLY: {"line_items":[...]}`;
                   </div>
                 : <>
                     <div style={{ fontSize:11.5, color:"#475569" }}>Drop invoice or packing list</div>
-                    <div style={{ fontSize:10, color:"#eab308", marginTop:4 }}>PDF · TXT · CSV · XML</div>
+                    <div style={{ fontSize:10, color:"#eab308", marginTop:4 }}>PDF · DOCX · XLSX · CSV · JPG · PNG · TXT</div>
                   </>
               }
               {fileWarning && <div style={{ marginTop:8, fontSize:10, color:"#f59e0b", background:"rgba(245,158,11,.1)", borderRadius:6, padding:"6px 10px", textAlign:"left" }}>⚠ {fileWarning}</div>}
@@ -1128,6 +1352,11 @@ Return ONLY: {"line_items":[...]}`;
           <div style={{ display:"flex", gap:6, flexWrap:"wrap", alignItems:"center" }}>
             <button className="lb lg2 mob-params-btn" onClick={()=>setMobParams(true)} style={{ fontSize:11, padding:"8px 13px", borderRadius:8 }}>⚙ Parameters</button>
             <button className={`tab ${view==="input"?"on":""}`} onClick={()=>setView("input")}>Input</button>
+            {reviewData && (
+              <button className={`tab ${view==="review"?"on":""}`} onClick={()=>setView("review")} style={{ borderColor: view==="review" ? "#60a5fa" : undefined, color: view==="review" ? "#60a5fa" : undefined }}>
+                Review ({reviewData.rows?.length || 0} rows)
+              </button>
+            )}
             <button className={`tab ${view==="results"?"on":""}`} onClick={()=>setView("results")} disabled={!result&&!loading}>
               {loading ? "Processing…" : result ? `BOE Results (${result.line_items?.length||0} items)` : "BOE Results"}
             </button>
@@ -1163,6 +1392,48 @@ Return ONLY: {"line_items":[...]}`;
             </div>
           )}
 
+          {/* Invoice Review Grid */}
+          {view==="review" && reviewData && !loading && (
+            <div className="fadeup">
+              {ingestData?.readiness && (
+                <ReadinessScore readiness={ingestData.readiness} />
+              )}
+              {ingestData?.uploadId && (
+                <DocumentTimeline uploadId={ingestData.uploadId} token={localStorage.getItem('lunarae_auth_token')} />
+              )}
+              {ingestData && (ingestData.rows || reviewData?.rows || []).some(r => r.repairSuggestions?.length) && (
+                <RepairSuggestions
+                  rows={ingestData.rows || reviewData.rows}
+                  uploadId={ingestData.uploadId}
+                  supplierName={reviewData?.supplier}
+                  onRepaired={rows => setReviewData(prev => ({ ...prev, rows }))}
+                  token={localStorage.getItem('lunarae_auth_token')}
+                />
+              )}
+              {(user?.role === 'admin' || user?.role === 'super_admin') && ingestData && (
+                <DebugPanel
+                  extraction={ingestData.extractionResult}
+                  layoutInfo={ingestData.layoutInfo}
+                  parseResult={ingestData.parseResult}
+                  validationSummary={ingestData.validationSummary}
+                  docType={ingestData.docType}
+                  readiness={ingestData.readiness}
+                  rows={ingestData.rows}
+                  processingMs={ingestData.processingMs}
+                />
+              )}
+              <InvoiceReviewGrid
+                parseResult={reviewData}
+                filename={reviewData.filename}
+                onConfirm={(rows) => {
+                  setConfirmedRows(rows);
+                  run(rows);
+                }}
+                onBack={() => setView("input")}
+              />
+            </div>
+          )}
+
           {/* Loading */}
           {loading && (
             <div style={{ display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", padding:"60px 20px" }}>
@@ -1172,7 +1443,7 @@ Return ONLY: {"line_items":[...]}`;
               </div>
               <div style={{ fontSize:16, fontWeight:600, color:"#f8fafc", marginBottom:6 }}>Processing your documents</div>
               <div className="pulse" style={{ fontSize:12, color:"#64748b", marginBottom:8 }}>{stages[stageIdx]}</div>
-              {progress && <div style={{ fontSize:11, color:"#eab308", marginBottom:16, fontFamily:"monospace" }}>{progress}</div>}
+              <ProcessingProgress progress={progress} queuedJob={queuedJob} />
               <div style={{ display:"flex", gap:5 }}>
                 {stages.map((_,i)=>(
                   <div key={i} style={{ width:i<=stageIdx?20:6, height:6, borderRadius:3, background:i<=stageIdx?"#eab308":"#1e2d47", transition:"all .3s" }}/>
@@ -1186,7 +1457,7 @@ Return ONLY: {"line_items":[...]}`;
             <div style={{ background:"#1a0808", border:"1px solid #7f1d1d", borderRadius:12, padding:"14px 18px", color:"#fca5a5", fontSize:13 }}>
               ⚠ {error}
               <div style={{ fontSize:11, color:"#ef4444", marginTop:6 }}>
-                Tip: If this is a large invoice (500+ items), the AI call may have timed out. Try pasting a smaller portion of the invoice, or use the batch processing mode.
+                Tip: Large invoices (50+ items) use the hybrid classification engine automatically. Invoices over 1000 items are queued for background processing. Ensure each line follows the format: "# Description [HS] QTY VALUE".
               </div>
             </div>
           )}
@@ -1194,6 +1465,10 @@ Return ONLY: {"line_items":[...]}`;
           {/* Results */}
           {result && view==="results" && !loading && (
             <div className="fadeup" style={{ display:"flex", flexDirection:"column", gap:16 }}>
+
+              {ingestData?.uploadId && (
+                <DocumentTimeline uploadId={ingestData.uploadId} token={localStorage.getItem('lunarae_auth_token')} />
+              )}
 
               {/* Summary header */}
               <div className="lcard">

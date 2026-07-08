@@ -6,13 +6,15 @@ import {
   Search, Menu, X, ChevronLeft, TrendingUp, TrendingDown,
   Activity, AlertTriangle, CheckCircle, XCircle,
   LogOut, Database, Zap, Globe, Home, ExternalLink,
-  RefreshCw, Copy, ArrowRight,
+  RefreshCw, Copy, ArrowRight, Brain,
 } from 'lucide-react'
 import RecentActivityWidget, { AuditKpiWidgets, MostActiveUsersWidget } from '../components/activity/RecentActivityWidget.jsx'
 import ActivityCenter from './ActivityCenter.jsx'
 import ExecutiveDashboard from '../components/executive/ExecutiveDashboard.jsx'
 import ReviewCenter    from '../components/review/ReviewCenter.jsx'
 import ShadowDashboard from '../components/shadow/ShadowDashboard.jsx'
+import CustomsIntelligenceAdmin from '../components/customs/intelligence/CustomsIntelligenceAdmin.jsx'
+import InvoiceAnalytics from './InvoiceAnalytics.jsx'
 
 /* ── Responsive hook ──────────────────────────────────────── */
 function useIsMobile(bp = 768) {
@@ -1255,6 +1257,10 @@ function SectionShadow() {
   return <ShadowDashboard />
 }
 
+function SectionInvoiceAnalytics() {
+  return <InvoiceAnalytics />
+}
+
 const SECTIONS = [
   { id: 'dashboard',       label: 'Dashboard',        Icon: LayoutDashboard },
   { id: 'analytics',       label: 'Analytics',         Icon: BarChart2       },
@@ -1267,9 +1273,11 @@ const SECTIONS = [
   { id: 'executive',        label: 'Executive Intel',   Icon: TrendingUp      },
   { id: 'reviews',          label: 'HS Reviews',        Icon: CheckCircle     },
   { id: 'shadow',           label: 'Shadow Analytics',  Icon: Database        },
-  { id: 'audit_logs',      label: 'Audit Logs',        Icon: Shield          },
-  { id: 'settings',        label: 'System Settings',   Icon: Settings        },
-  { id: 'support',         label: 'Support',           Icon: HelpCircle      },
+  { id: 'invoice_analytics', label: 'Invoice Analytics', Icon: TrendingUp      },
+  { id: 'audit_logs',         label: 'Audit Logs',             Icon: Shield          },
+  { id: 'customs_intelligence', label: 'Customs Intelligence',  Icon: Brain           },
+  { id: 'settings',           label: 'System Settings',        Icon: Settings        },
+  { id: 'support',             label: 'Support',                Icon: HelpCircle      },
 ]
 
 /* ══════════════════════════════════════════════════════════
@@ -1496,10 +1504,12 @@ export default function SuperAdmin({ onNavigate }) {
             {section === 'activity_center' && <SectionActivityCenter />}
             {section === 'executive'       && <SectionExecutive />}
             {section === 'reviews'         && <SectionReviews />}
-            {section === 'shadow'          && <SectionShadow />}
-            {section === 'audit_logs'      && <SectionLogs />}
-            {section === 'settings'        && <SectionSettings />}
-            {section === 'support'         && <SectionSupport />}
+            {section === 'shadow'            && <SectionShadow />}
+            {section === 'invoice_analytics' && <SectionInvoiceAnalytics />}
+            {section === 'audit_logs'            && <SectionLogs />}
+            {section === 'customs_intelligence'  && <CustomsIntelligenceAdmin />}
+            {section === 'settings'              && <SectionSettings />}
+            {section === 'support'               && <SectionSupport />}
           </main>
         </div>
       </div>

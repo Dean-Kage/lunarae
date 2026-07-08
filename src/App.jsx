@@ -2,8 +2,9 @@ import { useState, lazy, Suspense } from 'react'
 import { AuthProvider, useAuth } from './context/AuthContext.jsx'
 import Landing          from './pages/Landing.jsx'
 import ZimraBOEViewer   from './pages/ZimraBOEViewer.jsx'
-const LunaraeBOE = lazy(() => import('./pages/LunaraeBOE.jsx'))
-const SuperAdmin  = lazy(() => import('./pages/SuperAdmin.jsx'))
+const LunaraeBOE       = lazy(() => import('./pages/LunaraeBOE.jsx'))
+const SuperAdmin        = lazy(() => import('./pages/SuperAdmin.jsx'))
+const InvoiceAnalytics  = lazy(() => import('./pages/InvoiceAnalytics.jsx'))
 import Profile          from './pages/Profile.jsx'
 import CompanyDashboard from './pages/CompanyDashboard.jsx'
 import UserManagement   from './pages/UserManagement.jsx'
@@ -133,6 +134,12 @@ function AppInner() {
   if (page === 'admin') return (
     <Suspense fallback={<LazySpinner />}>
       <SuperAdmin onNavigate={navigate} />
+    </Suspense>
+  )
+
+  if (page === 'analytics') return (
+    <Suspense fallback={<LazySpinner />}>
+      <InvoiceAnalytics onNavigate={navigate} />
     </Suspense>
   )
   if (page === 'customs')  return <CustomsIntelligence onNavigate={navigate} />
