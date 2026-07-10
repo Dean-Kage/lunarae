@@ -2,24 +2,24 @@ import { useState } from 'react'
 import { Bug, ChevronDown, ChevronUp, CheckCircle, AlertTriangle, XCircle } from 'lucide-react'
 
 const C = {
-  panel:  'rgba(6,9,15,0.9)',
-  border: 'rgba(30,58,95,0.55)',
-  gold:   '#e9ba4c',
-  green:  '#4ade80',
-  yellow: '#fbbf24',
-  red:    '#f87171',
-  blue:   '#60a5fa',
-  muted:  '#45607a',
-  text:   '#eef2f7',
-  sub:    '#8fa3bd',
-  purple: '#a78bfa',
+  panel:  '#FFFFFF',
+  border: '#E8EAED',
+  gold:   '#4F46E5',
+  green:  '#10B981',
+  yellow: '#F59E0B',
+  red:    '#EF4444',
+  blue:   '#3B82F6',
+  muted:  '#94A3B8',
+  text:   '#0F172A',
+  sub:    '#64748B',
+  purple: '#7C3AED',
 }
 
 const mono = { fontFamily: 'monospace', fontSize: 11 }
 
 function Row({ label, value, color }) {
   return (
-    <div style={{ display: 'flex', gap: 8, padding: '3px 0', borderBottom: '1px solid rgba(30,58,95,0.2)' }}>
+    <div style={{ display: 'flex', gap: 8, padding: '3px 0', borderBottom: '1px solid #F1F3F7' }}>
       <span style={{ fontSize: 11, color: C.muted, width: 160, flexShrink: 0 }}>{label}</span>
       <span style={{ ...mono, color: color || C.text }}>{value ?? '—'}</span>
     </div>
@@ -204,7 +204,7 @@ export default function DebugPanel({
           {(parseResult?.rejectedRows || []).length > 0 && (
             <Section title={`Rejected Rows (${parseResult.rejectedRows.length})`} color={C.red}>
               {parseResult.rejectedRows.slice(0, 20).map((r, i) => (
-                <div key={i} style={{ padding: '3px 0', borderBottom: '1px solid rgba(30,58,95,0.2)' }}>
+                <div key={i} style={{ padding: '3px 0', borderBottom: '1px solid #F1F3F7' }}>
                   <span style={{ ...mono, color: C.red }}>{r.rawLine || r.description || '?'}</span>
                   {r.reason && <span style={{ marginLeft: 6, fontSize: 10, color: C.muted }}>— {r.reason}</span>}
                 </div>

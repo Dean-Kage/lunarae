@@ -4,30 +4,30 @@ import hsData      from '../data/customs/hsCodes.json'
 import dutyData    from '../data/customs/dutyRates.json'
 import licenceData from '../data/customs/importLicences.json'
 
-/* ── Design tokens ──────────────────────────────────────── */
+/* ── Design tokens (light enterprise theme) ─────────────── */
 const C = {
-  bg:     '#06090f',
-  panel:  '#0d1829',
-  panel2: '#0a1220',
-  border: '#1e3a5f',
-  gold:   '#e9ba4c',
-  blue:   '#60a5fa',
-  green:  '#4ade80',
-  red:    '#f87171',
-  orange: '#fb923c',
-  purple: '#a78bfa',
-  muted:  '#45607a',
-  text:   '#eef2f7',
-  sub:    '#8fa3bd',
+  bg:     '#F7F8FA',
+  panel:  '#FFFFFF',
+  panel2: '#F7F8FA',
+  border: '#E8EAED',
+  gold:   '#4F46E5',
+  blue:   '#3B82F6',
+  green:  '#10B981',
+  red:    '#EF4444',
+  orange: '#F97316',
+  purple: '#7C3AED',
+  muted:  '#94A3B8',
+  text:   '#0F172A',
+  sub:    '#64748B',
 }
 
 const inp = {
-  background: C.bg, border: `1px solid ${C.border}`, borderRadius: 9,
+  background: '#FFFFFF', border: `1px solid ${C.border}`, borderRadius: 9,
   padding: '10px 14px', fontSize: 14, color: C.text, outline: 'none',
   width: '100%', boxSizing: 'border-box',
 }
 const lbl = {
-  display: 'block', fontSize: 11, color: C.muted, fontWeight: 700,
+  display: 'block', fontSize: 11, color: C.muted, fontWeight: 600,
   textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 6,
 }
 const card = { background: C.panel, border: `1px solid ${C.border}`, borderRadius: 14, padding: 20 }
@@ -401,10 +401,10 @@ export default function ImportCostSimulator({ onNavigate }) {
 
   /* ── Render ── */
   return (
-    <div style={{ minHeight: '100vh', background: C.bg, fontFamily: "'DM Sans', -apple-system, sans-serif", color: C.text }}>
+    <div style={{ minHeight: '100vh', background: C.bg, fontFamily: "'Inter', -apple-system, sans-serif", color: C.text }}>
 
       {/* ── Header ── */}
-      <div style={{ background: '#08111f', borderBottom: `1px solid ${C.border}`, padding: '18px 32px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+      <div style={{ background: '#FFFFFF', borderBottom: `1px solid ${C.border}`, padding: '18px 32px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div>
           <div style={{ fontSize: 18, fontWeight: 800, color: C.text }}>Import Cost Simulator</div>
           <div style={{ fontSize: 12, color: C.muted }}>Predict total landed costs · Generate PDF report · Works offline</div>
@@ -444,8 +444,8 @@ export default function ImportCostSimulator({ onNavigate }) {
                 {hsMatches.length > 0 && (
                   <div style={{
                     position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 200,
-                    background: '#0d1829', border: `1px solid ${C.border}`, borderRadius: 9,
-                    maxHeight: 260, overflowY: 'auto', marginTop: 4, boxShadow: '0 8px 32px rgba(0,0,0,0.5)',
+                    background: '#FFFFFF', border: `1px solid ${C.border}`, borderRadius: 9,
+                    maxHeight: 260, overflowY: 'auto', marginTop: 4, boxShadow: '0 8px 32px rgba(15,23,42,0.1)',
                   }}>
                     {hsMatches.map(r => (
                       <div key={r.code} onClick={() => selectProduct(r)} style={{
@@ -453,7 +453,7 @@ export default function ImportCostSimulator({ onNavigate }) {
                         display: 'flex', gap: 10, alignItems: 'center',
                         transition: 'background 0.12s',
                       }}
-                        onMouseEnter={e => e.currentTarget.style.background = '#1a2540'}
+                        onMouseEnter={e => e.currentTarget.style.background = '#F7F8FA'}
                         onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
                       >
                         <span style={{ ...chip(C.gold), fontFamily: 'monospace', fontSize: 11, flexShrink: 0 }}>{r.code}</span>
@@ -468,7 +468,7 @@ export default function ImportCostSimulator({ onNavigate }) {
               </div>
 
               {product && (
-                <div style={{ marginTop: 10, padding: '10px 14px', background: 'rgba(233,186,76,0.06)', border: `1px solid ${C.gold}33`, borderRadius: 8 }}>
+                <div style={{ marginTop: 10, padding: '10px 14px', background: 'rgba(79,70,229,0.06)', border: `1px solid rgba(79,70,229,0.2)`, borderRadius: 8 }}>
                   <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 4 }}>
                     <span style={{ ...chip(C.gold), fontFamily: 'monospace' }}>{product.code}</span>
                     {calc?.licence && <span style={{ ...chip(C.orange), fontSize: 10 }}>Licence Required</span>}
@@ -517,9 +517,9 @@ export default function ImportCostSimulator({ onNavigate }) {
                   {['auto', 'manual'].map(mode => (
                     <button key={mode} onClick={() => { setInsMode(mode); setCalculated(false) }} style={{
                       flex: 1, padding: '8px', borderRadius: 8, cursor: 'pointer', fontSize: 12, fontWeight: 600,
-                      background: insMode === mode ? 'rgba(233,186,76,0.1)' : C.bg,
-                      border: `1px solid ${insMode === mode ? C.gold : C.border}`,
-                      color: insMode === mode ? C.gold : C.sub,
+                      background: insMode === mode ? 'rgba(79,70,229,0.08)' : C.bg,
+                      border: `1px solid ${insMode === mode ? '#4F46E5' : C.border}`,
+                      color: insMode === mode ? '#4F46E5' : C.sub,
                     }}>
                       {mode === 'auto' ? 'Auto (0.5% of cost)' : 'Enter manually'}
                     </button>
@@ -545,8 +545,8 @@ export default function ImportCostSimulator({ onNavigate }) {
                 ].map(o => (
                   <div key={o.id} onClick={() => { setOrigin(o.id); setCalculated(false) }} style={{
                     flex: 1, padding: '10px 8px', borderRadius: 9, cursor: 'pointer', textAlign: 'center',
-                    background: origin === o.id ? 'rgba(233,186,76,0.08)' : C.bg,
-                    border: `1px solid ${origin === o.id ? C.gold : C.border}`,
+                    background: origin === o.id ? 'rgba(79,70,229,0.08)' : C.bg,
+                    border: `1px solid ${origin === o.id ? '#4F46E5' : C.border}`,
                     transition: 'all 0.15s',
                   }}>
                     <div style={{ fontSize: 16, marginBottom: 2 }}>{o.icon}</div>
@@ -561,9 +561,9 @@ export default function ImportCostSimulator({ onNavigate }) {
                 {MARKUP_PRESETS.map(p => (
                   <button key={p.value} onClick={() => { setMarkup(p.value); setCalculated(false) }} style={{
                     padding: '6px 12px', borderRadius: 8, cursor: 'pointer', fontSize: 12, fontWeight: 700,
-                    background: markup === p.value ? 'rgba(233,186,76,0.12)' : C.bg,
-                    border: `1px solid ${markup === p.value ? C.gold : C.border}`,
-                    color: markup === p.value ? C.gold : C.sub,
+                    background: markup === p.value ? 'rgba(79,70,229,0.1)' : C.bg,
+                    border: `1px solid ${markup === p.value ? '#4F46E5' : C.border}`,
+                    color: markup === p.value ? '#4F46E5' : C.sub,
                   }}>{p.label}</button>
                 ))}
                 <input type="number" value={markup} onChange={e => { setMarkup(Number(e.target.value)); setCalculated(false) }}
@@ -621,10 +621,11 @@ export default function ImportCostSimulator({ onNavigate }) {
               onClick={handleCalculate}
               disabled={!canCalc}
               style={{
-                background: canCalc ? 'linear-gradient(135deg,#e9ba4c,#c8921a)' : C.panel,
+                background: canCalc ? 'linear-gradient(135deg,#4F46E5,#7C3AED)' : C.panel,
                 border: canCalc ? 'none' : `1px solid ${C.border}`,
                 borderRadius: 12, padding: '16px', fontSize: 15, fontWeight: 800,
-                color: canCalc ? '#06090f' : C.muted, cursor: canCalc ? 'pointer' : 'not-allowed',
+                color: canCalc ? '#fff' : C.muted, cursor: canCalc ? 'pointer' : 'not-allowed',
+                boxShadow: canCalc ? '0 4px 16px rgba(79,70,229,0.2)' : 'none',
                 transition: 'all 0.2s', letterSpacing: '-0.01em',
               }}
             >
@@ -809,9 +810,10 @@ function Results({ calc, product, markup, origin, onPDF }) {
 
       {/* ── PDF button ── */}
       <button onClick={onPDF} style={{
-        background: 'linear-gradient(135deg,#e9ba4c,#c8921a)',
+        background: 'linear-gradient(135deg,#4F46E5,#7C3AED)',
         border: 'none', borderRadius: 12, padding: '16px 24px',
-        fontSize: 15, fontWeight: 800, color: '#06090f', cursor: 'pointer',
+        fontSize: 15, fontWeight: 800, color: '#fff', cursor: 'pointer',
+        boxShadow: '0 4px 16px rgba(79,70,229,0.2)',
         display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10,
         letterSpacing: '-0.01em',
       }}>
@@ -841,7 +843,7 @@ function CostTable({ rows }) {
             <div key={ri} style={{
               display: 'flex', justifyContent: 'space-between', alignItems: 'center',
               padding: row.large ? '12px 12px' : '7px 12px',
-              background: row.sep ? 'rgba(74,222,128,0.06)' : ri % 2 === 0 ? 'rgba(255,255,255,0.015)' : 'transparent',
+              background: row.sep ? 'rgba(16,185,129,0.06)' : ri % 2 === 0 ? '#F7F8FA' : 'transparent',
               borderRadius: 7,
               borderTop: row.sep ? `1px solid ${C.border}` : 'none',
               marginTop: row.sep ? 6 : 0,

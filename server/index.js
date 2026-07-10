@@ -14,8 +14,7 @@ const axios     = require('axios')
 const multer    = require('multer')
 const fs        = require('fs')
 const path      = require('path')
-const pdfParse  = require('pdf-parse')
-const mammoth   = require('mammoth')
+// pdf-parse and mammoth are lazy-loaded inside /api/extract to reduce startup memory
 const authRoutes    = require('./routes/auth')
 const companyRoutes = require('./routes/company')
 const inviteRoutes  = require('./routes/invite')
@@ -111,7 +110,7 @@ app.post('/api/extract', upload.single('file'), async (req, res) => {
 
     if (mimetype === 'application/pdf') {
       // ── PDF ──────────────────────────────────────────────────────────
-      //const pdfParse = require('pdf-parse').default || require('pdf-parse')
+      const pdfParse = require('pdf-parse')
       const dataBuffer = fs.readFileSync(filePath)
       const data = await pdfParse(dataBuffer)
       text = data.text
@@ -121,7 +120,7 @@ app.post('/api/extract', upload.single('file'), async (req, res) => {
       originalname.toLowerCase().endsWith('.docx')
     ) {
       // ── Word .docx ────────────────────────────────────────────────────
-      //const mammoth = require('mammoth')
+      const mammoth = require('mammoth')
       const result  = await mammoth.extractRawText({ path: filePath })
       text = result.value
 

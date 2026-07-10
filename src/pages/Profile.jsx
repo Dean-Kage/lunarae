@@ -2,10 +2,10 @@ import { useState } from 'react'
 import { useAuth } from '../context/AuthContext.jsx'
 
 const ROLE_LABELS = {
-  super_admin:    { label: 'Super Admin',    color: '#f59e0b', bg: 'rgba(245,158,11,0.12)'  },
-  company_owner:  { label: 'Company Owner',  color: '#e9ba4c', bg: 'rgba(233,186,76,0.12)'  },
-  clearing_agent: { label: 'Clearing Agent', color: '#60a5fa', bg: 'rgba(96,165,250,0.12)'  },
-  clerk:          { label: 'Clerk',          color: '#a78bfa', bg: 'rgba(167,139,250,0.12)' },
+  super_admin:    { label: 'Super Admin',    color: '#4F46E5', bg: 'rgba(79,70,229,0.08)'   },
+  company_owner:  { label: 'Company Owner',  color: '#7C3AED', bg: 'rgba(124,58,237,0.08)'  },
+  clearing_agent: { label: 'Clearing Agent', color: '#3B82F6', bg: 'rgba(59,130,246,0.08)'  },
+  clerk:          { label: 'Clerk',          color: '#64748B', bg: 'rgba(100,116,139,0.08)' },
 }
 
 export default function Profile({ onNavigate }) {
@@ -57,38 +57,38 @@ export default function Profile({ onNavigate }) {
 
   return (
     <div style={{
-      minHeight: '100vh', background: '#06090f',
-      fontFamily: "'DM Sans', -apple-system, sans-serif",
-      color: '#eef2f7',
+      minHeight: '100vh', background: '#F7F8FA',
+      fontFamily: "'Inter', -apple-system, sans-serif",
+      color: '#0F172A',
     }}>
       <div style={{ maxWidth: 700, margin: '0 auto', padding: '32px 20px 80px' }}>
 
         {/* ── Profile hero header ── */}
         <div style={{
-          background: 'rgba(10,18,32,0.85)',
-          border: '1px solid rgba(30,58,95,0.55)',
+          background: '#FFFFFF',
+          border: '1px solid #E8EAED',
           borderRadius: 20, padding: '28px 28px 24px',
           marginBottom: 16, display: 'flex', alignItems: 'center', gap: 20, flexWrap: 'wrap',
-          boxShadow: '0 4px 24px rgba(0,0,0,0.25)',
+          boxShadow: '0 4px 16px rgba(15,23,42,0.06)',
         }}>
           {/* Avatar */}
           <div style={{
             width: 76, height: 76, borderRadius: 20,
-            background: 'linear-gradient(135deg, #1e3a5f, #0f2040)',
-            border: '2px solid rgba(233,186,76,0.25)',
+            background: 'linear-gradient(135deg, #4F46E5, #7C3AED)',
+            border: '2px solid rgba(79,70,229,0.2)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontSize: 30, fontWeight: 800, color: '#e9ba4c', flexShrink: 0,
-            boxShadow: '0 0 0 4px rgba(233,186,76,0.06), 0 8px 24px rgba(0,0,0,0.35)',
+            fontSize: 30, fontWeight: 800, color: '#fff', flexShrink: 0,
+            boxShadow: '0 0 0 4px rgba(79,70,229,0.06), 0 8px 24px rgba(79,70,229,0.2)',
           }}>
             {(user?.full_name || 'U')[0].toUpperCase()}
           </div>
 
           {/* Info */}
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: 22, fontWeight: 700, color: '#eef2f7', marginBottom: 4, letterSpacing: '-0.02em' }}>
+            <div style={{ fontSize: 22, fontWeight: 700, color: '#0F172A', marginBottom: 4, letterSpacing: '-0.02em' }}>
               {user?.full_name}
             </div>
-            <div style={{ fontSize: 13, color: '#45607a', marginBottom: 10 }}>{user?.email}</div>
+            <div style={{ fontSize: 13, color: '#64748B', marginBottom: 10 }}>{user?.email}</div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
               <span style={{
                 background: role.bg, color: role.color,
@@ -97,7 +97,7 @@ export default function Profile({ onNavigate }) {
                 padding: '3px 11px', letterSpacing: '0.04em',
               }}>{role.label}</span>
               {user?.company_name && (
-                <span style={{ background: 'rgba(30,58,95,0.4)', color: '#8fa3bd', border: '1px solid rgba(30,58,95,0.55)', fontSize: 11, borderRadius: 20, padding: '3px 11px' }}>
+                <span style={{ background: '#F1F3F7', color: '#64748B', border: '1px solid #E8EAED', fontSize: 11, borderRadius: 20, padding: '3px 11px' }}>
                   {user.company_name}
                 </span>
               )}
@@ -108,13 +108,13 @@ export default function Profile({ onNavigate }) {
           <button
             onClick={handleLogout}
             style={{
-              background: 'rgba(220,38,38,0.08)', border: '1px solid rgba(220,38,38,0.25)',
+              background: 'rgba(239,68,68,0.06)', border: '1px solid rgba(239,68,68,0.2)',
               borderRadius: 10, padding: '9px 18px', fontSize: 13, fontWeight: 700,
-              color: '#fca5a5', cursor: 'pointer', flexShrink: 0, fontFamily: 'inherit',
+              color: '#EF4444', cursor: 'pointer', flexShrink: 0, fontFamily: 'inherit',
               transition: 'all 0.15s', minHeight: 40,
             }}
-            onMouseEnter={e => { e.currentTarget.style.background = 'rgba(220,38,38,0.14)'; e.currentTarget.style.borderColor = 'rgba(220,38,38,0.4)' }}
-            onMouseLeave={e => { e.currentTarget.style.background = 'rgba(220,38,38,0.08)'; e.currentTarget.style.borderColor = 'rgba(220,38,38,0.25)' }}
+            onMouseEnter={e => { e.currentTarget.style.background = 'rgba(239,68,68,0.10)'; e.currentTarget.style.borderColor = 'rgba(239,68,68,0.35)' }}
+            onMouseLeave={e => { e.currentTarget.style.background = 'rgba(239,68,68,0.06)'; e.currentTarget.style.borderColor = 'rgba(239,68,68,0.2)' }}
           >
             Sign Out
           </button>
@@ -140,8 +140,8 @@ export default function Profile({ onNavigate }) {
               <button
                 onClick={() => setEditing(true)}
                 style={{ ...secondaryBtn, marginTop: 16 }}
-                onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(30,58,95,0.9)'; e.currentTarget.style.color = '#eef2f7' }}
-                onMouseLeave={e => { e.currentTarget.style.borderColor = 'rgba(30,58,95,0.55)'; e.currentTarget.style.color = '#8fa3bd' }}
+                onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(79,70,229,0.4)'; e.currentTarget.style.color = '#4F46E5' }}
+                onMouseLeave={e => { e.currentTarget.style.borderColor = '#E8EAED'; e.currentTarget.style.color = '#64748B' }}
               >Edit Profile</button>
             </>
           ) : (
@@ -149,20 +149,20 @@ export default function Profile({ onNavigate }) {
               <FormField label="Full Name">
                 <input value={form.full_name} onChange={e => setForm(f => ({ ...f, full_name: e.target.value }))}
                   required style={inp}
-                  onFocus={e => e.target.style.borderColor = '#e9ba4c'}
-                  onBlur={e  => e.target.style.borderColor = 'rgba(30,58,95,0.55)'}/>
+                  onFocus={e => e.target.style.borderColor = '#4F46E5'}
+                  onBlur={e  => e.target.style.borderColor = '#E8EAED'}/>
               </FormField>
               <FormField label="Phone Number">
                 <input value={form.phone} onChange={e => setForm(f => ({ ...f, phone: e.target.value }))}
                   style={inp}
-                  onFocus={e => e.target.style.borderColor = '#e9ba4c'}
-                  onBlur={e  => e.target.style.borderColor = 'rgba(30,58,95,0.55)'}/>
+                  onFocus={e => e.target.style.borderColor = '#4F46E5'}
+                  onBlur={e  => e.target.style.borderColor = '#E8EAED'}/>
               </FormField>
               <FormField label="Company Name">
                 <input value={form.company_name} onChange={e => setForm(f => ({ ...f, company_name: e.target.value }))}
                   style={inp}
-                  onFocus={e => e.target.style.borderColor = '#e9ba4c'}
-                  onBlur={e  => e.target.style.borderColor = 'rgba(30,58,95,0.55)'}/>
+                  onFocus={e => e.target.style.borderColor = '#4F46E5'}
+                  onBlur={e  => e.target.style.borderColor = '#E8EAED'}/>
               </FormField>
               <div style={{ display: 'flex', gap: 10, marginTop: 4 }}>
                 <button
@@ -178,8 +178,8 @@ export default function Profile({ onNavigate }) {
                   type="button"
                   onClick={() => { setEditing(false); setSaveErr('') }}
                   style={{ ...secondaryBtn, flex: 1 }}
-                  onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(30,58,95,0.9)'; e.currentTarget.style.color = '#eef2f7' }}
-                  onMouseLeave={e => { e.currentTarget.style.borderColor = 'rgba(30,58,95,0.55)'; e.currentTarget.style.color = '#8fa3bd' }}
+                  onMouseEnter={e => { e.currentTarget.style.borderColor = '#CBD5E1'; e.currentTarget.style.color = '#0F172A' }}
+                  onMouseLeave={e => { e.currentTarget.style.borderColor = '#E8EAED'; e.currentTarget.style.color = '#64748B' }}
                 >
                   Cancel
                 </button>
@@ -199,29 +199,29 @@ export default function Profile({ onNavigate }) {
                 value={cpForm.current_password}
                 onChange={e => setCpForm(f => ({ ...f, current_password: e.target.value }))}
                 style={inp}
-                onFocus={e => e.target.style.borderColor = '#e9ba4c'}
-                onBlur={e  => e.target.style.borderColor = 'rgba(30,58,95,0.55)'}/>
+                onFocus={e => e.target.style.borderColor = '#4F46E5'}
+                onBlur={e  => e.target.style.borderColor = '#E8EAED'}/>
             </FormField>
             <FormField label="New Password">
               <input type={showCp ? 'text' : 'password'} required
                 value={cpForm.new_password}
                 onChange={e => setCpForm(f => ({ ...f, new_password: e.target.value }))}
                 placeholder="Min. 8 characters" style={inp}
-                onFocus={e => e.target.style.borderColor = '#e9ba4c'}
-                onBlur={e  => e.target.style.borderColor = 'rgba(30,58,95,0.55)'}/>
+                onFocus={e => e.target.style.borderColor = '#4F46E5'}
+                onBlur={e  => e.target.style.borderColor = '#E8EAED'}/>
             </FormField>
             <FormField label="Confirm New Password">
               <input type={showCp ? 'text' : 'password'} required
                 value={cpForm.confirm_password}
                 onChange={e => setCpForm(f => ({ ...f, confirm_password: e.target.value }))}
                 style={inp}
-                onFocus={e => e.target.style.borderColor = '#e9ba4c'}
-                onBlur={e  => e.target.style.borderColor = 'rgba(30,58,95,0.55)'}/>
+                onFocus={e => e.target.style.borderColor = '#4F46E5'}
+                onBlur={e  => e.target.style.borderColor = '#E8EAED'}/>
             </FormField>
             <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16, cursor: 'pointer' }}>
               <input type="checkbox" checked={showCp} onChange={e => setShowCp(e.target.checked)}
-                style={{ accentColor: '#e9ba4c', width: 15, height: 15 }}/>
-              <span style={{ fontSize: 12, color: '#45607a' }}>Show passwords</span>
+                style={{ accentColor: '#4F46E5', width: 15, height: 15 }}/>
+              <span style={{ fontSize: 12, color: '#64748B' }}>Show passwords</span>
             </label>
             <button
               type="submit"
@@ -241,16 +241,16 @@ export default function Profile({ onNavigate }) {
             <button
               onClick={() => onNavigate('boe')}
               style={{ ...secondaryBtn, flex: '1 1 140px' }}
-              onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(233,186,76,0.3)'; e.currentTarget.style.color = '#e9ba4c' }}
-              onMouseLeave={e => { e.currentTarget.style.borderColor = 'rgba(30,58,95,0.55)'; e.currentTarget.style.color = '#8fa3bd' }}
+              onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(79,70,229,0.3)'; e.currentTarget.style.color = '#4F46E5' }}
+              onMouseLeave={e => { e.currentTarget.style.borderColor = '#E8EAED'; e.currentTarget.style.color = '#64748B' }}
             >
               ⚡ BOE Generator
             </button>
             <button
               onClick={() => onNavigate('viewer')}
               style={{ ...secondaryBtn, flex: '1 1 140px' }}
-              onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(30,58,95,0.9)'; e.currentTarget.style.color = '#eef2f7' }}
-              onMouseLeave={e => { e.currentTarget.style.borderColor = 'rgba(30,58,95,0.55)'; e.currentTarget.style.color = '#8fa3bd' }}
+              onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(79,70,229,0.3)'; e.currentTarget.style.color = '#4F46E5' }}
+              onMouseLeave={e => { e.currentTarget.style.borderColor = '#E8EAED'; e.currentTarget.style.color = '#64748B' }}
             >
               📋 SAD Viewer
             </button>
@@ -265,19 +265,19 @@ export default function Profile({ onNavigate }) {
 function Card({ title, icon, children }) {
   return (
     <div style={{
-      background: 'rgba(10,18,32,0.85)',
-      border: '1px solid rgba(30,58,95,0.55)',
+      background: '#FFFFFF',
+      border: '1px solid #E8EAED',
       borderRadius: 16, overflow: 'hidden',
       marginBottom: 16,
-      boxShadow: '0 4px 20px rgba(0,0,0,0.2)',
+      boxShadow: '0 4px 16px rgba(15,23,42,0.06)',
     }}>
       <div style={{
-        background: 'rgba(6,9,15,0.45)',
-        borderBottom: '1px solid rgba(30,58,95,0.55)',
+        background: '#F7F8FA',
+        borderBottom: '1px solid #E8EAED',
         padding: '14px 20px', display: 'flex', alignItems: 'center', gap: 9,
       }}>
         <span style={{ fontSize: 15 }}>{icon}</span>
-        <span style={{ fontSize: 13, fontWeight: 600, color: '#eef2f7' }}>{title}</span>
+        <span style={{ fontSize: 13, fontWeight: 600, color: '#0F172A' }}>{title}</span>
       </div>
       <div style={{ padding: '20px' }}>{children}</div>
     </div>
@@ -289,11 +289,11 @@ function InfoRow({ label, value, last = false }) {
     <div style={{
       display: 'flex', justifyContent: 'space-between', alignItems: 'center',
       padding: '11px 0',
-      borderBottom: last ? 'none' : '1px solid rgba(30,58,95,0.3)',
+      borderBottom: last ? 'none' : '1px solid #E8EAED',
       gap: 12, flexWrap: 'wrap',
     }}>
-      <span style={{ fontSize: 11, color: '#45607a', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', flexShrink: 0 }}>{label}</span>
-      <span style={{ fontSize: 13, color: '#e2e8f0', fontWeight: 500, textAlign: 'right' }}>{value || '—'}</span>
+      <span style={{ fontSize: 11, color: '#94A3B8', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.07em', flexShrink: 0 }}>{label}</span>
+      <span style={{ fontSize: 13, color: '#0F172A', fontWeight: 500, textAlign: 'right' }}>{value || '—'}</span>
     </div>
   )
 }
@@ -301,7 +301,7 @@ function InfoRow({ label, value, last = false }) {
 function FormField({ label, children }) {
   return (
     <div style={{ marginBottom: 16 }}>
-      <label style={{ display: 'block', fontSize: 11, fontWeight: 700, color: '#45607a', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.06em' }}>{label}</label>
+      <label style={{ display: 'block', fontSize: 11, fontWeight: 600, color: '#94A3B8', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.06em' }}>{label}</label>
       {children}
     </div>
   )
@@ -311,33 +311,33 @@ function AlertBox({ type, children }) {
   const isErr = type === 'error'
   return (
     <div style={{
-      background: isErr ? 'rgba(220,38,38,0.08)' : 'rgba(74,222,128,0.08)',
-      border: `1px solid ${isErr ? 'rgba(220,38,38,0.25)' : 'rgba(74,222,128,0.2)'}`,
+      background: isErr ? 'rgba(239,68,68,0.06)' : 'rgba(16,185,129,0.06)',
+      border: `1px solid ${isErr ? 'rgba(239,68,68,0.2)' : 'rgba(16,185,129,0.2)'}`,
       borderRadius: 10, padding: '10px 14px', marginBottom: 16,
-      fontSize: 13, color: isErr ? '#fca5a5' : '#86efac',
+      fontSize: 13, color: isErr ? '#991B1B' : '#065F46',
     }}>{children}</div>
   )
 }
 
 const inp = {
   width: '100%', boxSizing: 'border-box',
-  background: 'rgba(6,9,15,0.6)', border: '1px solid rgba(30,58,95,0.55)',
+  background: '#FFFFFF', border: '1px solid #E8EAED',
   borderRadius: 10, padding: '11px 14px', fontSize: 14,
-  color: '#eef2f7', outline: 'none', transition: 'border-color 0.15s',
+  color: '#0F172A', outline: 'none', transition: 'border-color 0.15s',
   fontFamily: 'inherit', minHeight: 44,
 }
 const primaryBtn = {
-  background: 'linear-gradient(135deg, #e9ba4c, #c8921a)',
+  background: 'linear-gradient(135deg, #4F46E5, #7C3AED)',
   border: 'none', borderRadius: 10, padding: '11px 20px',
-  fontSize: 13, fontWeight: 700, color: '#06090f', cursor: 'pointer',
+  fontSize: 13, fontWeight: 700, color: '#fff', cursor: 'pointer',
   minHeight: 44, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6,
-  transition: 'all 0.18s ease', fontFamily: 'inherit',
+  transition: 'all 0.18s ease', fontFamily: 'inherit', boxShadow: '0 4px 16px rgba(79,70,229,0.2)',
 }
 const secondaryBtn = {
-  background: 'rgba(10,18,32,0.6)',
-  border: '1px solid rgba(30,58,95,0.55)',
+  background: '#FFFFFF',
+  border: '1px solid #E8EAED',
   borderRadius: 10, padding: '11px 20px',
-  fontSize: 13, fontWeight: 600, color: '#8fa3bd', cursor: 'pointer',
+  fontSize: 13, fontWeight: 600, color: '#64748B', cursor: 'pointer',
   minHeight: 44, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6,
   transition: 'all 0.15s', fontFamily: 'inherit',
 }

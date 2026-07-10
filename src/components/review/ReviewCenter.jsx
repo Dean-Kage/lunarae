@@ -1,11 +1,11 @@
 import { useState, useEffect, useCallback } from 'react'
 import { Shield, Search, RefreshCw, CheckCircle, XCircle, Clock, AlertTriangle, ChevronDown, ChevronUp, BarChart2 } from 'lucide-react'
 
-const C = { gold:'#e9ba4c', green:'#4ade80', red:'#f87171', blue:'#60a5fa', purple:'#a78bfa', orange:'#f97316', sub:'#8fa3bd', muted:'#45607a', dim:'#2a3d52', text:'#eef2f7', border:'rgba(30,58,95,0.55)' }
-const cardStyle = { background:'rgba(10,18,32,0.85)', border:`1px solid ${C.border}`, borderRadius:16, overflow:'hidden' }
+const C = { gold:'#4F46E5', green:'#10B981', red:'#EF4444', blue:'#3B82F6', purple:'#7C3AED', orange:'#F97316', sub:'#64748B', muted:'#94A3B8', dim:'#94A3B8', text:'#0F172A', border:'#E8EAED' }
+const cardStyle = { background:'#FFFFFF', border:`1px solid ${C.border}`, borderRadius:16, overflow:'hidden', boxShadow:'0 2px 8px rgba(15,23,42,0.04)' }
 const tbl = { width:'100%', borderCollapse:'collapse', fontSize:13 }
-const th  = { textAlign:'left', padding:'10px 14px', color:C.dim, fontWeight:700, fontSize:10, textTransform:'uppercase', letterSpacing:'0.09em', borderBottom:`1px solid rgba(30,58,95,0.4)`, background:'rgba(6,9,15,0.35)', whiteSpace:'nowrap' }
-const td  = { padding:'11px 14px', color:C.sub, verticalAlign:'middle', borderBottom:`1px solid rgba(30,58,95,0.2)` }
+const th  = { textAlign:'left', padding:'10px 14px', color:C.muted, fontWeight:700, fontSize:10, textTransform:'uppercase', letterSpacing:'0.09em', borderBottom:`1px solid #E8EAED`, background:'#F7F8FA', whiteSpace:'nowrap' }
+const td  = { padding:'11px 14px', color:C.sub, verticalAlign:'middle', borderBottom:`1px solid #F1F3F7` }
 
 function authHdr() {
   const t = localStorage.getItem('lunarae_auth_token')
@@ -44,7 +44,7 @@ function StatusBadge({ status }) {
 function Spinner() {
   return (
     <div style={{ display:'flex', justifyContent:'center', padding:52 }}>
-      <div style={{ width:28, height:28, border:`2px solid rgba(30,58,95,0.4)`, borderTopColor:C.gold, borderRadius:'50%', animation:'rc-spin .7s linear infinite' }} />
+      <div style={{ width:28, height:28, border:`2px solid #E8EAED`, borderTopColor:C.gold, borderRadius:'50%', animation:'rc-spin .7s linear infinite' }} />
     </div>
   )
 }
@@ -55,16 +55,16 @@ function DetailPanel({ item, onClose, onApprove, onReject, submitting }) {
   const [notes, setNotes]           = useState(item.notes || '')
   const preds = item.all_predictions || []
 
-  const inp = { width:'100%', background:'rgba(6,9,15,0.7)', border:`1px solid rgba(30,58,95,0.65)`, borderRadius:10, padding:'9px 13px', fontSize:13, color:C.text, outline:'none', boxSizing:'border-box', fontFamily:'inherit' }
+  const inp = { width:'100%', background:'#FFFFFF', border:`1px solid #E8EAED`, borderRadius:10, padding:'9px 13px', fontSize:13, color:C.text, outline:'none', boxSizing:'border-box', fontFamily:'inherit' }
 
   const isPending = item.status === 'pending_review' || item.status === 'pending_warning'
 
   return (
-    <div style={{ position:'fixed', inset:0, zIndex:9000, background:'rgba(3,6,14,0.88)', backdropFilter:'blur(6px)', display:'flex', alignItems:'center', justifyContent:'center', padding:16 }} onClick={onClose}>
-      <div style={{ background:'rgba(8,14,26,0.98)', border:`1px solid ${C.border}`, borderRadius:20, width:'100%', maxWidth:560, maxHeight:'90vh', display:'flex', flexDirection:'column', boxShadow:'0 24px 64px rgba(0,0,0,0.7)', overflow:'hidden' }} onClick={e=>e.stopPropagation()}>
+    <div style={{ position:'fixed', inset:0, zIndex:9000, background:'rgba(15,23,42,0.4)', display:'flex', alignItems:'center', justifyContent:'center', padding:16 }} onClick={onClose}>
+      <div style={{ background:'#FFFFFF', border:`1px solid ${C.border}`, borderRadius:20, width:'100%', maxWidth:560, maxHeight:'90vh', display:'flex', flexDirection:'column', boxShadow:'0 24px 64px rgba(15,23,42,0.15)', overflow:'hidden' }} onClick={e=>e.stopPropagation()}>
 
         {/* Header */}
-        <div style={{ padding:'18px 24px 14px', borderBottom:`1px solid rgba(30,58,95,0.4)`, display:'flex', alignItems:'center', justifyContent:'space-between', flexShrink:0 }}>
+        <div style={{ padding:'18px 24px 14px', borderBottom:`1px solid #E8EAED`, display:'flex', alignItems:'center', justifyContent:'space-between', flexShrink:0 }}>
           <div style={{ fontSize:15, fontWeight:800, color:C.text }}>Review Detail</div>
           <div style={{ display:'flex', alignItems:'center', gap:10 }}>
             <StatusBadge status={item.status} />
@@ -74,21 +74,21 @@ function DetailPanel({ item, onClose, onApprove, onReject, submitting }) {
 
         <div style={{ flex:1, overflowY:'auto', padding:'20px 24px' }}>
           {/* Description */}
-          <div style={{ marginBottom:16, padding:'12px 16px', borderRadius:12, background:'rgba(6,9,15,0.5)', border:`1px solid rgba(30,58,95,0.3)` }}>
+          <div style={{ marginBottom:16, padding:'12px 16px', borderRadius:12, background:'#F7F8FA', border:`1px solid #E8EAED` }}>
             <div style={{ fontSize:10, color:C.muted, textTransform:'uppercase', letterSpacing:'0.08em', marginBottom:5 }}>Description</div>
             <div style={{ fontSize:13, color:C.text, lineHeight:1.6 }}>{item.description}</div>
           </div>
 
           {/* HS comparison grid */}
           <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:10, marginBottom:16 }}>
-            <div style={{ padding:'12px 14px', borderRadius:10, background:'rgba(96,165,250,0.06)', border:`1px solid rgba(96,165,250,0.2)` }}>
+            <div style={{ padding:'12px 14px', borderRadius:10, background:'rgba(59,130,246,0.06)', border:`1px solid rgba(59,130,246,0.18)` }}>
               <div style={{ fontSize:10, color:C.muted, marginBottom:4 }}>Predicted HS</div>
               <div style={{ fontSize:18, fontFamily:'monospace', fontWeight:800, color:C.blue }}>{item.suggested_hs}</div>
               <ConfBadge pct={item.confidence} />
             </div>
-            <div style={{ padding:'12px 14px', borderRadius:10, background:'rgba(74,222,128,0.06)', border:`1px solid rgba(74,222,128,0.2)` }}>
+            <div style={{ padding:'12px 14px', borderRadius:10, background:'rgba(16,185,129,0.06)', border:`1px solid rgba(16,185,129,0.18)` }}>
               <div style={{ fontSize:10, color:C.muted, marginBottom:4 }}>Approved HS</div>
-              <div style={{ fontSize:18, fontFamily:'monospace', fontWeight:800, color:item.approved_hs?C.green:C.dim }}>{item.approved_hs || '—'}</div>
+              <div style={{ fontSize:18, fontFamily:'monospace', fontWeight:800, color:item.approved_hs?C.green:C.muted }}>{item.approved_hs || '—'}</div>
             </div>
           </div>
 
@@ -101,7 +101,7 @@ function DetailPanel({ item, onClose, onApprove, onReject, submitting }) {
                 const conf = Number(p.confidence||0)
                 const cc = conf>=95?C.green:conf>=80?C.gold:C.red
                 return (
-                  <div key={i} style={{ display:'flex', alignItems:'center', gap:10, padding:'8px 12px', borderRadius:8, background:'rgba(6,9,15,0.4)', border:`1px solid rgba(30,58,95,0.25)`, marginBottom:5, cursor:isPending?'pointer':'default' }}
+                  <div key={i} style={{ display:'flex', alignItems:'center', gap:10, padding:'8px 12px', borderRadius:8, background:'#F7F8FA', border:`1px solid #E8EAED`, marginBottom:5, cursor:isPending?'pointer':'default' }}
                     onClick={() => isPending && setOverrideHs(hs)}
                   >
                     <span style={{ fontSize:12, fontFamily:'monospace', color:C.text, fontWeight:600, minWidth:80 }}>{hs}</span>
@@ -125,7 +125,7 @@ function DetailPanel({ item, onClose, onApprove, onReject, submitting }) {
                 <textarea value={notes} onChange={e=>setNotes(e.target.value)} rows={2} placeholder="Optional review notes…" style={{ ...inp, resize:'vertical', minHeight:56 }} />
               </div>
 
-              <div style={{ padding:'10px 14px', borderRadius:10, background:'rgba(233,186,76,0.06)', border:`1px solid rgba(233,186,76,0.18)`, fontSize:11, color:'#c8921a' }}>
+              <div style={{ padding:'10px 14px', borderRadius:10, background:'rgba(79,70,229,0.06)', border:`1px solid rgba(79,70,229,0.18)`, fontSize:11, color:'#4F46E5' }}>
                 ✦ Approving this will train future classifications for similar products.
               </div>
             </>
@@ -133,7 +133,7 @@ function DetailPanel({ item, onClose, onApprove, onReject, submitting }) {
 
           {/* Reviewer info (non-pending) */}
           {!isPending && item.reviewed_by && (
-            <div style={{ padding:'10px 14px', borderRadius:10, background:'rgba(6,9,15,0.5)', border:`1px solid rgba(30,58,95,0.25)`, fontSize:12, color:C.sub }}>
+            <div style={{ padding:'10px 14px', borderRadius:10, background:'#F7F8FA', border:`1px solid #E8EAED`, fontSize:12, color:C.sub }}>
               Reviewed by <strong style={{ color:C.text }}>{item.reviewed_by}</strong>
               {item.review_date && <> · {new Date(item.review_date).toLocaleString()}</>}
               {item.notes && <div style={{ marginTop:6, color:C.muted }}>{item.notes}</div>}
@@ -143,12 +143,12 @@ function DetailPanel({ item, onClose, onApprove, onReject, submitting }) {
 
         {/* Footer */}
         {isPending && (
-          <div style={{ padding:'14px 24px', borderTop:`1px solid rgba(30,58,95,0.35)`, display:'flex', justifyContent:'flex-end', gap:10, flexShrink:0 }}>
-            <button onClick={onClose} style={{ background:'rgba(10,18,32,0.8)', border:`1px solid ${C.border}`, borderRadius:10, padding:'9px 16px', fontSize:13, fontWeight:600, color:C.sub, cursor:'pointer' }}>Cancel</button>
-            <button onClick={() => onReject(item.id, notes)} disabled={!!submitting} style={{ background:'rgba(248,113,113,0.08)', border:`1px solid rgba(248,113,113,0.35)`, borderRadius:10, padding:'9px 16px', fontSize:13, fontWeight:600, color:C.red, cursor:'pointer', opacity:submitting?0.6:1 }}>
+          <div style={{ padding:'14px 24px', borderTop:`1px solid #E8EAED`, display:'flex', justifyContent:'flex-end', gap:10, flexShrink:0 }}>
+            <button onClick={onClose} style={{ background:'#FFFFFF', border:`1px solid #E8EAED`, borderRadius:10, padding:'9px 16px', fontSize:13, fontWeight:600, color:C.sub, cursor:'pointer' }}>Cancel</button>
+            <button onClick={() => onReject(item.id, notes)} disabled={!!submitting} style={{ background:'rgba(239,68,68,0.07)', border:`1px solid rgba(239,68,68,0.25)`, borderRadius:10, padding:'9px 16px', fontSize:13, fontWeight:600, color:C.red, cursor:'pointer', opacity:submitting?0.6:1 }}>
               {submitting==='reject'?'Rejecting…':'Reject'}
             </button>
-            <button onClick={() => onApprove(item.id, overrideHs, notes)} disabled={!!submitting||!overrideHs.trim()} style={{ background:`linear-gradient(135deg,${C.gold},#c8921a)`, border:'none', borderRadius:10, padding:'10px 20px', fontSize:13, fontWeight:700, color:'#06090f', cursor:'pointer', opacity:(submitting||!overrideHs.trim())?0.6:1 }}>
+            <button onClick={() => onApprove(item.id, overrideHs, notes)} disabled={!!submitting||!overrideHs.trim()} style={{ background:`linear-gradient(135deg,#4F46E5,#7C3AED)`, border:'none', borderRadius:10, padding:'10px 20px', fontSize:13, fontWeight:700, color:'#fff', cursor:'pointer', opacity:(submitting||!overrideHs.trim())?0.6:1 }}>
               {submitting==='approve'?'Approving…':'Approve'}
             </button>
           </div>
@@ -202,6 +202,7 @@ export default function ReviewCenter() {
   useEffect(() => { load() }, [load])
 
   async function handleApprove(id, approvedHs, notes) {
+    if (!id) { notify('Invalid review ID — record may not have been saved', true); return }
     if (!approvedHs?.trim()) return
     setSubmitting('approve')
     try {
@@ -240,10 +241,11 @@ export default function ReviewCenter() {
       <style>{`@keyframes rc-spin { to { transform:rotate(360deg) } }`}</style>
 
       {toast && (
-        <div style={{ position:'fixed', bottom:24, right:24, zIndex:9999, background:toast.err?'rgba(90,20,20,0.97)':'rgba(16,60,30,0.97)', border:`1px solid ${toast.err?C.red:C.green}35`, borderRadius:12, padding:'12px 18px', fontSize:13, color:toast.err?'#fca5a5':'#86efac', fontWeight:600, boxShadow:'0 12px 40px rgba(0,0,0,0.55)', backdropFilter:'blur(16px)', display:'flex', alignItems:'center', gap:8 }}>
+        <div style={{ position:'fixed', bottom:24, right:24, zIndex:9999, background:toast.err?'#FEF2F2':'#ECFDF5', border:`1px solid ${toast.err?'rgba(239,68,68,0.3)':'rgba(16,185,129,0.3)'}`, borderRadius:12, padding:'12px 18px', fontSize:13, color:toast.err?C.red:C.green, fontWeight:600, boxShadow:'0 8px 24px rgba(15,23,42,0.1)', display:'flex', alignItems:'center', gap:8 }}>
           {toast.err?<XCircle size={14}/>:<CheckCircle size={14}/>}{toast.msg}
         </div>
       )}
+
 
       {/* Header */}
       <div style={{ marginBottom:24 }}>
@@ -262,9 +264,9 @@ export default function ReviewCenter() {
             { label:'Rejected',       value:fmt(stats.rejected),         color:C.red,    icon:XCircle      },
             { label:'Accuracy',       value:stats.accuracy!=null?`${stats.accuracy}%`:'—', color:stats.accuracy>=85?C.green:C.gold, icon:BarChart2 },
           ].map((kpi,i)=>(
-            <div key={i} onClick={()=>{ if(kpi.label!=='Accuracy') setStatus(FILTER_TABS.find(t=>t.label.includes(kpi.label.split(' ')[0]))?.value||'') }} style={{ flex:'1 0 130px', padding:'12px 16px', borderRadius:12, background:'rgba(10,18,32,0.85)', border:`1px solid rgba(30,58,95,0.45)`, cursor:kpi.label!=='Accuracy'?'pointer':'default', transition:'border-color .15s' }}
-              onMouseEnter={e=>{ if(kpi.label!=='Accuracy') e.currentTarget.style.borderColor=kpi.color+'44' }}
-              onMouseLeave={e=>{ e.currentTarget.style.borderColor='rgba(30,58,95,0.45)' }}
+            <div key={i} onClick={()=>{ if(kpi.label!=='Accuracy') setStatus(FILTER_TABS.find(t=>t.label.includes(kpi.label.split(' ')[0]))?.value||'') }} style={{ flex:'1 0 130px', padding:'12px 16px', borderRadius:12, background:'#FFFFFF', border:`1px solid ${kpi.color}18`, cursor:kpi.label!=='Accuracy'?'pointer':'default', transition:'border-color .15s, box-shadow .15s', boxShadow:'0 2px 8px rgba(15,23,42,0.04)' }}
+              onMouseEnter={e=>{ if(kpi.label!=='Accuracy') { e.currentTarget.style.borderColor=kpi.color+'40'; e.currentTarget.style.boxShadow='0 4px 16px rgba(15,23,42,0.08)' } }}
+              onMouseLeave={e=>{ e.currentTarget.style.borderColor=kpi.color+'18'; e.currentTarget.style.boxShadow='0 2px 8px rgba(15,23,42,0.04)' }}
             >
               <div style={{ display:'flex', alignItems:'center', gap:6, marginBottom:4 }}>
                 <kpi.icon size={11} color={kpi.color} strokeWidth={2} />
@@ -278,18 +280,18 @@ export default function ReviewCenter() {
 
       {/* Filters */}
       <div style={{ display:'flex', gap:8, flexWrap:'wrap', alignItems:'center', marginBottom:18 }}>
-        <div style={{ display:'flex', background:'rgba(6,9,15,0.6)', border:`1px solid rgba(30,58,95,0.4)`, borderRadius:12, padding:3, gap:2, flexWrap:'wrap' }}>
+        <div style={{ display:'flex', background:'#F7F8FA', border:`1px solid #E8EAED`, borderRadius:12, padding:3, gap:2, flexWrap:'wrap' }}>
           {FILTER_TABS.map(tab=>(
-            <button key={tab.value} onClick={()=>{ setStatus(tab.value); setPage(1) }} style={{ padding:'6px 12px', borderRadius:9, fontSize:12, fontWeight:600, border:'none', cursor:'pointer', background:status===tab.value?'rgba(233,186,76,0.12)':'none', color:status===tab.value?C.gold:C.muted, transition:'all .15s' }}>
+            <button key={tab.value} onClick={()=>{ setStatus(tab.value); setPage(1) }} style={{ padding:'6px 12px', borderRadius:9, fontSize:12, fontWeight:600, border:'none', cursor:'pointer', background:status===tab.value?'rgba(79,70,229,0.08)':'none', color:status===tab.value?C.gold:C.muted, transition:'all .15s' }}>
               {tab.label}
             </button>
           ))}
         </div>
-        <div style={{ flex:'1 1 200px', display:'flex', alignItems:'center', gap:8, background:'rgba(6,9,15,0.6)', border:`1px solid rgba(30,58,95,0.45)`, borderRadius:10, padding:'0 12px', height:38 }}>
-          <Search size={13} color={C.dim} strokeWidth={1.8} />
+        <div style={{ flex:'1 1 200px', display:'flex', alignItems:'center', gap:8, background:'#FFFFFF', border:`1px solid #E8EAED`, borderRadius:10, padding:'0 12px', height:38 }}>
+          <Search size={13} color={C.muted} strokeWidth={1.8} />
           <input value={search} onChange={e=>{ setSearch(e.target.value); setPage(1) }} placeholder="Search description or HS…" style={{ flex:1, background:'none', border:'none', outline:'none', fontSize:13, color:C.text, fontFamily:'inherit' }} />
         </div>
-        <button onClick={()=>{ load(); loadStats() }} style={{ display:'inline-flex', alignItems:'center', gap:6, background:'rgba(10,18,32,0.8)', border:`1px solid ${C.border}`, borderRadius:10, padding:'9px 14px', fontSize:13, fontWeight:600, color:C.sub, cursor:'pointer' }}>
+        <button onClick={()=>{ load(); loadStats() }} style={{ display:'inline-flex', alignItems:'center', gap:6, background:'#FFFFFF', border:`1px solid ${C.border}`, borderRadius:10, padding:'9px 14px', fontSize:13, fontWeight:600, color:C.sub, cursor:'pointer' }}>
           <RefreshCw size={13} strokeWidth={1.8} />Refresh
         </button>
       </div>
@@ -317,7 +319,7 @@ export default function ReviewCenter() {
                   const isPending = item.status === 'pending_review' || item.status === 'pending_warning'
                   return (
                     <tr key={item.id} style={{ transition:'background .1s' }}
-                      onMouseEnter={e=>e.currentTarget.style.background='rgba(233,186,76,0.02)'}
+                      onMouseEnter={e=>e.currentTarget.style.background='#F7F8FA'}
                       onMouseLeave={e=>e.currentTarget.style.background=''}
                     >
                       <td style={{ ...td, maxWidth:260 }}>
@@ -330,10 +332,10 @@ export default function ReviewCenter() {
                       <td style={{ ...td, fontSize:11, whiteSpace:'nowrap', color:C.dim }}>{item.created_at?new Date(item.created_at).toLocaleDateString():'—'}</td>
                       <td style={td}>
                         <div style={{ display:'flex', gap:6, flexWrap:'wrap' }}>
-                          <button onClick={()=>setDetail(item)} style={{ background:'rgba(96,165,250,0.08)', border:'1px solid rgba(96,165,250,0.28)', borderRadius:7, padding:'4px 10px', fontSize:11, fontWeight:700, color:C.blue, cursor:'pointer' }}>View</button>
+                          <button onClick={()=>setDetail(item)} style={{ background:'rgba(59,130,246,0.07)', border:'1px solid rgba(59,130,246,0.2)', borderRadius:7, padding:'4px 10px', fontSize:11, fontWeight:700, color:C.blue, cursor:'pointer' }}>View</button>
                           {isPending && <>
-                            <button onClick={()=>handleApprove(item.id, item.suggested_hs, '')} style={{ background:'rgba(74,222,128,0.08)', border:'1px solid rgba(74,222,128,0.28)', borderRadius:7, padding:'4px 10px', fontSize:11, fontWeight:700, color:C.green, cursor:'pointer' }}>✓ Approve</button>
-                            <button onClick={()=>handleReject(item.id, '')} style={{ background:'rgba(248,113,113,0.08)', border:'1px solid rgba(248,113,113,0.28)', borderRadius:7, padding:'4px 10px', fontSize:11, fontWeight:700, color:C.red, cursor:'pointer' }}>✗ Reject</button>
+                            <button onClick={()=>handleApprove(item.id, item.suggested_hs, '')} style={{ background:'rgba(16,185,129,0.07)', border:'1px solid rgba(16,185,129,0.2)', borderRadius:7, padding:'4px 10px', fontSize:11, fontWeight:700, color:C.green, cursor:'pointer' }}>✓ Approve</button>
+                            <button onClick={()=>handleReject(item.id, '')} style={{ background:'rgba(239,68,68,0.07)', border:'1px solid rgba(239,68,68,0.2)', borderRadius:7, padding:'4px 10px', fontSize:11, fontWeight:700, color:C.red, cursor:'pointer' }}>✗ Reject</button>
                           </>}
                         </div>
                       </td>
@@ -347,9 +349,9 @@ export default function ReviewCenter() {
           {/* Pagination */}
           {totalPages > 1 && (
             <div style={{ display:'flex', justifyContent:'center', alignItems:'center', gap:8, marginTop:18 }}>
-              <button onClick={()=>setPage(p=>Math.max(1,p-1))} disabled={page===1} style={{ background:'rgba(10,18,32,0.8)', border:`1px solid ${C.border}`, borderRadius:8, padding:'7px 14px', fontSize:12, fontWeight:600, color:C.sub, cursor:'pointer', opacity:page===1?0.4:1 }}>← Prev</button>
-              <span style={{ color:C.dim, fontSize:12 }}>Page {page} of {totalPages} · {fmt(total)} total</span>
-              <button onClick={()=>setPage(p=>Math.min(totalPages,p+1))} disabled={page===totalPages} style={{ background:'rgba(10,18,32,0.8)', border:`1px solid ${C.border}`, borderRadius:8, padding:'7px 14px', fontSize:12, fontWeight:600, color:C.sub, cursor:'pointer', opacity:page===totalPages?0.4:1 }}>Next →</button>
+              <button onClick={()=>setPage(p=>Math.max(1,p-1))} disabled={page===1} style={{ background:'#FFFFFF', border:`1px solid ${C.border}`, borderRadius:8, padding:'7px 14px', fontSize:12, fontWeight:600, color:C.sub, cursor:'pointer', opacity:page===1?0.4:1 }}>← Prev</button>
+              <span style={{ color:C.muted, fontSize:12 }}>Page {page} of {totalPages} · {fmt(total)} total</span>
+              <button onClick={()=>setPage(p=>Math.min(totalPages,p+1))} disabled={page===totalPages} style={{ background:'#FFFFFF', border:`1px solid ${C.border}`, borderRadius:8, padding:'7px 14px', fontSize:12, fontWeight:600, color:C.sub, cursor:'pointer', opacity:page===totalPages?0.4:1 }}>Next →</button>
             </div>
           )}
         </>

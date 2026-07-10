@@ -7,55 +7,57 @@ import {
   AlertCircle, FileX, TrendingUp, Clock, CheckCircle,
 } from 'lucide-react'
 
-/* ── Design tokens ─────────────────────────────────────────── */
+/* ── Design tokens (light theme) ───────────────────────────── */
 const C = {
-  bg:     '#06090f',
-  card:   'rgba(10,18,32,0.85)',
-  border: 'rgba(30,58,95,0.55)',
-  gold:   '#e9ba4c',
-  blue:   '#60a5fa',
-  green:  '#4ade80',
-  red:    '#f87171',
-  muted:  '#45607a',
-  text:   '#eef2f7',
-  sub:    '#8fa3bd',
+  bg:     '#F7F8FA',
+  card:   '#FFFFFF',
+  border: '#E8EAED',
+  gold:   '#4F46E5',  /* accent mapped to brand blue */
+  blue:   '#4F46E5',
+  green:  '#10B981',
+  red:    '#EF4444',
+  muted:  '#94A3B8',
+  text:   '#0F172A',
+  sub:    '#64748B',
 }
 
 const STATUS_META = {
-  draft:     { label: 'Draft',     color: '#94a3b8', bg: 'rgba(148,163,184,0.12)' },
-  submitted: { label: 'Submitted', color: '#60a5fa', bg: 'rgba(96,165,250,0.12)'  },
-  approved:  { label: 'Approved',  color: '#4ade80', bg: 'rgba(74,222,128,0.12)'  },
+  draft:     { label: 'Draft',     color: '#64748B', bg: '#F1F3F7'                },
+  submitted: { label: 'Submitted', color: '#3B82F6', bg: 'rgba(59,130,246,0.08)' },
+  approved:  { label: 'Approved',  color: '#10B981', bg: 'rgba(16,185,129,0.08)' },
+  generated: { label: 'Generated', color: '#4F46E5', bg: 'rgba(79,70,229,0.08)'  },
 }
 
 const fmt     = (n) => n != null ? `USD ${Number(n).toLocaleString('en', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '—'
 const fmtDate = (d) => new Date(d).toLocaleDateString('en-ZW', { day: '2-digit', month: 'short', year: 'numeric' })
 const fmtTime = (d) => new Date(d).toLocaleTimeString('en-ZW', { hour: '2-digit', minute: '2-digit' })
 
-/* ── Shared style primitives ───────────────────────────────── */
+/* ── Shared style primitives (light theme) ─────────────────── */
 const card = {
   background: C.card,
   border: `1px solid ${C.border}`,
   borderRadius: 16,
-  boxShadow: '0 4px 16px rgba(0,0,0,0.2)',
+  boxShadow: '0 4px 16px rgba(15,23,42,0.06)',
 }
 
 const inp = {
-  background: 'rgba(6,9,15,0.6)', border: `1px solid ${C.border}`,
+  background: C.card, border: `1px solid ${C.border}`,
   borderRadius: 10, padding: '9px 14px', fontSize: 13,
   color: C.text, outline: 'none', fontFamily: 'inherit',
   width: '100%', boxSizing: 'border-box', transition: 'border-color 0.15s',
 }
 
 const btnGold = {
-  background: 'linear-gradient(135deg,#e9ba4c,#c8921a)',
+  background: 'linear-gradient(135deg,#4F46E5,#7C3AED)',
   border: 'none', borderRadius: 10, padding: '9px 18px',
-  fontSize: 13, fontWeight: 700, color: '#06090f', cursor: 'pointer',
+  fontSize: 13, fontWeight: 700, color: '#fff', cursor: 'pointer',
   display: 'inline-flex', alignItems: 'center', gap: 6,
   transition: 'opacity 0.15s', whiteSpace: 'nowrap',
+  boxShadow: '0 4px 16px rgba(79,70,229,0.2)',
 }
 
 const btnGhost = {
-  background: 'rgba(10,18,32,0.6)', border: `1px solid ${C.border}`,
+  background: C.card, border: `1px solid ${C.border}`,
   borderRadius: 10, padding: '9px 16px', fontSize: 13,
   fontWeight: 600, color: C.sub, cursor: 'pointer',
   display: 'inline-flex', alignItems: 'center', gap: 6,
@@ -177,7 +179,7 @@ export default function BoeHistory({ onNavigate }) {
   return (
     <div className="portal-page" style={{
       minHeight: '100vh', background: C.bg,
-      fontFamily: "'DM Sans', -apple-system, sans-serif",
+      fontFamily: "'Inter', -apple-system, sans-serif",
       color: C.text, padding: '28px 24px 80px',
     }}>
       <div style={{ maxWidth: 1280, margin: '0 auto' }}>
@@ -215,9 +217,9 @@ export default function BoeHistory({ onNavigate }) {
         </div>
 
         {error && (
-          <div style={{ display: 'flex', gap: 10, alignItems: 'center', background: 'rgba(248,113,113,0.08)', border: '1px solid rgba(248,113,113,0.25)', borderRadius: 10, padding: '10px 14px', marginBottom: 20 }}>
+          <div style={{ display: 'flex', gap: 10, alignItems: 'center', background: 'rgba(239,68,68,0.06)', border: '1px solid rgba(239,68,68,0.2)', borderRadius: 10, padding: '10px 14px', marginBottom: 20 }}>
             <AlertCircle size={16} color={C.red} style={{ flexShrink: 0 }} />
-            <span style={{ fontSize: 13, color: '#fca5a5' }}>{error}</span>
+            <span style={{ fontSize: 13, color: '#991B1B' }}>{error}</span>
           </div>
         )}
 
@@ -231,7 +233,7 @@ export default function BoeHistory({ onNavigate }) {
                 onChange={e => handleSearchChange(e.target.value)}
                 placeholder="Search importer, exporter, or BOE ID…"
                 style={{ ...inp, paddingLeft: 38 }}
-                onFocus={e => e.target.style.borderColor = C.gold}
+                onFocus={e => e.target.style.borderColor = C.accent}
                 onBlur={e  => e.target.style.borderColor = C.border}
               />
             </div>
@@ -247,22 +249,22 @@ export default function BoeHistory({ onNavigate }) {
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(200px,1fr))', gap: 10, marginTop: 12, paddingTop: 12, borderTop: `1px solid ${C.border}` }}>
               <input value={importer} onChange={e => setImporter(e.target.value)} onKeyDown={e => e.key === 'Enter' && load(1)}
                 placeholder="Filter by importer…" style={inp}
-                onFocus={e => e.target.style.borderColor = C.gold}
+                onFocus={e => e.target.style.borderColor = C.accent}
                 onBlur={e  => e.target.style.borderColor = C.border}
               />
               <input value={exporter} onChange={e => setExporter(e.target.value)} onKeyDown={e => e.key === 'Enter' && load(1)}
                 placeholder="Filter by exporter…" style={inp}
-                onFocus={e => e.target.style.borderColor = C.gold}
+                onFocus={e => e.target.style.borderColor = C.accent}
                 onBlur={e  => e.target.style.borderColor = C.border}
               />
               <input type="date" value={fromDate} onChange={e => setFromDate(e.target.value)}
-                style={{ ...inp, colorScheme: 'dark' }}
-                onFocus={e => e.target.style.borderColor = C.gold}
+                style={{ ...inp, colorScheme: 'light' }}
+                onFocus={e => e.target.style.borderColor = C.accent}
                 onBlur={e  => e.target.style.borderColor = C.border}
               />
               <input type="date" value={toDate} onChange={e => setToDate(e.target.value)}
-                style={{ ...inp, colorScheme: 'dark' }}
-                onFocus={e => e.target.style.borderColor = C.gold}
+                style={{ ...inp, colorScheme: 'light' }}
+                onFocus={e => e.target.style.borderColor = C.accent}
                 onBlur={e  => e.target.style.borderColor = C.border}
               />
             </div>
@@ -336,16 +338,16 @@ export default function BoeHistory({ onNavigate }) {
             <div className="boe-detail-pane" style={{
               ...card, flex: '0 0 320px', minWidth: 280,
               padding: 20, position: 'sticky', top: 72,
-              border: `1px solid rgba(233,186,76,0.2)`,
+              border: `1px solid rgba(79,70,229,0.18)`,
             }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
                 <div>
                   <div style={{ fontSize: 11, color: C.muted, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 2 }}>BOE Detail</div>
-                  <div style={{ fontSize: 16, fontWeight: 800, color: C.gold }}>#{selected.id}</div>
+                  <div style={{ fontSize: 16, fontWeight: 800, color: C.accent }}>#{selected.id}</div>
                 </div>
                 <button
                   onClick={() => setSelected(null)}
-                  style={{ background: 'rgba(30,58,95,0.4)', border: 'none', borderRadius: 8, width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: C.sub }}
+                  style={{ background: C.bg, border: `1px solid ${C.border}`, borderRadius: 8, width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: C.sub }}
                   onMouseEnter={e => e.currentTarget.style.color = C.text}
                   onMouseLeave={e => e.currentTarget.style.color = C.sub}
                 >
@@ -360,7 +362,7 @@ export default function BoeHistory({ onNavigate }) {
                   { label: 'Created By', value: selected.created_by },
                   { label: 'Date',       value: `${fmtDate(selected.created_at)} ${fmtTime(selected.created_at)}` },
                 ].map(r => (
-                  <div key={r.label} style={{ display: 'flex', justifyContent: 'space-between', padding: '9px 0', borderBottom: `1px solid rgba(30,58,95,0.3)` }}>
+                  <div key={r.label} style={{ display: 'flex', justifyContent: 'space-between', padding: '9px 0', borderBottom: `1px solid ${C.border}` }}>
                     <span style={{ fontSize: 11, color: C.muted, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em' }}>{r.label}</span>
                     <span style={{ fontSize: 13, color: C.text, textAlign: 'right', maxWidth: '60%' }}>{r.value || '—'}</span>
                   </div>
@@ -373,7 +375,7 @@ export default function BoeHistory({ onNavigate }) {
                   { label: 'Total VAT',     value: fmt(selected.total_vat),     color: C.blue    },
                   { label: 'Total Payable', value: fmt(selected.total_payable), color: C.green   },
                 ].map(r => (
-                  <div key={r.label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 12px', background: 'rgba(6,9,15,0.5)', borderRadius: 9, border: `1px solid ${C.border}` }}>
+                  <div key={r.label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 12px', background: '#F7F8FA', borderRadius: 9, border: `1px solid ${C.border}` }}>
                     <span style={{ fontSize: 11, color: C.muted, fontWeight: 600 }}>{r.label}</span>
                     <span style={{ fontSize: 14, fontWeight: 800, color: r.color }}>{r.value}</span>
                   </div>
@@ -413,7 +415,7 @@ function StatCard({ label, value, icon: Icon, color }) {
         ...card, padding: '16px 18px',
         transition: 'transform 0.2s, box-shadow 0.2s',
         transform: hover ? 'translateY(-2px)' : 'none',
-        boxShadow: hover ? '0 8px 28px rgba(0,0,0,0.3)' : '0 4px 16px rgba(0,0,0,0.2)',
+        boxShadow: hover ? '0 8px 28px rgba(15,23,42,0.10)' : '0 4px 16px rgba(15,23,42,0.06)',
         cursor: 'default',
       }}
       onMouseEnter={() => setHover(true)}
@@ -443,10 +445,10 @@ function BoeCard({ boe, isActive, isOwner, onOpen, onReopen, onDownload }) {
     <div
       style={{
         ...card, padding: '18px 20px', cursor: 'pointer',
-        border: `1px solid ${isActive ? 'rgba(233,186,76,0.35)' : C.border}`,
-        background: isActive ? 'rgba(15,24,45,0.95)' : C.card,
+        border: `1px solid ${isActive ? 'rgba(79,70,229,0.3)' : C.border}`,
+        background: isActive ? 'rgba(79,70,229,0.03)' : C.card,
         transform: hover && !isActive ? 'translateY(-2px)' : 'none',
-        boxShadow: hover ? '0 8px 28px rgba(0,0,0,0.3)' : '0 4px 16px rgba(0,0,0,0.2)',
+        boxShadow: hover ? '0 8px 28px rgba(15,23,42,0.10)' : '0 4px 16px rgba(15,23,42,0.06)',
         transition: 'all 0.18s ease',
       }}
       onClick={onOpen}
@@ -458,14 +460,14 @@ function BoeCard({ boe, isActive, isOwner, onOpen, onReopen, onDownload }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <div style={{
             width: 38, height: 38, borderRadius: 10, flexShrink: 0,
-            background: 'linear-gradient(135deg,rgba(30,58,95,0.8),rgba(10,18,32,0.9))',
-            border: `1px solid ${C.border}`,
+            background: 'rgba(79,70,229,0.08)',
+            border: `1px solid rgba(79,70,229,0.15)`,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
           }}>
-            <FileText size={16} color={C.gold} />
+            <FileText size={16} color={C.accent} />
           </div>
           <div>
-            <div style={{ fontSize: 12, fontWeight: 800, color: C.gold, fontFamily: 'monospace' }}>#{boe.id}</div>
+            <div style={{ fontSize: 12, fontWeight: 800, color: C.accent, fontFamily: 'monospace' }}>#{boe.id}</div>
             <div style={{ fontSize: 11, color: C.muted }}>{fmtDate(boe.created_at)}</div>
           </div>
         </div>
@@ -522,12 +524,12 @@ function IconBtn({ title, onClick, disabled, children }) {
       disabled={disabled}
       style={{
         width: 32, height: 32, borderRadius: 8,
-        background: 'rgba(6,9,15,0.6)', border: `1px solid ${C.border}`,
+        background: C.bg, border: `1px solid ${C.border}`,
         display: 'flex', alignItems: 'center', justifyContent: 'center',
         cursor: disabled ? 'not-allowed' : 'pointer', color: C.sub,
         opacity: disabled ? 0.4 : 1, transition: 'all 0.12s',
       }}
-      onMouseEnter={e => { if (!disabled) { e.currentTarget.style.borderColor = C.gold; e.currentTarget.style.color = C.gold } }}
+      onMouseEnter={e => { if (!disabled) { e.currentTarget.style.borderColor = C.accent; e.currentTarget.style.color = C.accent } }}
       onMouseLeave={e => { e.currentTarget.style.borderColor = C.border; e.currentTarget.style.color = C.sub }}
     >{children}</button>
   )
@@ -558,7 +560,7 @@ function LoadingGrid() {
 function EmptyState({ onNavigate, hasFilters }) {
   return (
     <div style={{ ...card, display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '60px 32px', textAlign: 'center' }}>
-      <div style={{ width: 56, height: 56, borderRadius: 16, background: 'rgba(30,58,95,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 16 }}>
+      <div style={{ width: 56, height: 56, borderRadius: 16, background: '#F1F3F7', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 16 }}>
         <FileX size={28} color={C.muted} />
       </div>
       <div style={{ fontSize: 16, fontWeight: 700, color: C.text, marginBottom: 8 }}>

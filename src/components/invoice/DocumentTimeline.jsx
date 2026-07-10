@@ -3,16 +3,16 @@ import { Clock, CheckCircle, AlertCircle, Upload, FileSearch, FileText,
          ShieldCheck, Send, Download, Wrench, XCircle } from 'lucide-react'
 
 const C = {
-  panel:  'rgba(10,18,32,0.85)',
-  border: 'rgba(30,58,95,0.55)',
-  gold:   '#e9ba4c',
-  green:  '#4ade80',
-  yellow: '#fbbf24',
-  red:    '#f87171',
-  blue:   '#60a5fa',
-  muted:  '#45607a',
-  text:   '#eef2f7',
-  sub:    '#8fa3bd',
+  panel:  '#FFFFFF',
+  border: '#E8EAED',
+  gold:   '#4F46E5',
+  green:  '#10B981',
+  yellow: '#F59E0B',
+  red:    '#EF4444',
+  blue:   '#3B82F6',
+  muted:  '#94A3B8',
+  text:   '#0F172A',
+  sub:    '#64748B',
 }
 
 const STATUS_META = {

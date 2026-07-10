@@ -2,16 +2,16 @@ import { useState, useEffect, useCallback } from 'react'
 import { Brain, Plus, Edit2, Trash2, Star, RefreshCw, X, CheckCircle, ThumbsUp, ThumbsDown, BarChart2 } from 'lucide-react'
 
 const C = {
-  bg: '#06090f', panel: 'rgba(10,18,32,0.85)', border: 'rgba(30,58,95,0.55)',
-  gold: '#e9ba4c', blue: '#60a5fa', green: '#4ade80', red: '#f87171',
-  muted: '#45607a', text: '#eef2f7', sub: '#8fa3bd',
+  bg: '#F7F8FA', panel: '#FFFFFF', border: '#E8EAED',
+  gold: '#4F46E5', blue: '#3B82F6', green: '#10B981', red: '#EF4444',
+  muted: '#94A3B8', text: '#0F172A', sub: '#64748B',
 }
-const card = { background: C.panel, border: `1px solid ${C.border}`, borderRadius: 14, padding: 20 }
-const inp  = { background: 'rgba(6,9,15,0.7)', border: `1px solid ${C.border}`, borderRadius: 9, padding: '9px 13px', fontSize: 13, color: C.text, outline: 'none', width: '100%', boxSizing: 'border-box', fontFamily: 'inherit' }
-const btnGold   = { background: 'linear-gradient(135deg,#e9ba4c,#c8921a)', border: 'none', borderRadius: 9, padding: '8px 18px', fontSize: 12, fontWeight: 700, color: '#06090f', cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 6 }
-const btnSec    = { background: C.panel, border: `1px solid ${C.border}`, borderRadius: 9, padding: '7px 14px', fontSize: 12, fontWeight: 600, color: C.sub, cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 5 }
-const btnDanger = { background: 'rgba(248,113,113,0.08)', border: '1px solid rgba(248,113,113,0.25)', borderRadius: 9, padding: '7px 14px', fontSize: 12, fontWeight: 600, color: C.red, cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 5 }
-const btnGreen  = { background: 'rgba(74,222,128,0.1)', border: '1px solid rgba(74,222,128,0.3)', borderRadius: 9, padding: '7px 14px', fontSize: 12, fontWeight: 600, color: '#4ade80', cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 5 }
+const card = { background: '#FFFFFF', border: '1px solid #E8EAED', borderRadius: 14, padding: 20, boxShadow: '0 2px 8px rgba(15,23,42,0.04)' }
+const inp  = { background: '#FFFFFF', border: '1px solid #E8EAED', borderRadius: 9, padding: '9px 13px', fontSize: 13, color: C.text, outline: 'none', width: '100%', boxSizing: 'border-box', fontFamily: 'inherit' }
+const btnGold   = { background: 'linear-gradient(135deg,#4F46E5,#7C3AED)', border: 'none', borderRadius: 9, padding: '8px 18px', fontSize: 12, fontWeight: 700, color: '#fff', cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 6 }
+const btnSec    = { background: '#FFFFFF', border: '1px solid #E8EAED', borderRadius: 9, padding: '7px 14px', fontSize: 12, fontWeight: 600, color: C.sub, cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 5 }
+const btnDanger = { background: 'rgba(239,68,68,0.07)', border: '1px solid rgba(239,68,68,0.2)', borderRadius: 9, padding: '7px 14px', fontSize: 12, fontWeight: 600, color: C.red, cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 5 }
+const btnGreen  = { background: 'rgba(16,185,129,0.08)', border: '1px solid rgba(16,185,129,0.2)', borderRadius: 9, padding: '7px 14px', fontSize: 12, fontWeight: 600, color: C.green, cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 5 }
 
 function authHeaders() {
   const t = localStorage.getItem('lunarae_auth_token')
@@ -38,20 +38,20 @@ const CONF_THRESHOLDS = [
 
 // Confidence tiers for the growth chart
 const CONF_TIERS = [
-  { label: '55%', min: 55, max: 64, color: '#f87171' },
-  { label: '65%', min: 65, max: 71, color: '#fb923c' },
-  { label: '72%', min: 72, max: 79, color: '#e9ba4c' },
-  { label: '80%', min: 80, max: 89, color: '#60a5fa' },
-  { label: '90%', min: 90, max: 98, color: '#a78bfa' },
-  { label: '99%', min: 99, max: 100, color: '#4ade80' },
+  { label: '55%', min: 55, max: 64, color: '#EF4444' },
+  { label: '65%', min: 65, max: 71, color: '#F97316' },
+  { label: '72%', min: 72, max: 79, color: '#F59E0B' },
+  { label: '80%', min: 80, max: 89, color: '#3B82F6' },
+  { label: '90%', min: 90, max: 98, color: '#8B5CF6' },
+  { label: '99%', min: 99, max: 100, color: '#10B981' },
 ]
 
 function ConfidenceBar({ value }) {
   const c = value ?? 0
-  const confColor = c >= 90 ? '#4ade80' : c >= 75 ? '#e9ba4c' : c >= 55 ? '#60a5fa' : '#f87171'
+  const confColor = c >= 90 ? '#10B981' : c >= 75 ? '#F59E0B' : c >= 55 ? '#3B82F6' : '#EF4444'
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 90 }}>
-      <div style={{ flex: 1, height: 4, background: 'rgba(30,45,71,0.8)', borderRadius: 2, overflow: 'hidden' }}>
+      <div style={{ flex: 1, height: 4, background: '#E8EAED', borderRadius: 2, overflow: 'hidden' }}>
         <div style={{ height: '100%', width: `${c}%`, background: confColor, borderRadius: 2 }} />
       </div>
       <span style={{ fontSize: 11, color: confColor, minWidth: 32 }}>{c}%</span>
@@ -89,7 +89,7 @@ function LearningGrowthChart({ rows }) {
 
 function Modal({ title, onClose, children }) {
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 900, background: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }} onClick={onClose}>
+    <div style={{ position: 'fixed', inset: 0, zIndex: 900, background: 'rgba(15,23,42,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }} onClick={onClose}>
       <div style={{ ...card, maxWidth: 480, width: '100%', maxHeight: '85vh', overflowY: 'auto' }} onClick={e => e.stopPropagation()}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 }}>
           <div style={{ fontSize: 15, fontWeight: 700, color: C.text }}>{title}</div>
@@ -190,10 +190,10 @@ export default function LearningCenter() {
   }
 
   return (
-    <div style={{ color: C.text, fontFamily: "'DM Sans', sans-serif" }}>
+    <div style={{ color: C.text, fontFamily: "'Inter', sans-serif" }}>
       {/* Toast */}
       {toast && (
-        <div style={{ position: 'fixed', top: 20, right: 20, zIndex: 999, background: toast.err ? 'rgba(248,113,113,0.15)' : 'rgba(74,222,128,0.12)', border: `1px solid ${toast.err ? C.red : C.green}`, borderRadius: 10, padding: '10px 18px', fontSize: 13, color: toast.err ? C.red : C.green }}>
+        <div style={{ position: 'fixed', top: 20, right: 20, zIndex: 999, background: toast.err ? 'rgba(239,68,68,0.07)' : 'rgba(16,185,129,0.08)', border: `1px solid ${toast.err ? C.red : C.green}`, borderRadius: 10, padding: '10px 18px', fontSize: 13, color: toast.err ? C.red : C.green }}>
           {toast.msg}
         </div>
       )}
@@ -224,7 +224,7 @@ export default function LearningCenter() {
           <div style={{ fontSize: 11, fontWeight: 700, color: C.muted, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 12 }}>Adaptive Confidence Thresholds</div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {CONF_THRESHOLDS.map(t => (
-              <div key={t.approvals} style={{ background: 'rgba(6,9,15,0.6)', border: `1px solid ${C.border}`, borderRadius: 8, padding: '6px 10px', textAlign: 'center', minWidth: 60 }}>
+              <div key={t.approvals} style={{ background: '#F7F8FA', border: `1px solid ${C.border}`, borderRadius: 8, padding: '6px 10px', textAlign: 'center', minWidth: 60 }}>
                 <div style={{ fontSize: 11, color: C.muted, marginBottom: 2 }}>{t.approvals === 20 ? '20+' : t.approvals} appr.</div>
                 <div style={{ fontSize: 14, fontWeight: 700, color: t.conf >= 90 ? C.green : t.conf >= 80 ? C.blue : t.conf >= 72 ? C.gold : C.sub }}>{t.conf}%</div>
               </div>
@@ -265,7 +265,7 @@ export default function LearningCenter() {
                 <tr><td colSpan={8} style={{ padding: '28px', textAlign: 'center', color: C.muted }}>No rules found</td></tr>
               )}
               {visible.map(r => (
-                <tr key={r.id} style={{ borderBottom: `1px solid rgba(30,58,95,0.25)` }}>
+                <tr key={r.id} style={{ borderBottom: '1px solid #F1F3F7' }}>
                   <td style={{ padding: '9px 12px' }}>
                     {editId === r.id
                       ? <input value={editRow.description_pattern ?? ''} onChange={e => setEditRow(p => ({ ...p, description_pattern: e.target.value }))} style={{ ...inp, width: 200 }} />
@@ -314,7 +314,7 @@ export default function LearningCenter() {
                         )}
                         {/* Promote */}
                         {r.status !== 'promoted' && (
-                          <button onClick={() => handlePromote(r.id)} style={{ ...btnSec, padding: '5px 10px', color: C.gold, borderColor: 'rgba(233,186,76,0.3)' }} title="Promote to Knowledge Base">
+                          <button onClick={() => handlePromote(r.id)} style={{ ...btnSec, padding: '5px 10px', color: C.gold, borderColor: 'rgba(79,70,229,0.25)' }} title="Promote to Knowledge Base">
                             <Star size={11} />
                           </button>
                         )}

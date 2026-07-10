@@ -21,31 +21,31 @@ const TABS = [
 
 const QUICK_ACTIONS = [
   { id: 'hs',      label: 'HS Code Search',  Icon: Search,     desc: 'Find the right HS code for any product',          color: '#60a5fa' },
-  { id: 'duty',    label: 'Duty Estimator',  Icon: Calculator, desc: 'Calculate total import costs & duties',           color: '#e9ba4c' },
+  { id: 'duty',    label: 'Duty Estimator',  Icon: Calculator, desc: 'Calculate total import costs & duties',           color: '#4F46E5' },
   { id: 'cbca',    label: 'CBCA Checker',    Icon: Shield,     desc: 'Cross-Border Controls Act compliance reference',  color: '#4ade80' },
   { id: 'licence', label: 'Import Licences', Icon: FileCheck,  desc: 'Check licence requirements by goods category',   color: '#a78bfa' },
   { id: 'chat',    label: 'Ask Customs AI',  Icon: Bot,        desc: 'Get instant answers on Zimbabwe customs rules',   color: '#f472b6' },
 ]
 
-/* ── Colour palette ───────────────────────────────────────── */
+/* ── Colour palette (light enterprise theme) ─────────────── */
 const C = {
-  bg:     '#06090f',
-  panel:  'rgba(10,18,32,0.85)',
-  border: 'rgba(30,58,95,0.55)',
-  gold:   '#e9ba4c',
-  blue:   '#60a5fa',
-  green:  '#4ade80',
-  red:    '#f87171',
-  muted:  '#45607a',
-  text:   '#eef2f7',
-  sub:    '#8fa3bd',
+  bg:     '#F7F8FA',
+  panel:  '#FFFFFF',
+  border: '#E8EAED',
+  gold:   '#4F46E5',
+  blue:   '#3B82F6',
+  green:  '#10B981',
+  red:    '#EF4444',
+  muted:  '#94A3B8',
+  text:   '#0F172A',
+  sub:    '#64748B',
 }
 
 /* ── Shared styles ────────────────────────────────────────── */
-const card    = { background: C.panel, border: `1px solid ${C.border}`, borderRadius: 14, padding: 20, boxShadow: '0 4px 16px rgba(0,0,0,0.18)' }
-const inp     = { background: 'rgba(6,9,15,0.7)', border: `1px solid ${C.border}`, borderRadius: 9, padding: '10px 14px', fontSize: 14, color: C.text, outline: 'none', width: '100%', boxSizing: 'border-box', transition: 'border-color 0.15s', fontFamily: 'inherit' }
-const chip    = (color) => ({ background: color + '22', border: `1px solid ${color}44`, borderRadius: 20, padding: '2px 10px', fontSize: 11, fontWeight: 700, color, display: 'inline-block', letterSpacing: '0.03em' })
-const btnGold = { background: 'linear-gradient(135deg,#e9ba4c,#c8921a)', border: 'none', borderRadius: 9, padding: '10px 22px', fontSize: 13, fontWeight: 700, color: '#06090f', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6, fontFamily: 'inherit' }
+const card    = { background: C.panel, border: `1px solid ${C.border}`, borderRadius: 14, padding: 20, boxShadow: '0 4px 16px rgba(15,23,42,0.06)' }
+const inp     = { background: '#FFFFFF', border: `1px solid ${C.border}`, borderRadius: 9, padding: '10px 14px', fontSize: 14, color: C.text, outline: 'none', width: '100%', boxSizing: 'border-box', transition: 'border-color 0.15s', fontFamily: 'inherit' }
+const chip    = (color) => ({ background: color + '15', border: `1px solid ${color}30`, borderRadius: 20, padding: '2px 10px', fontSize: 11, fontWeight: 700, color, display: 'inline-block', letterSpacing: '0.03em' })
+const btnGold = { background: 'linear-gradient(135deg,#4F46E5,#7C3AED)', border: 'none', borderRadius: 9, padding: '10px 22px', fontSize: 13, fontWeight: 700, color: '#fff', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6, fontFamily: 'inherit', boxShadow: '0 4px 16px rgba(79,70,229,0.2)' }
 const btnSec  = { background: C.panel, border: `1px solid ${C.border}`, borderRadius: 9, padding: '9px 18px', fontSize: 13, fontWeight: 600, color: C.sub, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6, fontFamily: 'inherit' }
 
 /* ── Shared helpers ──────────────────────────────────────── */
@@ -149,11 +149,11 @@ function HsSearch() {
                 onClick={() => selectCode(r)}
                 style={{
                   ...card, cursor: 'pointer', padding: '12px 16px',
-                  border: `1px solid ${selected?.code === r.code ? 'rgba(233,186,76,0.4)' : C.border}`,
-                  background: selected?.code === r.code ? 'rgba(20,35,65,0.9)' : C.panel,
+                  border: `1px solid ${selected?.code === r.code ? 'rgba(79,70,229,0.35)' : C.border}`,
+                  background: selected?.code === r.code ? 'rgba(79,70,229,0.06)' : C.panel,
                   transition: 'all 0.15s',
                 }}
-                onMouseEnter={e => { if (selected?.code !== r.code) e.currentTarget.style.borderColor = 'rgba(30,58,95,0.9)' }}
+                onMouseEnter={e => { if (selected?.code !== r.code) e.currentTarget.style.borderColor = '#CBD5E1' }}
                 onMouseLeave={e => { if (selected?.code !== r.code) e.currentTarget.style.borderColor = C.border }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -167,7 +167,7 @@ function HsSearch() {
         )}
 
         {selected && (
-          <div style={{ ...card, border: `1px solid rgba(233,186,76,0.3)` }}>
+          <div style={{ ...card, border: `1px solid rgba(79,70,229,0.25)` }}>
             <div style={{ fontSize: 10, color: C.muted, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 4 }}>Selected Code</div>
             <div style={{ fontFamily: 'monospace', fontSize: 28, fontWeight: 800, color: C.gold, marginBottom: 4 }}>{selected.code}</div>
             <div style={{ fontSize: 14, color: C.text, marginBottom: 4 }}>{selected.desc}</div>
@@ -182,7 +182,7 @@ function HsSearch() {
                     { label: 'SADC',          value: selected.dutyEntry.sadc + '%',    color: C.green },
                     { label: 'COMESA',         value: selected.dutyEntry.comesa + '%', color: C.blue },
                   ].map(d => (
-                    <div key={d.label} style={{ background: 'rgba(6,9,15,0.7)', border: `1px solid ${C.border}`, borderRadius: 9, padding: '10px', textAlign: 'center' }}>
+                    <div key={d.label} style={{ background: '#F7F8FA', border: `1px solid ${C.border}`, borderRadius: 9, padding: '10px', textAlign: 'center' }}>
                       <div style={{ fontSize: 10, color: C.muted, marginBottom: 4 }}>{d.label}</div>
                       <div style={{ fontSize: 20, fontWeight: 800, color: d.color }}>{d.value}</div>
                     </div>
@@ -194,7 +194,7 @@ function HsSearch() {
                   {selected.dutyEntry.surtax && <span style={chip(C.red)}>Surtax {selected.dutyEntry.surtax}%</span>}
                 </div>
                 {selected.dutyEntry.notes && (
-                  <div style={{ fontSize: 12, color: C.sub, background: 'rgba(6,9,15,0.7)', borderRadius: 8, padding: '10px 14px', border: `1px solid ${C.border}`, lineHeight: 1.6 }}>
+                  <div style={{ fontSize: 12, color: C.sub, background: '#F7F8FA', borderRadius: 8, padding: '10px 14px', border: `1px solid ${C.border}`, lineHeight: 1.6 }}>
                     {selected.dutyEntry.notes}
                   </div>
                 )}
@@ -278,10 +278,10 @@ function DutyEstimator() {
                 onFocus={() => { if (hsCode) { setHsSearch(hsCode); setHsCode(''); setDutyEntry(null) } }}
                 placeholder="Search product or type HS code…" style={inp} />
               {hsMatches.length > 0 && (
-                <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 100, background: '#0d1829', border: `1px solid ${C.border}`, borderRadius: 9, maxHeight: 240, overflowY: 'auto', marginTop: 4, boxShadow: '0 8px 32px rgba(0,0,0,0.5)' }}>
+                <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 100, background: '#FFFFFF', border: `1px solid ${C.border}`, borderRadius: 9, maxHeight: 240, overflowY: 'auto', marginTop: 4, boxShadow: '0 8px 32px rgba(15,23,42,0.1)' }}>
                   {hsMatches.map(m => (
                     <div key={m.code} onClick={() => selectHs(m)} style={{ padding: '10px 14px', cursor: 'pointer', borderBottom: `1px solid ${C.border}`, display: 'flex', gap: 10, alignItems: 'center' }}
-                      onMouseEnter={e => e.currentTarget.style.background = 'rgba(30,58,95,0.4)'}
+                      onMouseEnter={e => e.currentTarget.style.background = '#F1F3F7'}
                       onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
                     >
                       <span style={chip(C.gold)}>{m.code}</span>
@@ -316,7 +316,7 @@ function DutyEstimator() {
               ].map(o => (
                 <div key={o.id} onClick={() => { setOrigin(o.id); setResult(null) }} style={{
                   flex: 1, padding: '10px 12px', borderRadius: 9, cursor: 'pointer', textAlign: 'center',
-                  background: origin === o.id ? 'rgba(233,186,76,0.08)' : 'rgba(6,9,15,0.6)',
+                  background: origin === o.id ? 'rgba(79,70,229,0.07)' : '#F7F8FA',
                   border: `1px solid ${origin === o.id ? C.gold : C.border}`,
                   transition: 'all 0.15s',
                 }}>
@@ -347,7 +347,7 @@ function DutyEstimator() {
                   </div>
                 ))}
               </div>
-              <div style={{ marginTop: 14, padding: '8px 12px', background: 'rgba(6,9,15,0.7)', borderRadius: 8, fontSize: 11, color: C.muted, border: `1px solid ${C.border}` }}>
+              <div style={{ marginTop: 14, padding: '8px 12px', background: '#F7F8FA', borderRadius: 8, fontSize: 11, color: C.muted, border: `1px solid ${C.border}` }}>
                 Formula: Duty = CIF × Rate | VAT = (CIF + Duty) × 15% | ZIMDEF = CIF × 1%
               </div>
             </div>
@@ -362,7 +362,7 @@ function DutyEstimator() {
                   { l: 'SADC',    v: dutyEntry.sadc + '%',    c: C.green },
                   { l: 'COMESA',  v: dutyEntry.comesa + '%',  c: C.blue },
                 ].map(d => (
-                  <div key={d.l} style={{ background: 'rgba(6,9,15,0.7)', borderRadius: 9, padding: '10px', textAlign: 'center', border: `1px solid ${C.border}` }}>
+                  <div key={d.l} style={{ background: '#F7F8FA', borderRadius: 9, padding: '10px', textAlign: 'center', border: `1px solid ${C.border}` }}>
                     <div style={{ fontSize: 10, color: C.muted, marginBottom: 4 }}>{d.l}</div>
                     <div style={{ fontSize: 22, fontWeight: 800, color: d.c }}>{d.v}</div>
                   </div>
@@ -373,7 +373,7 @@ function DutyEstimator() {
           )}
 
           {result && (
-            <div style={{ ...card, border: `1px solid rgba(233,186,76,0.3)` }}>
+            <div style={{ ...card, border: `1px solid rgba(79,70,229,0.25)` }}>
               <div style={{ fontSize: 14, fontWeight: 700, color: C.text, marginBottom: 14 }}>
                 Cost Breakdown for <span style={{ color: C.gold }}>${result.cif.toFixed(2)}</span> CIF
               </div>
@@ -386,13 +386,13 @@ function DutyEstimator() {
                   { label: 'ZIMDEF Levy (1%)',         value: result.zimdef,     color: C.muted },
                   { label: 'AIDS Levy (3% of duty)',   value: result.aidsLevy,   color: C.muted },
                 ].filter(Boolean).map(row => (
-                  <div key={row.label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 10px', background: 'rgba(6,9,15,0.6)', borderRadius: 7, border: row.main ? `1px solid ${C.border}` : '1px solid transparent' }}>
+                  <div key={row.label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 10px', background: '#F7F8FA', borderRadius: 7, border: row.main ? `1px solid ${C.border}` : '1px solid transparent' }}>
                     <span style={{ fontSize: 13, color: row.main ? C.text : C.sub }}>{row.label}</span>
                     <span style={{ fontSize: 14, fontWeight: 700, color: row.color }}>{mv(row.value)}</span>
                   </div>
                 ))}
                 <div style={{ height: 1, background: C.border, margin: '4px 0' }} />
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 12px', background: 'rgba(233,186,76,0.08)', borderRadius: 9, border: `1px solid rgba(233,186,76,0.25)` }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 12px', background: 'rgba(79,70,229,0.06)', borderRadius: 9, border: `1px solid rgba(79,70,229,0.2)` }}>
                   <span style={{ fontSize: 14, fontWeight: 700, color: C.text }}>Total Taxes & Levies</span>
                   <span style={{ fontSize: 20, fontWeight: 800, color: C.gold }}>{mv(result.total)}</span>
                 </div>
@@ -436,7 +436,7 @@ function CbcaChecker() {
             ...btnSec,
             borderColor: activeSection === s.id ? C.gold : C.border,
             color: activeSection === s.id ? C.gold : C.sub,
-            background: activeSection === s.id ? 'rgba(233,186,76,0.08)' : C.panel,
+            background: activeSection === s.id ? 'rgba(79,70,229,0.08)' : C.panel,
           }}>{s.label}</button>
         ))}
       </div>
@@ -555,8 +555,8 @@ function LicenceChecker() {
           {filtered.map(cat => (
             <div key={cat.id} onClick={() => setSelected(selected?.id === cat.id ? null : cat)} style={{
               ...card, cursor: 'pointer',
-              border: `1px solid ${selected?.id === cat.id ? 'rgba(233,186,76,0.4)' : C.border}`,
-              background: selected?.id === cat.id ? 'rgba(20,35,65,0.9)' : C.panel,
+              border: `1px solid ${selected?.id === cat.id ? 'rgba(79,70,229,0.35)' : C.border}`,
+              background: selected?.id === cat.id ? 'rgba(79,70,229,0.06)' : C.panel,
               transition: 'all 0.15s',
             }}>
               <div style={{ fontSize: 13, fontWeight: 700, color: selected?.id === cat.id ? C.gold : C.text, marginBottom: 4 }}>{cat.name}</div>
@@ -573,7 +573,7 @@ function LicenceChecker() {
         </div>
 
         {selected && (
-          <div style={{ ...card, border: `1px solid rgba(233,186,76,0.3)`, height: 'fit-content' }}>
+          <div style={{ ...card, border: `1px solid rgba(79,70,229,0.25)`, height: 'fit-content' }}>
             <div style={{ fontSize: 16, fontWeight: 800, color: C.gold, marginBottom: 4 }}>{selected.name}</div>
             <div style={{ fontSize: 12, color: C.sub, marginBottom: 16 }}>Licence Type: <span style={{ color: C.text }}>{selected.licenceType}</span></div>
 
@@ -711,10 +711,10 @@ function ChatMessage({ msg }) {
     return (
       <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 14 }}>
         <div style={{
-          background: 'linear-gradient(135deg,#e9ba4c,#c8921a)',
+          background: 'linear-gradient(135deg,#4F46E5,#7C3AED)',
           borderRadius: '16px 16px 4px 16px',
           padding: '11px 16px', maxWidth: '78%',
-          fontSize: 14, color: '#06090f', fontWeight: 600, lineHeight: 1.5,
+          fontSize: 14, color: '#fff', fontWeight: 600, lineHeight: 1.5,
         }}>{msg.text}</div>
       </div>
     )
@@ -723,8 +723,8 @@ function ChatMessage({ msg }) {
     <div style={{ display: 'flex', gap: 12, marginBottom: 18, alignItems: 'flex-start' }}>
       <div style={{
         width: 34, height: 34, borderRadius: 10, flexShrink: 0,
-        background: 'linear-gradient(135deg,#1e3a5f,#0d1829)',
-        border: `1px solid ${C.border}`,
+        background: 'rgba(79,70,229,0.08)',
+        border: '1px solid rgba(79,70,229,0.15)',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
       }}>
         <Bot size={16} color={C.gold} />
@@ -751,7 +751,7 @@ function ChatMessage({ msg }) {
 function ThinkingBubble() {
   return (
     <div style={{ display: 'flex', gap: 12, marginBottom: 14, alignItems: 'flex-start' }}>
-      <div style={{ width: 34, height: 34, borderRadius: 10, flexShrink: 0, background: 'linear-gradient(135deg,#1e3a5f,#0d1829)', border: `1px solid ${C.border}`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <div style={{ width: 34, height: 34, borderRadius: 10, flexShrink: 0, background: 'rgba(79,70,229,0.08)', border: `1px solid rgba(79,70,229,0.15)`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <Bot size={16} color={C.gold} />
       </div>
       <div style={{ background: C.panel, border: `1px solid ${C.border}`, borderRadius: '4px 16px 16px 16px', padding: '14px 18px', display: 'flex', gap: 6, alignItems: 'center' }}>
@@ -801,7 +801,7 @@ function CustomsChat() {
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 14 }}>
           {SUGGESTED.map(s => (
             <button key={s} onClick={() => ask(s)} style={{
-              background: 'rgba(30,58,95,0.3)', border: `1px solid ${C.border}`,
+              background: '#F7F8FA', border: `1px solid ${C.border}`,
               borderRadius: 20, padding: '6px 12px', fontSize: 12, color: C.sub,
               cursor: 'pointer', fontFamily: 'inherit', transition: 'all 0.15s',
             }}
@@ -851,7 +851,7 @@ function QuickActionCard({ label, Icon, desc, color, onClick }) {
       background: C.panel, fontFamily: 'inherit', width: '100%',
       border: `1px solid ${hover ? color + '40' : C.border}`,
       transform: hover ? 'translateY(-2px)' : 'none',
-      boxShadow: hover ? '0 8px 28px rgba(0,0,0,0.3)' : '0 4px 16px rgba(0,0,0,0.18)',
+      boxShadow: hover ? '0 8px 28px rgba(15,23,42,0.1)' : 'none',
       transition: 'all 0.18s ease',
     }}
       onMouseEnter={() => setHover(true)}
@@ -876,11 +876,11 @@ export default function CustomsIntelligence({ onNavigate }) {
   const [tab, setTab] = useState('home')
 
   return (
-    <div style={{ minHeight: '100vh', background: C.bg, fontFamily: "'DM Sans', -apple-system, sans-serif", color: C.text }}>
+    <div style={{ minHeight: '100vh', background: C.bg, fontFamily: "'Inter', -apple-system, sans-serif", color: C.text }}>
 
       {/* ── Premium header ───────────────────────────────── */}
       <div style={{
-        background: 'linear-gradient(180deg,rgba(13,24,41,0.98) 0%,rgba(8,14,26,0.92) 100%)',
+        background: '#FFFFFF',
         borderBottom: `1px solid ${C.border}`,
         padding: '20px 32px 0',
       }}>
@@ -889,8 +889,8 @@ export default function CustomsIntelligence({ onNavigate }) {
             <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
               <div style={{
                 width: 42, height: 42, borderRadius: 12,
-                background: 'linear-gradient(135deg,rgba(30,58,95,0.9),rgba(8,17,31,0.95))',
-                border: `1px solid ${C.border}`,
+                background: 'rgba(79,70,229,0.08)',
+                border: '1px solid rgba(79,70,229,0.15)',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
               }}>
                 <BookOpen size={20} color={C.gold} />

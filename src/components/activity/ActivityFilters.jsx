@@ -11,19 +11,20 @@ const ACTION_GROUPS = {
 }
 
 const GROUP_COLORS = {
-  AUTH: '#60a5fa', COMPANY: '#34d399', BOE: '#e9ba4c',
-  CUSTOMS: '#a78bfa', BILLING: '#4ade80', ADMIN: '#f97316',
+  AUTH: '#3B82F6', COMPANY: '#10B981', BOE: '#4F46E5',
+  CUSTOMS: '#7C3AED', BILLING: '#10B981', ADMIN: '#F97316',
 }
 
 const inputStyle = {
-  width: '100%', background: 'rgba(6,9,15,0.7)',
-  border: '1px solid rgba(30,58,95,0.55)', borderRadius: 10,
-  padding: '9px 13px', fontSize: 13, color: '#eef2f7',
+  width: '100%', background: '#FFFFFF',
+  border: '1px solid #E8EAED', borderRadius: 10,
+  padding: '9px 13px', fontSize: 13, color: '#0F172A',
   outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box',
+  colorScheme: 'light',
 }
 
 const labelStyle = {
-  display: 'block', fontSize: 10, color: '#45607a',
+  display: 'block', fontSize: 10, color: '#94A3B8',
   textTransform: 'uppercase', letterSpacing: '0.08em',
   fontWeight: 700, marginBottom: 5,
 }
@@ -49,17 +50,17 @@ function GroupToggle({ group, color, selected, onToggle }) {
         onClick={() => onToggle(group)}
         style={{
           display: 'flex', alignItems: 'center', gap: 6,
-          background: allSelected ? (color + '18') : 'rgba(6,9,15,0.4)',
-          border: `1px solid ${allSelected ? color + '40' : 'rgba(30,58,95,0.4)'}`,
+          background: allSelected ? (color + '10') : '#F7F8FA',
+          border: `1px solid ${allSelected ? color + '35' : '#E8EAED'}`,
           borderRadius: 8, padding: '5px 10px',
-          fontSize: 11, fontWeight: 700, color: allSelected ? color : '#45607a',
+          fontSize: 11, fontWeight: 700, color: allSelected ? color : '#64748B',
           cursor: 'pointer', fontFamily: 'inherit', transition: 'all 0.15s',
           width: '100%', textAlign: 'left',
         }}
       >
         <span style={{ width: 7, height: 7, borderRadius: '50%', background: color, flexShrink: 0 }} />
         {group}
-        <span style={{ marginLeft: 'auto', fontSize: 10, color: allSelected ? color : '#2a3d52' }}>
+        <span style={{ marginLeft: 'auto', fontSize: 10, color: allSelected ? color : '#94A3B8' }}>
           {allSelected ? 'All' : 'Any'}
         </span>
       </button>
@@ -115,7 +116,7 @@ function FilterFields({ filters, onChange, isAdmin }) {
         <Field label="From date">
           <input
             type="date"
-            style={{ ...inputStyle, colorScheme: 'dark' }}
+            style={inputStyle}
             value={filters.from_date || ''}
             onChange={e => onChange('from_date', e.target.value)}
           />
@@ -123,7 +124,7 @@ function FilterFields({ filters, onChange, isAdmin }) {
         <Field label="To date">
           <input
             type="date"
-            style={{ ...inputStyle, colorScheme: 'dark' }}
+            style={inputStyle}
             value={filters.to_date || ''}
             onChange={e => onChange('to_date', e.target.value)}
           />
@@ -164,7 +165,7 @@ function FilterFields({ filters, onChange, isAdmin }) {
             display: 'flex', alignItems: 'center', gap: 6, width: '100%',
             background: 'transparent', border: 'none', cursor: 'pointer',
             fontFamily: 'inherit', padding: '0 0 8px',
-            color: filters.action ? '#e9ba4c' : '#45607a',
+            color: filters.action ? '#4F46E5' : '#64748B',
           }}
         >
           <span style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
@@ -172,8 +173,8 @@ function FilterFields({ filters, onChange, isAdmin }) {
           </span>
           {filters.action && (
             <span style={{
-              fontSize: 9, background: '#e9ba4c20', border: '1px solid #e9ba4c40',
-              borderRadius: 4, padding: '1px 5px', color: '#e9ba4c', fontWeight: 700,
+              fontSize: 9, background: 'rgba(79,70,229,0.1)', border: '1px solid rgba(79,70,229,0.25)',
+              borderRadius: 4, padding: '1px 5px', color: '#4F46E5', fontWeight: 700,
             }}>FILTERED</span>
           )}
           <span style={{ marginLeft: 'auto' }}>
@@ -196,7 +197,7 @@ function FilterFields({ filters, onChange, isAdmin }) {
               <button
                 onClick={() => onChange('action', '')}
                 style={{
-                  fontSize: 11, color: '#f87171', background: 'none', border: 'none',
+                  fontSize: 11, color: '#EF4444', background: 'none', border: 'none',
                   cursor: 'pointer', padding: '4px 0', textAlign: 'left', fontFamily: 'inherit',
                 }}
               >
@@ -213,13 +214,13 @@ function FilterFields({ filters, onChange, isAdmin }) {
           onClick={clearAll}
           style={{
             display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
-            background: 'rgba(248,113,113,0.06)', border: '1px solid rgba(248,113,113,0.2)',
+            background: 'rgba(239,68,68,0.06)', border: '1px solid rgba(239,68,68,0.2)',
             borderRadius: 10, padding: '9px 14px', fontSize: 12, fontWeight: 600,
-            color: '#f87171', cursor: 'pointer', fontFamily: 'inherit',
+            color: '#EF4444', cursor: 'pointer', fontFamily: 'inherit',
             transition: 'all 0.15s', width: '100%',
           }}
-          onMouseEnter={e => e.currentTarget.style.background = 'rgba(248,113,113,0.12)'}
-          onMouseLeave={e => e.currentTarget.style.background = 'rgba(248,113,113,0.06)'}
+          onMouseEnter={e => e.currentTarget.style.background = 'rgba(239,68,68,0.1)'}
+          onMouseLeave={e => e.currentTarget.style.background = 'rgba(239,68,68,0.06)'}
         >
           <X size={12} />
           Clear all filters
@@ -234,15 +235,16 @@ export function ActivityFiltersSidebar({ filters, onChange, isAdmin }) {
   return (
     <div style={{
       width: 240, flexShrink: 0,
-      background: 'rgba(8,14,26,0.6)',
-      border: '1px solid rgba(30,58,95,0.45)',
+      background: '#FFFFFF',
+      border: '1px solid #E8EAED',
       borderRadius: 16, padding: '18px 16px',
       alignSelf: 'flex-start',
       position: 'sticky', top: 88,
+      boxShadow: '0 2px 8px rgba(15,23,42,0.04)',
     }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
-        <Filter size={14} color="#45607a" strokeWidth={1.8} />
-        <span style={{ fontSize: 13, fontWeight: 700, color: '#eef2f7' }}>Filters</span>
+        <Filter size={14} color="#94A3B8" strokeWidth={1.8} />
+        <span style={{ fontSize: 13, fontWeight: 700, color: '#0F172A' }}>Filters</span>
       </div>
       <FilterFields filters={filters} onChange={onChange} isAdmin={isAdmin} />
     </div>
@@ -258,41 +260,40 @@ export function ActivityFiltersSheet({ filters, onChange, isAdmin, open, onClose
       <div
         style={{
           position: 'fixed', inset: 0, zIndex: 1000,
-          background: 'rgba(3,6,14,0.75)',
-          backdropFilter: 'blur(4px)',
+          background: 'rgba(15,23,42,0.4)',
         }}
         onClick={onClose}
       />
       {/* Sheet */}
       <div style={{
         position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 1001,
-        background: 'rgba(8,14,26,0.99)',
-        borderTop: '1px solid rgba(30,58,95,0.6)',
+        background: '#FFFFFF',
+        borderTop: '1px solid #E8EAED',
         borderRadius: '20px 20px 0 0',
         padding: '0 0 env(safe-area-inset-bottom, 0px)',
         maxHeight: '80vh', overflowY: 'auto',
-        boxShadow: '0 -16px 64px rgba(0,0,0,0.55)',
+        boxShadow: '0 -8px 32px rgba(15,23,42,0.12)',
       }}>
         {/* Handle */}
         <div style={{ display: 'flex', justifyContent: 'center', padding: '12px 0 0' }}>
-          <div style={{ width: 40, height: 4, borderRadius: 2, background: 'rgba(30,58,95,0.8)' }} />
+          <div style={{ width: 40, height: 4, borderRadius: 2, background: '#E8EAED' }} />
         </div>
         {/* Header */}
         <div style={{
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
           padding: '12px 20px 16px',
-          borderBottom: '1px solid rgba(30,58,95,0.3)',
+          borderBottom: '1px solid #E8EAED',
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Filter size={14} color="#45607a" strokeWidth={1.8} />
-            <span style={{ fontSize: 14, fontWeight: 700, color: '#eef2f7' }}>Filters</span>
+            <Filter size={14} color="#94A3B8" strokeWidth={1.8} />
+            <span style={{ fontSize: 14, fontWeight: 700, color: '#0F172A' }}>Filters</span>
           </div>
           <button
             onClick={onClose}
             style={{
-              background: 'rgba(30,58,95,0.3)', border: 'none', borderRadius: 8,
+              background: '#F7F8FA', border: '1px solid #E8EAED', borderRadius: 8,
               width: 30, height: 30, display: 'flex', alignItems: 'center',
-              justifyContent: 'center', cursor: 'pointer', color: '#8fa3bd',
+              justifyContent: 'center', cursor: 'pointer', color: '#64748B',
             }}
           >
             <X size={15} />

@@ -889,7 +889,29 @@ export default function LunaraeV2({ onNavigate })  {
       {/* ── Top Nav ─────────────────────────────────────────────────── */}
       <nav style={{ background: "#0a0f1e", borderBottom: "1px solid #1e2d47", padding: "0 20px", height: 54, display: "flex", alignItems: "center", gap: 12, position: "sticky", top: 0, zIndex: 100 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <div style={{ width: 30, height: 30, borderRadius: 8, background: "linear-gradient(135deg,#eab308,#ca8a04)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, fontWeight: 700, color: "#0a0f1e" }}>L</div>
+          
+          {/* Updated Logo Wrapper with Image */}
+          <div style={{ 
+            width: 30, 
+            height: 30, 
+            borderRadius: 8, 
+            background: "#ffffff", // Changed to white to match your logo asset
+            display: "flex", 
+            alignItems: "center", 
+            justifyContent: "center",
+            overflow: "hidden" // Restricts the square logo image corners inside the 8px borderRadius
+          }}>
+            <img 
+              src="/media/lunaraeai_logo.png" 
+              alt="Lunarae AI Logo" 
+              style={{ 
+                width: '100%', 
+                height: '100%', 
+                objectFit: 'cover' 
+              }} 
+            />
+          </div>
+
           <div>
             <div style={{ fontSize: 15, fontWeight: 700, color: "#eab308", letterSpacing: "0.04em", lineHeight: 1 }}>Lunarae</div>
             <div style={{ fontSize: 9, color: "#475569", letterSpacing: "0.12em", textTransform: "uppercase", lineHeight: 1.2 }}>BOE Intelligence</div>

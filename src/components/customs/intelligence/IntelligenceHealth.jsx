@@ -2,18 +2,18 @@ import { useState, useEffect, useCallback } from 'react'
 import { Database, RefreshCw, CheckCircle, XCircle, AlertTriangle, Wrench, Clock } from 'lucide-react'
 
 const C = {
-  bg: '#06090f', panel: 'rgba(10,18,32,0.85)', border: 'rgba(30,58,95,0.55)',
-  gold: '#e9ba4c', blue: '#60a5fa', green: '#4ade80', red: '#f87171',
-  muted: '#45607a', text: '#eef2f7', sub: '#8fa3bd',
+  bg: '#F7F8FA', panel: '#FFFFFF', border: '#E8EAED',
+  gold: '#4F46E5', blue: '#3B82F6', green: '#10B981', red: '#EF4444',
+  muted: '#94A3B8', text: '#0F172A', sub: '#64748B',
 }
-const card    = { background: C.panel, border: `1px solid ${C.border}`, borderRadius: 14, padding: 20 }
-const btnGold = { background: 'linear-gradient(135deg,#e9ba4c,#c8921a)', border: 'none', borderRadius: 9, padding: '8px 18px', fontSize: 12, fontWeight: 700, color: '#06090f', cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 6 }
-const btnSec  = { background: C.panel, border: `1px solid ${C.border}`, borderRadius: 9, padding: '7px 14px', fontSize: 12, fontWeight: 600, color: C.sub, cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 5 }
+const card    = { background: '#FFFFFF', border: '1px solid #E8EAED', borderRadius: 14, padding: 20, boxShadow: '0 2px 8px rgba(15,23,42,0.04)' }
+const btnGold = { background: 'linear-gradient(135deg,#4F46E5,#7C3AED)', border: 'none', borderRadius: 9, padding: '8px 18px', fontSize: 12, fontWeight: 700, color: '#fff', cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 6 }
+const btnSec  = { background: '#FFFFFF', border: '1px solid #E8EAED', borderRadius: 9, padding: '7px 14px', fontSize: 12, fontWeight: 600, color: C.sub, cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 5 }
 
 const STATUS_CONFIG = {
-  GREEN:  { color: C.green, bg: 'rgba(74,222,128,0.12)',  border: 'rgba(74,222,128,0.3)',  label: 'Healthy' },
-  YELLOW: { color: C.gold,  bg: 'rgba(233,186,76,0.10)',  border: 'rgba(233,186,76,0.3)',  label: 'Warning' },
-  RED:    { color: C.red,   bg: 'rgba(248,113,113,0.10)', border: 'rgba(248,113,113,0.3)', label: 'Degraded' },
+  GREEN:  { color: C.green, bg: 'rgba(16,185,129,0.08)',  border: 'rgba(16,185,129,0.2)',  label: 'Healthy' },
+  YELLOW: { color: C.gold,  bg: 'rgba(79,70,229,0.06)',   border: 'rgba(79,70,229,0.15)',  label: 'Warning' },
+  RED:    { color: C.red,   bg: 'rgba(239,68,68,0.08)',   border: 'rgba(239,68,68,0.2)',   label: 'Degraded' },
 }
 
 const COUNT_LABELS = {
@@ -87,9 +87,9 @@ export default function IntelligenceHealth() {
   const cfg = health ? (STATUS_CONFIG[health.status] || STATUS_CONFIG.RED) : null
 
   return (
-    <div style={{ color: C.text, fontFamily: "'DM Sans', sans-serif" }}>
+    <div style={{ color: C.text, fontFamily: "'Inter', sans-serif" }}>
       {toast && (
-        <div style={{ position: 'fixed', top: 20, right: 20, zIndex: 999, background: toast.err ? 'rgba(248,113,113,0.15)' : 'rgba(74,222,128,0.12)', border: `1px solid ${toast.err ? C.red : C.green}`, borderRadius: 10, padding: '10px 18px', fontSize: 13, color: toast.err ? C.red : C.green }}>{toast.msg}</div>
+        <div style={{ position: 'fixed', top: 20, right: 20, zIndex: 999, background: toast.err ? 'rgba(239,68,68,0.07)' : 'rgba(16,185,129,0.08)', border: `1px solid ${toast.err ? C.red : C.green}`, borderRadius: 10, padding: '10px 18px', fontSize: 13, color: toast.err ? C.red : C.green }}>{toast.msg}</div>
       )}
 
       {/* Header */}
@@ -150,13 +150,13 @@ export default function IntelligenceHealth() {
 
           {/* Missing tables alert */}
           {health.missing_tables.length > 0 && (
-            <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start', background: 'rgba(248,113,113,0.08)', border: '1px solid rgba(248,113,113,0.25)', borderRadius: 12, padding: '14px 18px', marginBottom: 18 }}>
+            <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start', background: 'rgba(239,68,68,0.06)', border: '1px solid rgba(239,68,68,0.2)', borderRadius: 12, padding: '14px 18px', marginBottom: 18 }}>
               <XCircle size={16} color={C.red} style={{ flexShrink: 0, marginTop: 1 }} />
               <div>
                 <div style={{ fontSize: 13, fontWeight: 700, color: C.red, marginBottom: 5 }}>Missing Tables</div>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                   {health.missing_tables.map(t => (
-                    <span key={t} style={{ fontSize: 11, fontFamily: 'monospace', background: 'rgba(248,113,113,0.15)', border: '1px solid rgba(248,113,113,0.3)', borderRadius: 5, padding: '2px 8px', color: C.red }}>{t}</span>
+                    <span key={t} style={{ fontSize: 11, fontFamily: 'monospace', background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.2)', borderRadius: 5, padding: '2px 8px', color: C.red }}>{t}</span>
                   ))}
                 </div>
                 <div style={{ fontSize: 12, color: C.sub, marginTop: 8 }}>Click <strong style={{ color: C.text }}>Repair Database</strong> to install missing tables.</div>
@@ -166,13 +166,13 @@ export default function IntelligenceHealth() {
 
           {/* Missing indexes alert */}
           {health.missing_indexes.length > 0 && (
-            <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start', background: 'rgba(233,186,76,0.08)', border: '1px solid rgba(233,186,76,0.25)', borderRadius: 12, padding: '14px 18px', marginBottom: 18 }}>
+            <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start', background: 'rgba(79,70,229,0.06)', border: '1px solid rgba(79,70,229,0.15)', borderRadius: 12, padding: '14px 18px', marginBottom: 18 }}>
               <AlertTriangle size={16} color={C.gold} style={{ flexShrink: 0, marginTop: 1 }} />
               <div>
                 <div style={{ fontSize: 13, fontWeight: 700, color: C.gold, marginBottom: 5 }}>Missing Indexes</div>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                   {health.missing_indexes.map(idx => (
-                    <span key={idx} style={{ fontSize: 11, fontFamily: 'monospace', background: 'rgba(233,186,76,0.12)', border: '1px solid rgba(233,186,76,0.3)', borderRadius: 5, padding: '2px 8px', color: C.gold }}>{idx}</span>
+                    <span key={idx} style={{ fontSize: 11, fontFamily: 'monospace', background: 'rgba(79,70,229,0.08)', border: '1px solid rgba(79,70,229,0.2)', borderRadius: 5, padding: '2px 8px', color: C.gold }}>{idx}</span>
                   ))}
                 </div>
               </div>
@@ -198,7 +198,7 @@ export default function IntelligenceHealth() {
                     {tables.map(t => {
                       const present = health.installed_tables.includes(t)
                       return (
-                        <div key={t} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 0', borderBottom: `1px solid rgba(30,58,95,0.15)` }}>
+                        <div key={t} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 0', borderBottom: '1px solid #F1F3F7' }}>
                           {present
                             ? <CheckCircle size={13} color={C.green} />
                             : <XCircle size={13} color={C.red} />
@@ -224,7 +224,7 @@ export default function IntelligenceHealth() {
                     const val = health.counts[key]
                     if (val === undefined) return null
                     return (
-                      <div key={key} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 0', borderBottom: `1px solid rgba(30,58,95,0.15)` }}>
+                      <div key={key} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 0', borderBottom: '1px solid #F1F3F7' }}>
                         <span style={{ fontSize: 12, color: C.sub }}>{label}</span>
                         <span style={{ fontSize: 14, fontWeight: 700, color: val > 0 ? C.text : C.muted }}>{fmt(val)}</span>
                       </div>
@@ -235,7 +235,7 @@ export default function IntelligenceHealth() {
 
               {/* Repair log */}
               {repairLog && (
-                <div style={{ ...card, background: 'rgba(74,222,128,0.06)', border: '1px solid rgba(74,222,128,0.2)' }}>
+                <div style={{ ...card, background: 'rgba(16,185,129,0.06)', border: '1px solid rgba(16,185,129,0.2)' }}>
                   <div style={{ fontSize: 12, fontWeight: 700, color: C.green, marginBottom: 10 }}>Last Repair Result</div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12, color: C.sub }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -255,15 +255,15 @@ export default function IntelligenceHealth() {
                       <span style={{ color: C.green, fontWeight: 600 }}>{repairLog.tables_now_present}</span>
                     </div>
                     {repairLog.install_report?.tablesCreated?.length > 0 && (
-                      <div style={{ marginTop: 6, padding: '8px 10px', background: 'rgba(6,9,15,0.4)', borderRadius: 7 }}>
-                        <div style={{ fontSize: 10, color: C.muted, marginBottom: 4, textTransform: 'uppercase', letterSpacing: '0.07em' }}>Tables created</div>
+                      <div style={{ marginTop: 6, padding: '8px 10px', background: '#F7F8FA', borderRadius: 7 }}>
+                          <div style={{ fontSize: 10, color: C.muted, marginBottom: 4, textTransform: 'uppercase', letterSpacing: '0.07em' }}>Tables created</div>
                         {repairLog.install_report.tablesCreated.map(t => (
                           <div key={t} style={{ fontSize: 11, fontFamily: 'monospace', color: C.green }}>{t}</div>
                         ))}
                       </div>
                     )}
                     {repairLog.install_report?.warnings?.length > 0 && (
-                      <div style={{ marginTop: 6, padding: '8px 10px', background: 'rgba(248,113,113,0.06)', border: '1px solid rgba(248,113,113,0.15)', borderRadius: 7 }}>
+                      <div style={{ marginTop: 6, padding: '8px 10px', background: 'rgba(239,68,68,0.05)', border: '1px solid rgba(239,68,68,0.15)', borderRadius: 7 }}>
                         <div style={{ fontSize: 10, color: C.muted, marginBottom: 4, textTransform: 'uppercase', letterSpacing: '0.07em' }}>Warnings ({repairLog.install_report.warnings.length})</div>
                         {repairLog.install_report.warnings.slice(0, 5).map((w, i) => (
                           <div key={i} style={{ fontSize: 10, fontFamily: 'monospace', color: C.red, marginBottom: 2 }}>{w}</div>

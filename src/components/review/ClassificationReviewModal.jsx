@@ -2,9 +2,9 @@ import { useState, useEffect } from 'react'
 
 /* ── design tokens ───────────────────────────────────────────── */
 const C = {
-  bg:'rgba(8,13,24,0.98)', card:'rgba(10,18,32,0.92)', border:'rgba(30,58,95,0.7)',
-  gold:'#e9ba4c', green:'#4ade80', red:'#f87171', blue:'#60a5fa', purple:'#a78bfa',
-  text:'#eef2f7', sub:'#8fa3bd', muted:'#45607a', dim:'#2a3d52',
+  bg:'#F7F8FA', card:'#FFFFFF', border:'#E8EAED',
+  gold:'#4F46E5', green:'#10B981', red:'#EF4444', blue:'#3B82F6', purple:'#7C3AED',
+  text:'#0F172A', sub:'#64748B', muted:'#94A3B8', dim:'#94A3B8',
 }
 
 function confMeta(pct) {
@@ -21,7 +21,7 @@ function authHdr() {
 function Spinner() {
   return (
     <div style={{ display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', gap:12, padding:'36px 0' }}>
-      <div style={{ width:28, height:28, border:`2px solid rgba(30,58,95,0.4)`, borderTopColor:C.gold, borderRadius:'50%', animation:'crm-spin .7s linear infinite' }} />
+      <div style={{ width:28, height:28, border:`2px solid #E8EAED`, borderTopColor:C.gold, borderRadius:'50%', animation:'crm-spin .7s linear infinite' }} />
       <span style={{ fontSize:12, color:C.muted }}>Classifying…</span>
     </div>
   )
@@ -37,9 +37,9 @@ function PredRow({ pred, selected, onSelect }) {
   return (
     <div
       onClick={() => onSelect(hs)}
-      style={{ display:'flex', alignItems:'center', gap:12, padding:'10px 14px', borderRadius:10, border:`1px solid ${active?C.blue+'55':'rgba(30,58,95,0.3)'}`, background:active?'rgba(96,165,250,0.07)':'rgba(6,9,15,0.4)', cursor:'pointer', marginBottom:6, transition:'all .15s' }}
-      onMouseEnter={e=>{ if(!active) e.currentTarget.style.background='rgba(30,58,95,0.25)' }}
-      onMouseLeave={e=>{ if(!active) e.currentTarget.style.background='rgba(6,9,15,0.4)' }}
+      style={{ display:'flex', alignItems:'center', gap:12, padding:'10px 14px', borderRadius:10, border:`1px solid ${active?C.blue+'50':'#E8EAED'}`, background:active?'rgba(59,130,246,0.06)':'#F7F8FA', cursor:'pointer', marginBottom:6, transition:'all .15s' }}
+      onMouseEnter={e=>{ if(!active) e.currentTarget.style.background='#F1F3F7' }}
+      onMouseLeave={e=>{ if(!active) e.currentTarget.style.background='#F7F8FA' }}
     >
       <div style={{ width:20, height:20, borderRadius:6, border:`2px solid ${active?C.blue:C.dim}`, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0, transition:'border-color .15s' }}>
         {active && <div style={{ width:10, height:10, borderRadius:3, background:C.blue }} />}
@@ -85,7 +85,7 @@ export default function ClassificationReviewModal({ item, userFullName, onClose 
 
   async function submit(action) {
     const id = result?.id
-    if (!id) return
+    if (!id) { setErr('Classification record not saved — close this dialog and try again'); return }
     const approvedHs = useCustom ? customHs.trim() : (selected || result?.suggested_hs || item.hs_code)
     if (action === 'approve' && !approvedHs) { setErr('Select or enter an HS code'); return }
     setSubmitting(action)
@@ -107,23 +107,23 @@ export default function ClassificationReviewModal({ item, userFullName, onClose 
   const predictions = result?.all_predictions || result?.allPredictions || []
   const suggestedHs = result?.suggested_hs || result?.suggestedHs || item.hs_code
 
-  const inp = { width:'100%', background:'rgba(6,9,15,0.7)', border:`1px solid rgba(30,58,95,0.65)`, borderRadius:10, padding:'9px 13px', fontSize:13, color:C.text, outline:'none', boxSizing:'border-box', fontFamily:'inherit' }
-  const btnPrimary = { display:'inline-flex', alignItems:'center', gap:6, background:`linear-gradient(135deg,${C.gold},#c8921a)`, border:'none', borderRadius:10, padding:'10px 20px', fontSize:13, fontWeight:700, color:'#06090f', cursor:'pointer', minHeight:40 }
-  const btnSecondary = { display:'inline-flex', alignItems:'center', gap:6, background:'rgba(10,18,32,0.8)', border:`1px solid ${C.border}`, borderRadius:10, padding:'9px 16px', fontSize:13, fontWeight:600, color:C.sub, cursor:'pointer', minHeight:40 }
-  const btnDanger = { ...btnSecondary, color:C.red, borderColor:'rgba(248,113,113,0.35)' }
+  const inp = { width:'100%', background:'#FFFFFF', border:`1px solid #E8EAED`, borderRadius:10, padding:'9px 13px', fontSize:13, color:C.text, outline:'none', boxSizing:'border-box', fontFamily:'inherit' }
+  const btnPrimary = { display:'inline-flex', alignItems:'center', gap:6, background:`linear-gradient(135deg,#4F46E5,#7C3AED)`, border:'none', borderRadius:10, padding:'10px 20px', fontSize:13, fontWeight:700, color:'#fff', cursor:'pointer', minHeight:40 }
+  const btnSecondary = { display:'inline-flex', alignItems:'center', gap:6, background:'#FFFFFF', border:`1px solid ${C.border}`, borderRadius:10, padding:'9px 16px', fontSize:13, fontWeight:600, color:C.sub, cursor:'pointer', minHeight:40 }
+  const btnDanger = { ...btnSecondary, color:C.red, borderColor:'rgba(239,68,68,0.25)' }
 
   return (
     <>
       <style>{`@keyframes crm-spin { to { transform:rotate(360deg) } }`}</style>
 
       {/* Backdrop */}
-      <div style={{ position:'fixed', inset:0, zIndex:9000, background:'rgba(3,6,14,0.88)', backdropFilter:'blur(6px)', display:'flex', alignItems:'center', justifyContent:'center', padding:16 }} onClick={onClose}>
+      <div style={{ position:'fixed', inset:0, zIndex:9000, background:'rgba(15,23,42,0.4)', display:'flex', alignItems:'center', justifyContent:'center', padding:16 }} onClick={onClose}>
 
         {/* Card */}
-        <div style={{ background:C.card, border:`1px solid ${C.border}`, borderRadius:20, padding:0, width:'100%', maxWidth:620, maxHeight:'92vh', display:'flex', flexDirection:'column', boxShadow:'0 24px 64px rgba(0,0,0,0.7)', overflow:'hidden' }} onClick={e=>e.stopPropagation()}>
+        <div style={{ background:C.card, border:`1px solid ${C.border}`, borderRadius:20, padding:0, width:'100%', maxWidth:620, maxHeight:'92vh', display:'flex', flexDirection:'column', boxShadow:'0 24px 64px rgba(15,23,42,0.15)', overflow:'hidden' }} onClick={e=>e.stopPropagation()}>
 
           {/* Header */}
-          <div style={{ padding:'18px 24px 14px', borderBottom:`1px solid rgba(30,58,95,0.4)`, display:'flex', alignItems:'center', justifyContent:'space-between', flexShrink:0 }}>
+          <div style={{ padding:'18px 24px 14px', borderBottom:`1px solid #E8EAED`, display:'flex', alignItems:'center', justifyContent:'space-between', flexShrink:0 }}>
             <div>
               <div style={{ fontSize:15, fontWeight:800, color:C.text, letterSpacing:'-0.01em' }}>Classification Review</div>
               <div style={{ fontSize:11, color:C.muted, marginTop:2 }}>Review and correct the AI-predicted HS classification</div>
@@ -135,7 +135,7 @@ export default function ClassificationReviewModal({ item, userFullName, onClose 
           <div style={{ flex:1, overflowY:'auto', padding:'20px 24px' }}>
 
             {/* Item info */}
-            <div style={{ padding:'14px 16px', borderRadius:12, background:'rgba(6,9,15,0.5)', border:`1px solid rgba(30,58,95,0.35)`, marginBottom:20 }}>
+            <div style={{ padding:'14px 16px', borderRadius:12, background:'#F7F8FA', border:`1px solid #E8EAED`, marginBottom:20 }}>
               <div style={{ fontSize:11, color:C.muted, textTransform:'uppercase', letterSpacing:'0.08em', marginBottom:6 }}>Item Description</div>
               <div style={{ fontSize:14, fontWeight:600, color:C.text, lineHeight:1.5 }}>{item.description}</div>
               <div style={{ display:'flex', gap:14, marginTop:10, flexWrap:'wrap' }}>
@@ -167,7 +167,7 @@ export default function ClassificationReviewModal({ item, userFullName, onClose 
                   {done.action === 'approve' ? 'Classification Approved' : 'Classification Rejected'}
                 </div>
                 {done.hs && <div style={{ fontSize:13, color:C.sub, marginBottom:8 }}>Approved HS: <span style={{ fontFamily:'monospace', color:C.gold }}>{done.hs}</span></div>}
-                <div style={{ fontSize:12, color:C.muted, marginBottom:24, padding:'10px 16px', borderRadius:10, background:'rgba(74,222,128,0.06)', border:`1px solid rgba(74,222,128,0.15)` }}>
+                <div style={{ fontSize:12, color:C.green, marginBottom:24, padding:'10px 16px', borderRadius:10, background:'rgba(16,185,129,0.06)', border:`1px solid rgba(16,185,129,0.15)` }}>
                   ✦ This correction will improve future classifications.
                 </div>
                 <button onClick={onClose} style={btnPrimary}>Close</button>
@@ -175,7 +175,7 @@ export default function ClassificationReviewModal({ item, userFullName, onClose 
             ) : loading ? (
               <Spinner />
             ) : err ? (
-              <div style={{ padding:'14px 16px', borderRadius:10, background:'rgba(248,113,113,0.07)', border:`1px solid rgba(248,113,113,0.2)`, color:'#fca5a5', fontSize:13, marginBottom:16 }}>
+              <div style={{ padding:'14px 16px', borderRadius:10, background:'rgba(239,68,68,0.07)', border:`1px solid rgba(239,68,68,0.2)`, color:'#DC2626', fontSize:13, marginBottom:16 }}>
                 {err}
               </div>
             ) : (
@@ -227,12 +227,12 @@ export default function ClassificationReviewModal({ item, userFullName, onClose 
                 </div>
 
                 {/* Learning note */}
-                <div style={{ padding:'10px 14px', borderRadius:10, background:'rgba(233,186,76,0.06)', border:`1px solid rgba(233,186,76,0.18)`, fontSize:11, color:'#c8921a', marginBottom:20 }}>
+                <div style={{ padding:'10px 14px', borderRadius:10, background:'rgba(79,70,229,0.06)', border:`1px solid rgba(79,70,229,0.18)`, fontSize:11, color:'#4F46E5', marginBottom:20 }}>
                   ✦ This correction will improve future classifications for similar products.
                 </div>
 
                 {err && (
-                  <div style={{ padding:'10px 14px', borderRadius:10, background:'rgba(248,113,113,0.07)', border:`1px solid rgba(248,113,113,0.2)`, color:'#fca5a5', fontSize:12, marginBottom:16 }}>
+                  <div style={{ padding:'10px 14px', borderRadius:10, background:'rgba(239,68,68,0.07)', border:`1px solid rgba(239,68,68,0.2)`, color:'#DC2626', fontSize:12, marginBottom:16 }}>
                     {err}
                   </div>
                 )}
@@ -242,7 +242,7 @@ export default function ClassificationReviewModal({ item, userFullName, onClose 
 
           {/* Footer buttons */}
           {!done && !loading && (
-            <div style={{ padding:'14px 24px', borderTop:`1px solid rgba(30,58,95,0.35)`, display:'flex', justifyContent:'flex-end', gap:10, flexShrink:0, flexWrap:'wrap' }}>
+            <div style={{ padding:'14px 24px', borderTop:`1px solid #E8EAED`, display:'flex', justifyContent:'flex-end', gap:10, flexShrink:0, flexWrap:'wrap' }}>
               <button onClick={onClose} style={btnSecondary}>Cancel</button>
               <button
                 onClick={() => submit('reject')}

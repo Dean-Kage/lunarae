@@ -2,15 +2,15 @@ import { useState, useCallback } from 'react'
 import { CheckCircle, AlertTriangle, XCircle, Plus, Trash2, ChevronDown, ChevronUp, AlertCircle, Eye } from 'lucide-react'
 
 const C = {
-  bg: '#06090f', panel: 'rgba(10,18,32,0.85)', border: 'rgba(30,58,95,0.55)',
-  gold: '#e9ba4c', blue: '#60a5fa', green: '#4ade80', red: '#f87171',
-  muted: '#45607a', text: '#eef2f7', sub: '#8fa3bd', yellow: '#fbbf24',
-  orange: '#fb923c',
+  bg: '#F7F8FA', panel: '#FFFFFF', border: '#E8EAED',
+  gold: '#4F46E5', blue: '#3B82F6', green: '#10B981', red: '#EF4444',
+  muted: '#94A3B8', text: '#0F172A', sub: '#64748B', yellow: '#F59E0B',
+  orange: '#F97316',
 }
 
-const card  = { background: C.panel, border: `1px solid ${C.border}`, borderRadius: 14, padding: 20 }
+const card  = { background: C.panel, border: `1px solid ${C.border}`, borderRadius: 14, padding: 20, boxShadow: '0 2px 8px rgba(15,23,42,0.04)' }
 const input = {
-  background: 'rgba(6,9,15,0.7)', border: `1px solid ${C.border}`,
+  background: '#FFFFFF', border: `1px solid ${C.border}`,
   borderRadius: 6, padding: '4px 8px', color: C.text,
   fontSize: 12, width: '100%', outline: 'none',
 }
@@ -42,11 +42,11 @@ function ConfBadge({ score, reviewRequired }) {
 
 function RowEditor({ row, onChange, onDelete, rowIndex }) {
   const bg = row.reviewRequired
-    ? 'rgba(251,146,60,0.06)'
+    ? 'rgba(249,115,22,0.05)'
     : row.parseConfidence < 40
-      ? 'rgba(248,113,113,0.06)'
+      ? 'rgba(239,68,68,0.05)'
       : row.parseConfidence < 70
-        ? 'rgba(251,191,36,0.04)'
+        ? 'rgba(245,158,11,0.04)'
         : 'transparent'
 
   const borderLeft = row.reviewRequired ? `3px solid ${C.orange}` : undefined
@@ -179,7 +179,7 @@ export default function InvoiceReviewGrid({ parseResult, filename, onConfirm, on
   }
 
   return (
-    <div style={{ fontFamily: "'DM Sans', -apple-system, sans-serif", color: C.text }}>
+    <div style={{ fontFamily: "'Inter', -apple-system, sans-serif", color: C.text }}>
 
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
@@ -278,7 +278,7 @@ export default function InvoiceReviewGrid({ parseResult, filename, onConfirm, on
       {invoiceTotal != null && (
         <div style={{
           ...card, padding: '10px 16px', marginBottom: 14, display: 'flex', alignItems: 'center', gap: 10,
-          borderColor: Math.abs(computedTotal - invoiceTotal) / Math.max(invoiceTotal, 1) > 0.1 ? 'rgba(248,113,113,0.4)' : C.border,
+          borderColor: Math.abs(computedTotal - invoiceTotal) / Math.max(invoiceTotal, 1) > 0.1 ? 'rgba(239,68,68,0.3)' : C.border,
         }}>
           <AlertCircle size={14} color={Math.abs(computedTotal - invoiceTotal) / Math.max(invoiceTotal, 1) > 0.1 ? C.red : C.green} />
           <span style={{ fontSize: 12, color: C.sub }}>
@@ -294,7 +294,7 @@ export default function InvoiceReviewGrid({ parseResult, filename, onConfirm, on
 
       {/* Warnings */}
       {warnings.length > 0 && (
-        <div style={{ ...card, marginBottom: 14, borderColor: 'rgba(251,191,36,0.3)', padding: '10px 16px' }}>
+        <div style={{ ...card, marginBottom: 14, borderColor: 'rgba(245,158,11,0.3)', padding: '10px 16px' }}>
           <button
             onClick={() => setShowWarnings(v => !v)}
             style={{ background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8, color: C.yellow, width: '100%', padding: 0 }}
@@ -311,7 +311,7 @@ export default function InvoiceReviewGrid({ parseResult, filename, onConfirm, on
 
       {/* Review-required notice */}
       {reviewCount > 0 && (
-        <div style={{ ...card, marginBottom: 14, borderColor: 'rgba(251,146,60,0.35)', padding: '10px 16px', display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div style={{ ...card, marginBottom: 14, borderColor: 'rgba(249,115,22,0.3)', padding: '10px 16px', display: 'flex', alignItems: 'center', gap: 10 }}>
           <Eye size={14} color={C.orange} />
           <span style={{ fontSize: 12, color: C.sub }}>
             <strong style={{ color: C.orange }}>{reviewCount} row{reviewCount > 1 ? 's' : ''}</strong> marked for review — the parser could not extract all fields.
@@ -325,7 +325,7 @@ export default function InvoiceReviewGrid({ parseResult, filename, onConfirm, on
         <div style={{ overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
             <thead>
-              <tr style={{ background: 'rgba(30,58,95,0.25)', borderBottom: `1px solid ${C.border}` }}>
+              <tr style={{ background: '#F7F8FA', borderBottom: `1px solid ${C.border}` }}>
                 <th style={{ padding: '8px 8px', color: C.muted, fontWeight: 600, textAlign: 'center', width: 32 }}>#</th>
                 <th style={{ padding: '8px 4px', color: C.muted, fontWeight: 600, textAlign: 'left' }}>Description</th>
                 <th style={{ padding: '8px 4px', color: C.muted, fontWeight: 600, textAlign: 'left', width: 110 }}>HS Code</th>
@@ -382,9 +382,9 @@ export default function InvoiceReviewGrid({ parseResult, filename, onConfirm, on
           onClick={handleConfirm}
           disabled={rows.filter(isValidRow).length === 0}
           style={{
-            background: `linear-gradient(135deg, ${C.gold}, #d4a025)`,
+            background: `linear-gradient(135deg, #4F46E5, #7C3AED)`,
             border: 'none', borderRadius: 9, padding: '9px 24px',
-            color: '#06090f', fontWeight: 700, fontSize: 13,
+            color: '#fff', fontWeight: 700, fontSize: 13,
             cursor: rows.filter(isValidRow).length === 0 ? 'not-allowed' : 'pointer',
             opacity: rows.filter(isValidRow).length === 0 ? 0.5 : 1,
           }}

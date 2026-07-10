@@ -2,6 +2,7 @@ import { useState, lazy, Suspense } from 'react'
 import { AuthProvider, useAuth } from './context/AuthContext.jsx'
 import Landing          from './pages/Landing.jsx'
 import ZimraBOEViewer   from './pages/ZimraBOEViewer.jsx'
+import Dashboard        from './pages/Dashboard.jsx'
 const LunaraeBOE       = lazy(() => import('./pages/LunaraeBOE.jsx'))
 const SuperAdmin        = lazy(() => import('./pages/SuperAdmin.jsx'))
 const InvoiceAnalytics  = lazy(() => import('./pages/InvoiceAnalytics.jsx'))
@@ -21,14 +22,37 @@ import Register         from './pages/Register.jsx'
 import ForgotPassword   from './pages/ForgotPassword.jsx'
 import AcceptInvite     from './pages/AcceptInvite.jsx'
 import AppShell         from './layouts/AppShell.jsx'
-import './design/animations.css'
 
 function LazySpinner() {
   return (
-    <div style={{ minHeight: '100vh', background: '#06090f', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: "'DM Sans', sans-serif" }}>
+    <div style={{ minHeight: '100vh', background: '#F7F8FA', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: "'Inter', sans-serif" }}>
       <div style={{ textAlign: 'center' }}>
-        <div style={{ width: 48, height: 48, borderRadius: 12, background: 'linear-gradient(135deg,#e9ba4c,#c8921a)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, fontWeight: 800, color: '#06090f', margin: '0 auto 16px', animation: 'pulse 1.4s ease-in-out infinite' }}>L</div>
-        <div style={{ fontSize: 13, color: '#45607a' }}>Loading…</div>
+        
+        {/* Updated Logo Badge (48x48) */}
+        <div style={{ 
+          width: 48, 
+          height: 48, 
+          borderRadius: 14, 
+          background: '#ffffff', // Swapped purple gradient to white to frame your logo asset perfectly
+          display: 'flex', 
+          alignItems: 'center', 
+          justifyContent: 'center', 
+          margin: '0 auto 16px', 
+          boxShadow: '0 8px 32px rgba(0,0,0,0.05)', // Softened shadow to blend seamlessly with the light theme background
+          overflow: 'hidden' // Masks the square logo asset edges cleanly within the 14px rounded corners
+        }}>
+          <img 
+            src="/media/lunaraeai_logo.png" 
+            alt="Lunarae AI Logo" 
+            style={{ 
+              width: '100%', 
+              height: '100%', 
+              objectFit: 'cover' 
+            }} 
+          />
+        </div>
+
+        <div style={{ fontSize: 13, color: '#94A3B8' }}>Loading Lunarae AI…</div>
       </div>
     </div>
   )
@@ -59,20 +83,30 @@ function AppInner() {
   /* ── Initial token verification ── */
   if (loading) return (
     <div style={{
-      minHeight: '100vh', background: '#06090f',
+      minHeight: '100vh', background: '#F7F8FA',
       display: 'flex', alignItems: 'center', justifyContent: 'center',
-      fontFamily: "'DM Sans', sans-serif",
+      fontFamily: "'Inter', sans-serif",
     }}>
       <div style={{ textAlign: 'center' }}>
         <div style={{
-          width: 48, height: 48, borderRadius: 12,
-          background: 'linear-gradient(135deg,#e9ba4c,#c8921a)',
+          width: 48, height: 48, borderRadius: 14,
+          background: '#ffffff', // Changed from purple gradient to white to match your logo asset
           display: 'flex', alignItems: 'center', justifyContent: 'center',
-          fontSize: 22, fontWeight: 800, color: '#06090f',
           margin: '0 auto 16px',
-          animation: 'pulse 1.4s ease-in-out infinite',
-        }}>L</div>
-        <div style={{ fontSize: 13, color: '#45607a' }}>Verifying session…</div>
+          boxShadow: '0 8px 32px rgba(0,0,0,0.05)', // Softened shadow to fit a clean white badge background
+          overflow: 'hidden', // Masks the square logo asset edges within the 14px rounded corners
+        }}>
+          <img 
+            src="/media/lunaraeai_logo.png" 
+            alt="Lunarae AI Logo" 
+            style={{ 
+              width: '100%', 
+              height: '100%', 
+              objectFit: 'cover' 
+            }} 
+          />
+        </div>
+        <div style={{ fontSize: 13, color: '#94A3B8' }}>Verifying session…</div>
       </div>
     </div>
   )
@@ -138,12 +172,22 @@ function AppInner() {
   )
 
   if (page === 'analytics') return (
-    <Suspense fallback={<LazySpinner />}>
-      <InvoiceAnalytics onNavigate={navigate} />
-    </Suspense>
+    <AppShell onNavigate={navigate} page={page}>
+      <Suspense fallback={<LazySpinner />}>
+        <InvoiceAnalytics onNavigate={navigate} />
+      </Suspense>
+    </AppShell>
   )
-  if (page === 'customs')  return <CustomsIntelligence onNavigate={navigate} />
-  if (page === 'simulator') return <ImportCostSimulator onNavigate={navigate} />
+  if (page === 'customs')  return (
+    <AppShell onNavigate={navigate} page={page}>
+      <CustomsIntelligence onNavigate={navigate} />
+    </AppShell>
+  )
+  if (page === 'simulator') return (
+    <AppShell onNavigate={navigate} page={page}>
+      <ImportCostSimulator onNavigate={navigate} />
+    </AppShell>
+  )
 
   if (page === 'checkout') return (
     <AppShell onNavigate={navigate} page={page}>
@@ -163,11 +207,11 @@ function AppInner() {
     </AppShell>
   )
 
+  /* ── Default: home dashboard ── */
   return (
-    <>
-      <Landing page={page} onNavigate={navigate} />
-      <OnboardingWizard onNavigate={navigate} />
-    </>
+    <AppShell onNavigate={navigate} page="home">
+      <Dashboard onNavigate={navigate} />
+    </AppShell>
   )
 }
 

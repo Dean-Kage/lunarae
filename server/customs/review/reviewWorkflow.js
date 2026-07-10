@@ -125,8 +125,9 @@ async function reviewClassification(description) {
       status,
       approvedHs: autoApprovedHs || null,
     });
+    if (!id) console.error('[reviewWorkflow] insertReview returned falsy id — classification_reviews table may be misconfigured');
   } catch (err) {
-    console.warn('[reviewWorkflow] DB insert skipped:', err.message);
+    console.error('[reviewWorkflow] DB insert failed — user will not be able to approve this classification:', err.message);
   }
 
   return {

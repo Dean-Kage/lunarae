@@ -2,14 +2,14 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { Brain, Send, X, RefreshCw, AlertTriangle, MessageSquare } from 'lucide-react'
 
 const C = {
-  bg: '#06090f', panel: 'rgba(10,18,32,0.85)', border: 'rgba(30,58,95,0.55)',
-  gold: '#e9ba4c', blue: '#60a5fa', green: '#4ade80', red: '#f87171',
-  muted: '#45607a', text: '#eef2f7', sub: '#8fa3bd',
+  bg: '#F7F8FA', panel: '#FFFFFF', border: '#E8EAED',
+  gold: '#4F46E5', blue: '#3B82F6', green: '#10B981', red: '#EF4444',
+  muted: '#94A3B8', text: '#0F172A', sub: '#64748B',
 }
-const card    = { background: 'rgba(10,18,32,0.85)', border: '1px solid rgba(30,58,95,0.55)', borderRadius: 14, padding: 20 }
-const inp     = { background: 'rgba(6,9,15,0.7)', border: '1px solid rgba(30,58,95,0.55)', borderRadius: 9, padding: '9px 13px', fontSize: 13, color: '#eef2f7', outline: 'none', width: '100%', boxSizing: 'border-box', fontFamily: 'inherit' }
-const btnGold = { background: 'linear-gradient(135deg,#e9ba4c,#c8921a)', border: 'none', borderRadius: 9, padding: '8px 18px', fontSize: 12, fontWeight: 700, color: '#06090f', cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 6 }
-const btnSec  = { background: 'rgba(10,18,32,0.85)', border: '1px solid rgba(30,58,95,0.55)', borderRadius: 9, padding: '7px 14px', fontSize: 12, fontWeight: 600, color: '#8fa3bd', cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 5 }
+const card    = { background: '#FFFFFF', border: '1px solid #E8EAED', borderRadius: 14, padding: 20, boxShadow: '0 2px 8px rgba(15,23,42,0.04)' }
+const inp     = { background: '#FFFFFF', border: '1px solid #E8EAED', borderRadius: 9, padding: '9px 13px', fontSize: 13, color: '#0F172A', outline: 'none', width: '100%', boxSizing: 'border-box', fontFamily: 'inherit' }
+const btnGold = { background: 'linear-gradient(135deg,#4F46E5,#7C3AED)', border: 'none', borderRadius: 9, padding: '8px 18px', fontSize: 12, fontWeight: 700, color: '#fff', cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 6 }
+const btnSec  = { background: '#FFFFFF', border: '1px solid #E8EAED', borderRadius: 9, padding: '7px 14px', fontSize: 12, fontWeight: 600, color: '#64748B', cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 5 }
 
 function authHeaders() {
   const t = localStorage.getItem('lunarae_auth_token')
@@ -116,9 +116,9 @@ export default function AskLunarae() {
   }
 
   return (
-    <div style={{ color: C.text, fontFamily: "'DM Sans', -apple-system, sans-serif" }}>
+    <div style={{ color: C.text, fontFamily: "'Inter', -apple-system, sans-serif" }}>
       {toast && (
-        <div style={{ position: 'fixed', top: 20, right: 20, zIndex: 999, background: toast.err ? 'rgba(248,113,113,0.15)' : 'rgba(74,222,128,0.12)', border: `1px solid ${toast.err ? C.red : C.green}`, borderRadius: 10, padding: '10px 18px', fontSize: 13, color: toast.err ? C.red : C.green }}>
+        <div style={{ position: 'fixed', top: 20, right: 20, zIndex: 999, background: toast.err ? 'rgba(239,68,68,0.07)' : 'rgba(16,185,129,0.08)', border: `1px solid ${toast.err ? C.red : C.green}`, borderRadius: 10, padding: '10px 18px', fontSize: 13, color: toast.err ? C.red : C.green }}>
           {toast.msg}
         </div>
       )}
@@ -150,8 +150,8 @@ export default function AskLunarae() {
                       key={i}
                       onClick={() => { setInput(text); textareaRef.current?.focus() }}
                       style={{
-                        background: 'rgba(6,9,15,0.5)',
-                        border: '1px solid rgba(30,58,95,0.55)',
+                        background: '#F7F8FA',
+                        border: '1px solid #E8EAED',
                         borderRadius: 20,
                         padding: '7px 12px',
                         fontSize: 12,
@@ -163,11 +163,11 @@ export default function AskLunarae() {
                         transition: 'border-color 0.15s, color 0.15s',
                       }}
                       onMouseEnter={e => {
-                        e.currentTarget.style.borderColor = 'rgba(233,186,76,0.5)'
+                        e.currentTarget.style.borderColor = 'rgba(79,70,229,0.4)'
                         e.currentTarget.style.color = C.gold
                       }}
                       onMouseLeave={e => {
-                        e.currentTarget.style.borderColor = 'rgba(30,58,95,0.55)'
+                        e.currentTarget.style.borderColor = '#E8EAED'
                         e.currentTarget.style.color = C.sub
                       }}
                     >
@@ -199,25 +199,25 @@ export default function AskLunarae() {
                     <div style={{
                       maxWidth: '80%',
                       background: isUser
-                        ? 'linear-gradient(135deg,#e9ba4c,#c8921a)'
+                        ? 'linear-gradient(135deg,#4F46E5,#7C3AED)'
                         : msg.isError
-                          ? 'rgba(248,113,113,0.08)'
-                          : 'rgba(10,18,32,0.95)',
+                          ? 'rgba(239,68,68,0.05)'
+                          : '#F7F8FA',
                       border: isUser
                         ? 'none'
                         : msg.isError
-                          ? '1px solid rgba(248,113,113,0.25)'
-                          : '1px solid rgba(30,58,95,0.55)',
+                          ? '1px solid rgba(239,68,68,0.2)'
+                          : '1px solid #E8EAED',
                       borderRadius: isUser ? '14px 14px 4px 14px' : '14px 14px 14px 4px',
                       padding: '10px 14px',
                       fontSize: 13,
-                      color: isUser ? '#06090f' : msg.isError ? C.red : C.text,
+                      color: isUser ? '#fff' : msg.isError ? C.red : C.text,
                       lineHeight: 1.6,
                     }}>
                       {msg.content}
                     </div>
                     {msg.context_used === false && !isUser && (
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'rgba(233,186,76,0.08)', border: '1px solid rgba(233,186,76,0.2)', borderRadius: 7, padding: '5px 10px', fontSize: 11, color: C.gold, maxWidth: '80%' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'rgba(79,70,229,0.06)', border: '1px solid rgba(79,70,229,0.15)', borderRadius: 7, padding: '5px 10px', fontSize: 11, color: C.gold, maxWidth: '80%' }}>
                         <AlertTriangle size={11} />
                         Answer based on general knowledge — no matching documents found in knowledge base
                       </div>
@@ -229,7 +229,7 @@ export default function AskLunarae() {
 
               {loading && (
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 4 }}>
-                  <div style={{ background: 'rgba(10,18,32,0.95)', border: '1px solid rgba(30,58,95,0.55)', borderRadius: '14px 14px 14px 4px', padding: '12px 16px' }}>
+                  <div style={{ background: '#F7F8FA', border: '1px solid #E8EAED', borderRadius: '14px 14px 14px 4px', padding: '12px 16px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: C.sub }}>
                       <TypingDots />
                       <span>Thinking…</span>
@@ -242,7 +242,7 @@ export default function AskLunarae() {
             </div>
 
             {/* Divider */}
-            <div style={{ borderTop: '1px solid rgba(30,58,95,0.55)' }} />
+            <div style={{ borderTop: '1px solid #E8EAED' }} />
 
             {/* Input bar */}
             <div style={{ padding: '12px 16px', display: 'flex', alignItems: 'flex-end', gap: 10 }}>

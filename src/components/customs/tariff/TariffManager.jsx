@@ -2,16 +2,16 @@ import { useState, useEffect, useCallback } from 'react'
 import { Calculator, Plus, Edit2, Trash2, RefreshCw, X, CheckCircle, Search, Clock, ChevronRight, Star, ThumbsUp } from 'lucide-react'
 
 const C = {
-  bg: '#06090f', panel: 'rgba(10,18,32,0.85)', border: 'rgba(30,58,95,0.55)',
-  gold: '#e9ba4c', blue: '#60a5fa', green: '#4ade80', red: '#f87171',
-  muted: '#45607a', text: '#eef2f7', sub: '#8fa3bd',
+  bg: '#F7F8FA', panel: '#FFFFFF', border: '#E8EAED',
+  gold: '#4F46E5', blue: '#3B82F6', green: '#10B981', red: '#EF4444',
+  muted: '#94A3B8', text: '#0F172A', sub: '#64748B',
 }
-const card    = { background: C.panel, border: `1px solid ${C.border}`, borderRadius: 14, padding: 20 }
-const inp     = { background: 'rgba(6,9,15,0.7)', border: `1px solid ${C.border}`, borderRadius: 9, padding: '9px 13px', fontSize: 13, color: C.text, outline: 'none', width: '100%', boxSizing: 'border-box', fontFamily: 'inherit' }
-const btnGold   = { background: 'linear-gradient(135deg,#e9ba4c,#c8921a)', border: 'none', borderRadius: 9, padding: '8px 18px', fontSize: 12, fontWeight: 700, color: '#06090f', cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 6 }
-const btnSec    = { background: C.panel, border: `1px solid ${C.border}`, borderRadius: 9, padding: '7px 14px', fontSize: 12, fontWeight: 600, color: C.sub, cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 5 }
-const btnDanger = { background: 'rgba(248,113,113,0.08)', border: '1px solid rgba(248,113,113,0.25)', borderRadius: 9, padding: '7px 14px', fontSize: 12, fontWeight: 600, color: C.red, cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 5 }
-const btnGreen  = { background: 'rgba(74,222,128,0.1)', border: '1px solid rgba(74,222,128,0.3)', borderRadius: 9, padding: '7px 14px', fontSize: 12, fontWeight: 600, color: '#4ade80', cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 5 }
+const card    = { background: '#FFFFFF', border: '1px solid #E8EAED', borderRadius: 14, padding: 20, boxShadow: '0 2px 8px rgba(15,23,42,0.04)' }
+const inp     = { background: '#FFFFFF', border: '1px solid #E8EAED', borderRadius: 9, padding: '9px 13px', fontSize: 13, color: C.text, outline: 'none', width: '100%', boxSizing: 'border-box', fontFamily: 'inherit' }
+const btnGold   = { background: 'linear-gradient(135deg,#4F46E5,#7C3AED)', border: 'none', borderRadius: 9, padding: '8px 18px', fontSize: 12, fontWeight: 700, color: '#fff', cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 6 }
+const btnSec    = { background: '#FFFFFF', border: '1px solid #E8EAED', borderRadius: 9, padding: '7px 14px', fontSize: 12, fontWeight: 600, color: C.sub, cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 5 }
+const btnDanger = { background: 'rgba(239,68,68,0.07)', border: '1px solid rgba(239,68,68,0.2)', borderRadius: 9, padding: '7px 14px', fontSize: 12, fontWeight: 600, color: C.red, cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 5 }
+const btnGreen  = { background: 'rgba(16,185,129,0.08)', border: '1px solid rgba(16,185,129,0.2)', borderRadius: 9, padding: '7px 14px', fontSize: 12, fontWeight: 600, color: C.green, cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 5 }
 
 function authHeaders() {
   const t = localStorage.getItem('lunarae_auth_token')
@@ -26,7 +26,7 @@ async function apiFetch(path, opts = {}) {
 
 function Modal({ title, onClose, children }) {
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 900, background: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }} onClick={onClose}>
+    <div style={{ position: 'fixed', inset: 0, zIndex: 900, background: 'rgba(15,23,42,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }} onClick={onClose}>
       <div style={{ ...card, maxWidth: 540, width: '100%', maxHeight: '88vh', overflowY: 'auto' }} onClick={e => e.stopPropagation()}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 }}>
           <div style={{ fontSize: 15, fontWeight: 700, color: C.text }}>{title}</div>
@@ -69,12 +69,12 @@ function VersionDrawer({ tariffId, onClose, showToast }) {
   return (
     <>
       {/* Backdrop */}
-      <div style={{ position: 'fixed', inset: 0, zIndex: 800, background: 'rgba(0,0,0,0.4)' }} onClick={onClose} />
+      <div style={{ position: 'fixed', inset: 0, zIndex: 800, background: 'rgba(15,23,42,0.4)' }} onClick={onClose} />
 
       {/* Drawer */}
       <div style={{
         position: 'fixed', top: 0, right: 0, bottom: 0, zIndex: 850,
-        width: 400, background: '#080d18',
+        width: 400, background: '#FFFFFF',
         borderLeft: `1px solid ${C.border}`,
         display: 'flex', flexDirection: 'column',
         animation: 'slideIn 0.2s ease',
@@ -98,7 +98,7 @@ function VersionDrawer({ tariffId, onClose, showToast }) {
           ) : (
             <div style={{ position: 'relative' }}>
               {/* Timeline connector */}
-              <div style={{ position: 'absolute', left: 11, top: 12, bottom: 12, width: 2, background: 'rgba(30,58,95,0.5)', borderRadius: 2 }} />
+              <div style={{ position: 'absolute', left: 11, top: 12, bottom: 12, width: 2, background: '#E8EAED', borderRadius: 2 }} />
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 14, paddingLeft: 34 }}>
                 {versions.map((v, i) => {
@@ -108,8 +108,8 @@ function VersionDrawer({ tariffId, onClose, showToast }) {
                       key={v.id}
                       style={{
                         position: 'relative',
-                        background: isCurrent ? 'rgba(233,186,76,0.06)' : 'rgba(10,18,32,0.7)',
-                        border: `1px solid ${isCurrent ? 'rgba(233,186,76,0.35)' : C.border}`,
+                        background: isCurrent ? 'rgba(79,70,229,0.04)' : '#F7F8FA',
+                        border: `1px solid ${isCurrent ? 'rgba(79,70,229,0.2)' : C.border}`,
                         borderRadius: 10,
                         padding: '12px 14px',
                       }}
@@ -118,18 +118,18 @@ function VersionDrawer({ tariffId, onClose, showToast }) {
                       <div style={{
                         position: 'absolute', left: -29, top: 12,
                         width: 14, height: 14, borderRadius: '50%',
-                        background: isCurrent ? C.gold : 'rgba(30,58,95,0.8)',
+                        background: isCurrent ? C.gold : '#E8EAED',
                         border: `2px solid ${isCurrent ? C.gold : C.border}`,
                       }} />
 
                       {/* Version badge + status */}
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-                        <span style={{ fontSize: 12, fontWeight: 700, color: isCurrent ? C.gold : C.sub, background: isCurrent ? 'rgba(233,186,76,0.1)' : 'rgba(30,58,95,0.4)', padding: '2px 8px', borderRadius: 5 }}>
+                        <span style={{ fontSize: 12, fontWeight: 700, color: isCurrent ? C.gold : C.sub, background: isCurrent ? 'rgba(79,70,229,0.08)' : 'rgba(100,116,139,0.1)', padding: '2px 8px', borderRadius: 5 }}>
                           v{v.version_number || (versions.length - i)}
                         </span>
                         <span style={{
                           fontSize: 10, fontWeight: 600, padding: '1px 7px', borderRadius: 4,
-                          background: isCurrent ? 'rgba(74,222,128,0.1)' : 'rgba(69,96,122,0.3)',
+                          background: isCurrent ? 'rgba(16,185,129,0.08)' : 'rgba(100,116,139,0.08)',
                           color: isCurrent ? C.green : C.muted,
                         }}>{isCurrent ? 'Active' : 'Historical'}</span>
                         {isCurrent && <Star size={11} color={C.gold} />}
@@ -170,7 +170,7 @@ function VersionDrawer({ tariffId, onClose, showToast }) {
                         </div>
                       )}
                       {v.change_reason && (
-                        <div style={{ fontSize: 11, color: C.sub, background: 'rgba(30,58,95,0.2)', borderRadius: 6, padding: '4px 8px', marginBottom: 8 }}>
+                        <div style={{ fontSize: 11, color: C.sub, background: 'rgba(100,116,139,0.08)', borderRadius: 6, padding: '4px 8px', marginBottom: 8 }}>
                           "{v.change_reason}"
                         </div>
                       )}
@@ -289,9 +289,9 @@ export default function TariffManager() {
   )
 
   return (
-    <div style={{ color: C.text, fontFamily: "'DM Sans', sans-serif" }}>
+    <div style={{ color: C.text, fontFamily: "'Inter', sans-serif" }}>
       {toast && (
-        <div style={{ position: 'fixed', top: 20, right: 20, zIndex: 999, background: toast.err ? 'rgba(248,113,113,0.15)' : 'rgba(74,222,128,0.12)', border: `1px solid ${toast.err ? C.red : C.green}`, borderRadius: 10, padding: '10px 18px', fontSize: 13, color: toast.err ? C.red : C.green }}>{toast.msg}</div>
+        <div style={{ position: 'fixed', top: 20, right: 20, zIndex: 999, background: toast.err ? 'rgba(239,68,68,0.07)' : 'rgba(16,185,129,0.08)', border: `1px solid ${toast.err ? C.red : C.green}`, borderRadius: 10, padding: '10px 18px', fontSize: 13, color: toast.err ? C.red : C.green }}>{toast.msg}</div>
       )}
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
@@ -322,7 +322,7 @@ export default function TariffManager() {
             <tbody>
               {rows.length === 0 && <tr><td colSpan={9} style={{ padding: 28, textAlign: 'center', color: C.muted }}>No tariff rules found</td></tr>}
               {rows.map(r => (
-                <tr key={r.id} style={{ borderBottom: `1px solid rgba(30,58,95,0.2)` }}>
+                <tr key={r.id} style={{ borderBottom: '1px solid #F1F3F7' }}>
                   <td style={{ padding: '8px 10px' }}>
                     {editId === r.id
                       ? <input value={editRow.hs_code ?? ''} onChange={e => setEditRow(p => ({ ...p, hs_code: e.target.value }))} style={{ ...inp, width: 100 }} />
@@ -439,7 +439,7 @@ export default function TariffManager() {
                   </div>
                   <div style={{ flex: 1 }}>
                     <div style={{ fontSize: 10, color: C.muted, marginBottom: 4, textTransform: 'uppercase' }}>After</div>
-                    <pre style={{ fontSize: 11, color: C.green, background: 'rgba(74,222,128,0.05)', borderRadius: 6, padding: 8, margin: 0, overflowX: 'auto' }}>{JSON.stringify(JSON.parse(h.new_values || '{}'), null, 2)}</pre>
+                    <pre style={{ fontSize: 11, color: C.green, background: 'rgba(16,185,129,0.05)', borderRadius: 6, padding: 8, margin: 0, overflowX: 'auto' }}>{JSON.stringify(JSON.parse(h.new_values || '{}'), null, 2)}</pre>
                   </div>
                 </div>
               </div>

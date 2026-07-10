@@ -28,17 +28,18 @@ function fmt(n)      { return Number(n || 0).toLocaleString() }
 function fmtDate(d)  { return d ? new Date(d).toLocaleDateString() : '—' }
 
 /* ── KPI card (mini) ─────────────────────────────────────── */
-function MetricChip({ label, value, accent = '#e9ba4c' }) {
+function MetricChip({ label, value, accent = '#4F46E5' }) {
   return (
     <div style={{
       display: 'flex', flexDirection: 'column', gap: 3,
-      background: 'rgba(10,18,32,0.7)', border: `1px solid ${accent}28`,
+      background: '#FFFFFF', border: `1px solid ${accent}28`,
       borderRadius: 12, padding: '14px 18px', minWidth: 110,
+      boxShadow: '0 2px 8px rgba(15,23,42,0.05)',
     }}>
       <span style={{ fontSize: 22, fontWeight: 800, color: accent, lineHeight: 1, letterSpacing: '-0.03em' }}>
         {value ?? '—'}
       </span>
-      <span style={{ fontSize: 10, color: '#45607a', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+      <span style={{ fontSize: 10, color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
         {label}
       </span>
     </div>
@@ -50,9 +51,9 @@ function Pagination({ page, totalPages, onChange }) {
   if (totalPages <= 1) return null
   const btnStyle = {
     display: 'inline-flex', alignItems: 'center', gap: 4,
-    background: 'rgba(10,18,32,0.8)', border: '1px solid rgba(30,58,95,0.55)',
+    background: '#FFFFFF', border: '1px solid #E8EAED',
     borderRadius: 10, padding: '8px 14px', fontSize: 12, fontWeight: 600,
-    color: '#8fa3bd', cursor: 'pointer', fontFamily: 'inherit', transition: 'all 0.15s',
+    color: '#64748B', cursor: 'pointer', fontFamily: 'inherit', transition: 'all 0.15s',
     minHeight: 36,
   }
   return (
@@ -64,7 +65,7 @@ function Pagination({ page, totalPages, onChange }) {
       >
         <ChevronLeft size={13} /> Prev
       </button>
-      <span style={{ fontSize: 12, color: '#2a3d52', minWidth: 100, textAlign: 'center' }}>
+      <span style={{ fontSize: 12, color: '#94A3B8', minWidth: 100, textAlign: 'center' }}>
         Page {page} of {totalPages}
       </span>
       <button
@@ -152,17 +153,17 @@ export default function ActivityCenter() {
   return (
     <div style={{
       minHeight: '100%', padding: isMobile ? '20px 16px 48px' : '28px 32px 48px',
-      fontFamily: "'DM Sans', -apple-system, sans-serif",
+      fontFamily: "'Inter', -apple-system, sans-serif",
     }}>
 
       {/* ── Page header ── */}
       <div style={{ marginBottom: 24 }}>
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
           <div>
-            <h1 style={{ margin: 0, fontSize: 22, fontWeight: 800, color: '#eef2f7', letterSpacing: '-0.02em' }}>
+            <h1 style={{ margin: 0, fontSize: 22, fontWeight: 800, color: '#0F172A', letterSpacing: '-0.02em' }}>
               Activity Center
             </h1>
-            <p style={{ margin: '4px 0 0', fontSize: 13, color: '#45607a' }}>
+            <p style={{ margin: '4px 0 0', fontSize: 13, color: '#64748B' }}>
               {isAdmin ? 'Enterprise-wide audit trail' : 'Company activity log'}
               {total > 0 && ` · ${fmt(total)} events`}
             </p>
@@ -175,10 +176,10 @@ export default function ActivityCenter() {
                 onClick={() => setSheetOpen(true)}
                 style={{
                   display: 'flex', alignItems: 'center', gap: 6,
-                  background: activeFilterCount ? 'rgba(233,186,76,0.1)' : 'rgba(10,18,32,0.8)',
-                  border: `1px solid ${activeFilterCount ? 'rgba(233,186,76,0.4)' : 'rgba(30,58,95,0.6)'}`,
+                  background: activeFilterCount ? 'rgba(79,70,229,0.07)' : '#FFFFFF',
+                  border: `1px solid ${activeFilterCount ? 'rgba(79,70,229,0.3)' : '#E8EAED'}`,
                   borderRadius: 10, padding: '8px 14px', fontSize: 12, fontWeight: 600,
-                  color: activeFilterCount ? '#e9ba4c' : '#8fa3bd',
+                  color: activeFilterCount ? '#4F46E5' : '#64748B',
                   cursor: 'pointer', fontFamily: 'inherit', minHeight: 36,
                 }}
               >
@@ -186,7 +187,7 @@ export default function ActivityCenter() {
                 Filters
                 {activeFilterCount > 0 && (
                   <span style={{
-                    background: '#e9ba4c', color: '#06090f', borderRadius: '50%',
+                    background: '#4F46E5', color: '#fff', borderRadius: '50%',
                     width: 16, height: 16, fontSize: 9, fontWeight: 800,
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                   }}>{activeFilterCount}</span>
@@ -199,13 +200,13 @@ export default function ActivityCenter() {
               onClick={() => { loadLogs(); loadMetrics() }}
               style={{
                 display: 'flex', alignItems: 'center', gap: 6,
-                background: 'rgba(10,18,32,0.8)', border: '1px solid rgba(30,58,95,0.6)',
+                background: '#FFFFFF', border: '1px solid #E8EAED',
                 borderRadius: 10, padding: '8px 14px', fontSize: 12, fontWeight: 600,
-                color: '#8fa3bd', cursor: 'pointer', fontFamily: 'inherit',
+                color: '#64748B', cursor: 'pointer', fontFamily: 'inherit',
                 transition: 'all 0.15s', minHeight: 36,
               }}
-              onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(233,186,76,0.4)'; e.currentTarget.style.color = '#e9ba4c' }}
-              onMouseLeave={e => { e.currentTarget.style.borderColor = 'rgba(30,58,95,0.6)';   e.currentTarget.style.color = '#8fa3bd' }}
+              onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(79,70,229,0.3)'; e.currentTarget.style.color = '#4F46E5' }}
+              onMouseLeave={e => { e.currentTarget.style.borderColor = '#E8EAED'; e.currentTarget.style.color = '#64748B' }}
             >
               <RefreshCw size={13} strokeWidth={1.8} />
               {!isMobile && 'Refresh'}
@@ -221,11 +222,11 @@ export default function ActivityCenter() {
           <div style={{
             display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 20,
           }}>
-            <MetricChip label="Events Today"     value={fmt(metrics.totals?.events_today)}  accent="#e9ba4c" />
-            <MetricChip label="This Week"         value={fmt(metrics.totals?.events_7d)}    accent="#60a5fa" />
-            <MetricChip label="This Month"        value={fmt(metrics.totals?.events_30d)}   accent="#a78bfa" />
-            <MetricChip label="Active Companies"  value={fmt(metrics.totals?.active_companies)} accent="#34d399" />
-            <MetricChip label="Active Users"      value={fmt(metrics.totals?.active_users)} accent="#4ade80" />
+            <MetricChip label="Events Today"     value={fmt(metrics.totals?.events_today)}  accent="#4F46E5" />
+            <MetricChip label="This Week"         value={fmt(metrics.totals?.events_7d)}    accent="#3B82F6" />
+            <MetricChip label="This Month"        value={fmt(metrics.totals?.events_30d)}   accent="#7C3AED" />
+            <MetricChip label="Active Companies"  value={fmt(metrics.totals?.active_companies)} accent="#10B981" />
+            <MetricChip label="Active Users"      value={fmt(metrics.totals?.active_users)} accent="#F59E0B" />
           </div>
         )}
       </div>
@@ -248,11 +249,12 @@ export default function ActivityCenter() {
           {/* Top action bar — most active users (admin only, desktop) */}
           {isAdmin && metrics?.topActions?.length > 0 && !isMobile && (
             <div style={{
-              background: 'rgba(10,18,32,0.6)', border: '1px solid rgba(30,58,95,0.45)',
+              background: '#FFFFFF', border: '1px solid #E8EAED',
               borderRadius: 14, padding: '14px 18px', marginBottom: 20,
               display: 'flex', gap: 20, flexWrap: 'wrap', alignItems: 'center',
+              boxShadow: '0 2px 8px rgba(15,23,42,0.04)',
             }}>
-              <span style={{ fontSize: 10, color: '#2a3d52', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 700, flexShrink: 0 }}>
+              <span style={{ fontSize: 10, color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 600, flexShrink: 0 }}>
                 Top Actions (30d)
               </span>
               {metrics.topActions.slice(0, 6).map(a => (
@@ -261,15 +263,15 @@ export default function ActivityCenter() {
                   onClick={() => handleFilterChange('action', a.action)}
                   style={{
                     display: 'inline-flex', alignItems: 'center', gap: 6,
-                    background: filters.action === a.action ? 'rgba(233,186,76,0.12)' : 'rgba(30,58,95,0.3)',
-                    border: `1px solid ${filters.action === a.action ? 'rgba(233,186,76,0.35)' : 'rgba(30,58,95,0.5)'}`,
+                    background: filters.action === a.action ? 'rgba(79,70,229,0.07)' : '#F7F8FA',
+                    border: `1px solid ${filters.action === a.action ? 'rgba(79,70,229,0.3)' : '#E8EAED'}`,
                     borderRadius: 8, padding: '4px 10px', fontSize: 11, fontWeight: 600,
-                    color: filters.action === a.action ? '#e9ba4c' : '#8fa3bd',
+                    color: filters.action === a.action ? '#4F46E5' : '#64748B',
                     cursor: 'pointer', fontFamily: 'monospace', transition: 'all 0.15s',
                   }}
                 >
                   {a.action}
-                  <span style={{ fontSize: 9, color: '#45607a' }}>{a.count}</span>
+                  <span style={{ fontSize: 9, color: '#94A3B8' }}>{a.count}</span>
                 </button>
               ))}
             </div>
@@ -277,7 +279,7 @@ export default function ActivityCenter() {
 
           {/* Timeline */}
           <div style={{
-            background: 'rgba(10,18,32,0.5)', border: '1px solid rgba(30,58,95,0.45)',
+            background: '#FFFFFF', border: '1px solid #E8EAED',
             borderRadius: 16, padding: '16px 16px 16px',
             minHeight: 200,
           }}>
@@ -291,11 +293,11 @@ export default function ActivityCenter() {
           {isAdmin && metrics?.mostActiveUsers?.length > 0 && !isMobile && (
             <div style={{ marginTop: 24 }}>
               <div style={{
-                background: 'rgba(10,18,32,0.85)', border: '1px solid rgba(30,58,95,0.55)',
+                background: '#FFFFFF', border: '1px solid #E8EAED',
                 borderRadius: 16, overflow: 'hidden',
               }}>
-                <div style={{ padding: '14px 22px 12px', borderBottom: '1px solid rgba(30,58,95,0.35)' }}>
-                  <span style={{ fontSize: 14, fontWeight: 700, color: '#eef2f7' }}>Most Active Users (Last 30 Days)</span>
+                <div style={{ padding: '14px 22px 12px', borderBottom: '1px solid #E8EAED' }}>
+                  <span style={{ fontSize: 14, fontWeight: 700, color: '#0F172A' }}>Most Active Users (Last 30 Days)</span>
                 </div>
                 <div style={{ overflowX: 'auto' }}>
                   <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
@@ -304,10 +306,10 @@ export default function ActivityCenter() {
                         {['User', 'Company', 'Events'].map(h => (
                           <th key={h} style={{
                             textAlign: 'left', padding: '10px 18px',
-                            color: '#2a3d52', fontWeight: 700, fontSize: 10,
+                            color: '#94A3B8', fontWeight: 600, fontSize: 10,
                             textTransform: 'uppercase', letterSpacing: '0.09em',
-                            borderBottom: '1px solid rgba(30,58,95,0.4)',
-                            background: 'rgba(6,9,15,0.35)',
+                            borderBottom: '1px solid #E8EAED',
+                            background: '#F7F8FA',
                           }}>{h}</th>
                         ))}
                       </tr>
@@ -315,32 +317,32 @@ export default function ActivityCenter() {
                     <tbody>
                       {metrics.mostActiveUsers.slice(0, 10).map((u, i) => (
                         <tr key={u.user_id || i}
-                          onMouseEnter={e => e.currentTarget.style.background = 'rgba(233,186,76,0.02)'}
+                          onMouseEnter={e => e.currentTarget.style.background = '#F7F8FA'}
                           onMouseLeave={e => e.currentTarget.style.background = ''}
                         >
-                          <td style={{ padding: '12px 18px', color: '#8fa3bd', borderBottom: '1px solid rgba(30,58,95,0.22)' }}>
+                          <td style={{ padding: '12px 18px', color: '#64748B', borderBottom: '1px solid #E8EAED' }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                               <div style={{
                                 width: 30, height: 30, borderRadius: 8,
-                                background: 'rgba(30,58,95,0.6)', flexShrink: 0,
+                                background: 'rgba(79,70,229,0.08)', flexShrink: 0,
                                 display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                fontSize: 12, fontWeight: 700, color: '#e9ba4c',
+                                fontSize: 12, fontWeight: 700, color: '#4F46E5',
                               }}>
                                 {(u.actor_name || '?')[0].toUpperCase()}
                               </div>
                               <div>
-                                <div style={{ fontWeight: 600, color: '#eef2f7' }}>{u.actor_name || 'Unknown'}</div>
-                                <div style={{ fontSize: 11, color: '#2a3d52' }}>{u.actor_email || '—'}</div>
+                                <div style={{ fontWeight: 600, color: '#0F172A' }}>{u.actor_name || 'Unknown'}</div>
+                                <div style={{ fontSize: 11, color: '#94A3B8' }}>{u.actor_email || '—'}</div>
                               </div>
                             </div>
                           </td>
-                          <td style={{ padding: '12px 18px', color: '#8fa3bd', fontSize: 12, borderBottom: '1px solid rgba(30,58,95,0.22)' }}>
+                          <td style={{ padding: '12px 18px', color: '#64748B', fontSize: 12, borderBottom: '1px solid #E8EAED' }}>
                             {u.company_name || '—'}
                           </td>
-                          <td style={{ padding: '12px 18px', borderBottom: '1px solid rgba(30,58,95,0.22)' }}>
+                          <td style={{ padding: '12px 18px', borderBottom: '1px solid #E8EAED' }}>
                             <span style={{
-                              fontSize: 13, fontWeight: 700, color: '#e9ba4c',
-                              background: '#e9ba4c12', border: '1px solid #e9ba4c25',
+                              fontSize: 13, fontWeight: 700, color: '#4F46E5',
+                              background: 'rgba(79,70,229,0.07)', border: '1px solid rgba(79,70,229,0.15)',
                               borderRadius: 8, padding: '3px 10px',
                             }}>
                               {fmt(u.count)}

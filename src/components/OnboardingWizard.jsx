@@ -7,15 +7,15 @@ import {
 } from 'lucide-react'
 
 const C = {
-  bg:       '#080e1a',
-  surface:  '#0c1425',
-  border:   '#1e3a5f',
-  gold:     '#e9ba4c',
-  goldDark: '#c8921a',
-  green:    '#4ade80',
-  muted:    '#45607a',
-  text:     '#eef2f7',
-  sub:      '#8fa3bd',
+  bg:       '#F7F8FA',
+  surface:  '#FFFFFF',
+  border:   '#E8EAED',
+  gold:     '#4F46E5',
+  goldDark: '#7C3AED',
+  green:    '#10B981',
+  muted:    '#94A3B8',
+  text:     '#0F172A',
+  sub:      '#64748B',
 }
 
 const STEPS = [
@@ -154,7 +154,7 @@ export default function OnboardingWizard({ onNavigate }) {
   // Brief "all done" celebration panel
   if (doneAnim) return (
     <div style={styles.root}>
-      <div style={{ ...styles.panel, background: 'linear-gradient(135deg,#0c2a0c,#0c1425)', borderColor: C.green }}>
+      <div style={{ ...styles.panel, background: 'rgba(16,185,129,0.06)', borderColor: C.green }}>
         <div style={{ textAlign: 'center', padding: '8px 0' }}>
           <div style={{ fontSize: 28, marginBottom: 8 }}>🎉</div>
           <div style={{ fontSize: 14, fontWeight: 700, color: C.green }}>Onboarding Complete!</div>
@@ -304,7 +304,7 @@ const styles = {
     flexDirection: 'column',
     alignItems: 'flex-end',
     gap:       8,
-    fontFamily: "'DM Sans', -apple-system, sans-serif",
+    fontFamily: "'Inter', -apple-system, sans-serif",
   },
   pill: {
     display:       'flex',
@@ -315,7 +315,7 @@ const styles = {
     borderRadius:  12,
     padding:       '8px 14px 8px 10px',
     cursor:        'pointer',
-    boxShadow:     '0 4px 24px rgba(0,0,0,0.5)',
+    boxShadow:     '0 2px 12px rgba(15,23,42,0.08)',
     transition:    'border-color 0.2s',
     maxWidth:      220,
   },
@@ -324,7 +324,7 @@ const styles = {
     background:    C.surface,
     border:        `1px solid ${C.border}`,
     borderRadius:  14,
-    boxShadow:     '0 8px 40px rgba(0,0,0,0.6)',
+    boxShadow:     '0 8px 32px rgba(15,23,42,0.12)',
     overflow:      'hidden',
   },
   panelHeader: {
@@ -338,8 +338,8 @@ const styles = {
     width:         30,
     height:        30,
     borderRadius:  8,
-    background:    'rgba(233,186,76,0.1)',
-    border:        `1px solid rgba(233,186,76,0.2)`,
+    background:    'rgba(79,70,229,0.08)',
+    border:        `1px solid rgba(79,70,229,0.15)`,
     display:       'flex',
     alignItems:    'center',
     justifyContent: 'center',
@@ -383,13 +383,13 @@ const styles = {
     height:        16,
     borderRadius:  '50%',
     border:        `2px solid ${C.gold}`,
-    background:    'rgba(233,186,76,0.15)',
+    background:    'rgba(79,70,229,0.1)',
   },
   optionalBadge: {
     fontSize:      9,
     fontWeight:    600,
     color:         C.muted,
-    background:    'rgba(69,96,122,0.2)',
+    background:    'rgba(100,116,139,0.1)',
     border:        `1px solid ${C.border}`,
     borderRadius:  4,
     padding:       '1px 5px',
@@ -400,13 +400,13 @@ const styles = {
     display:       'flex',
     alignItems:    'center',
     gap:           4,
-    background:    'linear-gradient(135deg,#e9ba4c,#c8921a)',
+    background:    'linear-gradient(135deg,#4F46E5,#7C3AED)',
     border:        'none',
     borderRadius:  6,
     padding:       '4px 10px',
     fontSize:      10,
     fontWeight:    700,
-    color:         '#06090f',
+    color:         '#fff',
     cursor:        'pointer',
     whiteSpace:    'nowrap',
     flexShrink:    0,
@@ -417,12 +417,12 @@ const styles = {
     width:         'calc(100% - 28px)',
     margin:        '0 14px 10px',
     padding:       '9px 0',
-    background:    'linear-gradient(135deg,#4ade80,#16a34a)',
+    background:    'linear-gradient(135deg,#4F46E5,#7C3AED)',
     border:        'none',
     borderRadius:  8,
     fontSize:      12,
     fontWeight:    700,
-    color:         '#06090f',
+    color:         '#fff',
     cursor:        'pointer',
     textAlign:     'center',
     transition:    'opacity 0.15s',

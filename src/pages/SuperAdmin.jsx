@@ -30,19 +30,19 @@ function useIsMobile(bp = 768) {
 /* ── Constants ────────────────────────────────────────────── */
 const API        = '/api/admin'
 const PLAN_PRICE = { free: 0, starter: 49, professional: 149, enterprise: 499 }
-const PLAN_COLOR = { free: '#45607a', starter: '#3b82f6', professional: '#8b5cf6', enterprise: '#e9ba4c' }
+const PLAN_COLOR = { free: '#94A3B8', starter: '#3B82F6', professional: '#8B5CF6', enterprise: '#4F46E5' }
 const PLAN_BOES  = { free: '5/mo', starter: '50/mo', professional: 'Unlimited', enterprise: 'Unlimited' }
 const PLIMIT     = 20
 
-const ROLE_COLOR      = { super_admin: '#f97316', company_owner: '#e9ba4c', clearing_agent: '#60a5fa', clerk: '#a78bfa' }
-const STATUS_COLOR    = { active: '#4ade80', suspended: '#f87171', inactive: '#45607a' }
-const LOG_LEVEL_COLOR = { info: '#60a5fa', warn: '#f97316', error: '#f87171' }
-const PAY_STATUS_COLOR  = { completed: '#4ade80', failed: '#f87171', processing: '#60a5fa', pending: '#f59e0b', cancelled: '#45607a' }
-const PAY_METHOD_COLOR  = { ecocash: '#4ade80', zipit: '#60a5fa', visa: '#818cf8', mastercard: '#f97316' }
+const ROLE_COLOR      = { super_admin: '#F97316', company_owner: '#4F46E5', clearing_agent: '#3B82F6', clerk: '#8B5CF6' }
+const STATUS_COLOR    = { active: '#10B981', suspended: '#EF4444', inactive: '#94A3B8' }
+const LOG_LEVEL_COLOR = { info: '#3B82F6', warn: '#F97316', error: '#EF4444' }
+const PAY_STATUS_COLOR  = { completed: '#10B981', failed: '#EF4444', processing: '#3B82F6', pending: '#F59E0B', cancelled: '#94A3B8' }
+const PAY_METHOD_COLOR  = { ecocash: '#10B981', zipit: '#3B82F6', visa: '#8B5CF6', mastercard: '#F97316' }
 const PAY_METHOD_LABEL  = { ecocash: 'EcoCash', zipit: 'ZIPIT', visa: 'Visa', mastercard: 'Mastercard' }
 
-function roleColor(r)   { return ROLE_COLOR[r]   || '#45607a' }
-function statusColor(s) { return STATUS_COLOR[s]  || '#45607a' }
+function roleColor(r)   { return ROLE_COLOR[r]   || '#94A3B8' }
+function statusColor(s) { return STATUS_COLOR[s]  || '#94A3B8' }
 
 /* ── Auth + API ───────────────────────────────────────────── */
 function authHeaders() {
@@ -89,16 +89,16 @@ function StatusBadge({ label, color }) {
   )
 }
 
-function KpiCard({ Icon, label, value, trend, accent = '#eef2f7', sub }) {
+function KpiCard({ Icon, label, value, trend, accent = '#4F46E5', sub }) {
   const up = trend > 0
   return (
     <div style={{
-      background: 'rgba(10,18,32,0.85)', border: '1px solid rgba(30,58,95,0.55)',
+      background: '#FFFFFF', border: '1px solid #E8EAED',
       borderRadius: 16, padding: '20px 22px', minWidth: 0, position: 'relative', overflow: 'hidden',
       transition: 'border-color 0.2s, transform 0.15s',
     }}
-      onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(233,186,76,0.22)'; e.currentTarget.style.transform = 'translateY(-1px)' }}
-      onMouseLeave={e => { e.currentTarget.style.borderColor = 'rgba(30,58,95,0.55)';   e.currentTarget.style.transform = 'translateY(0)' }}
+      onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(79,70,229,0.22)'; e.currentTarget.style.transform = 'translateY(-1px)' }}
+      onMouseLeave={e => { e.currentTarget.style.borderColor = '#E8EAED';              e.currentTarget.style.transform = 'translateY(0)' }}
     >
       <div style={{ position: 'absolute', top: -24, right: -24, width: 80, height: 80, borderRadius: '50%', background: accent + '0a', filter: 'blur(20px)', pointerEvents: 'none' }} />
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 14 }}>
@@ -106,15 +106,15 @@ function KpiCard({ Icon, label, value, trend, accent = '#eef2f7', sub }) {
           {Icon && <Icon size={17} color={accent} strokeWidth={1.8} />}
         </div>
         {trend !== undefined && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 3, fontSize: 11, fontWeight: 700, color: up ? '#4ade80' : '#f87171' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 3, fontSize: 11, fontWeight: 700, color: up ? '#10B981' : '#EF4444' }}>
             {up ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
             {up ? '+' : ''}{trend}%
           </div>
         )}
       </div>
       <div style={{ fontSize: 30, fontWeight: 800, color: accent, letterSpacing: '-0.03em', lineHeight: 1, marginBottom: 5 }}>{value}</div>
-      <div style={{ fontSize: 11, color: '#45607a', textTransform: 'uppercase', letterSpacing: '0.08em' }}>{label}</div>
-      {sub && <div style={{ fontSize: 11, color: '#2a3d52', marginTop: 3 }}>{sub}</div>}
+      <div style={{ fontSize: 11, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.08em' }}>{label}</div>
+      {sub && <div style={{ fontSize: 11, color: '#94A3B8', marginTop: 3 }}>{sub}</div>}
     </div>
   )
 }
@@ -122,15 +122,15 @@ function KpiCard({ Icon, label, value, trend, accent = '#eef2f7', sub }) {
 function Spinner() {
   return (
     <div style={{ display: 'flex', justifyContent: 'center', padding: 52 }}>
-      <div style={{ width: 28, height: 28, border: '2px solid rgba(30,58,95,0.4)', borderTopColor: '#e9ba4c', borderRadius: '50%', animation: 'sa-spin 0.7s linear infinite' }} />
+      <div style={{ width: 28, height: 28, border: '2px solid #E8EAED', borderTopColor: '#4F46E5', borderRadius: '50%', animation: 'sa-spin 0.7s linear infinite' }} />
     </div>
   )
 }
 
 function ErrBox({ msg }) {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '14px 18px', color: '#fca5a5', background: 'rgba(248,113,113,0.07)', borderRadius: 12, border: '1px solid rgba(248,113,113,0.18)', fontSize: 13 }}>
-      <AlertTriangle size={15} color="#f87171" strokeWidth={2} style={{ flexShrink: 0 }} />
+    <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '14px 18px', color: '#EF4444', background: 'rgba(239,68,68,0.06)', borderRadius: 12, border: '1px solid rgba(239,68,68,0.2)', fontSize: 13 }}>
+      <AlertTriangle size={15} color="#EF4444" strokeWidth={2} style={{ flexShrink: 0 }} />
       {msg}
     </div>
   )
@@ -140,11 +140,11 @@ function Toast({ msg, err }) {
   return (
     <div style={{
       position: 'fixed', bottom: 24, right: 24, zIndex: 9999,
-      background: err ? 'rgba(90,20,20,0.97)' : 'rgba(16,60,30,0.97)',
-      border: `1px solid ${err ? '#f87171' : '#4ade80'}35`,
+      background: err ? 'rgba(239,68,68,0.07)' : 'rgba(16,185,129,0.08)',
+      border: `1px solid ${err ? 'rgba(239,68,68,0.25)' : 'rgba(16,185,129,0.25)'}`,
       borderRadius: 12, padding: '12px 18px', fontSize: 13,
-      color: err ? '#fca5a5' : '#86efac', fontWeight: 600,
-      boxShadow: '0 12px 40px rgba(0,0,0,0.55)', backdropFilter: 'blur(16px)',
+      color: err ? '#EF4444' : '#10B981', fontWeight: 600,
+      boxShadow: '0 8px 32px rgba(15,23,42,0.12)',
       display: 'flex', alignItems: 'center', gap: 8,
     }}>
       {err ? <XCircle size={14} /> : <CheckCircle size={14} />}
@@ -155,8 +155,8 @@ function Toast({ msg, err }) {
 
 function Modal({ children, onClose }) {
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 9000, background: 'rgba(3,6,14,0.88)', display: 'flex', alignItems: 'center', justifyContent: 'center', backdropFilter: 'blur(6px)', padding: 16 }} onClick={onClose}>
-      <div style={{ background: '#0a1220', border: '1px solid rgba(30,58,95,0.7)', borderRadius: 18, padding: '28px', width: '100%', maxWidth: 480, boxShadow: '0 24px 64px rgba(0,0,0,0.6)' }} onClick={e => e.stopPropagation()}>
+    <div style={{ position: 'fixed', inset: 0, zIndex: 9000, background: 'rgba(15,23,42,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }} onClick={onClose}>
+      <div style={{ background: '#FFFFFF', border: '1px solid #E8EAED', borderRadius: 18, padding: '28px', width: '100%', maxWidth: 480, boxShadow: '0 24px 64px rgba(15,23,42,0.12)' }} onClick={e => e.stopPropagation()}>
         {children}
       </div>
     </div>
@@ -178,7 +178,7 @@ function Pagination({ page, total, onChange }) {
   return (
     <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 8, marginTop: 20 }}>
       <button onClick={() => onChange(p => Math.max(1, p - 1))} disabled={page === 1} style={btnSecondary}>← Prev</button>
-      <span style={{ color: '#2a3d52', fontSize: 12, minWidth: 100, textAlign: 'center' }}>Page {page} of {total}</span>
+      <span style={{ color: '#94A3B8', fontSize: 12, minWidth: 100, textAlign: 'center' }}>Page {page} of {total}</span>
       <button onClick={() => onChange(p => Math.min(total, p + 1))} disabled={page === total} style={btnSecondary}>Next →</button>
     </div>
   )
@@ -187,15 +187,15 @@ function Pagination({ page, total, onChange }) {
 function EmptyState({ Icon: Ic, title, desc }) {
   return (
     <div style={{ textAlign: 'center', padding: '48px 24px' }}>
-      {Ic && <Ic size={36} color="#1e3a5f" style={{ margin: '0 auto 14px', display: 'block' }} />}
-      <div style={{ fontSize: 14, fontWeight: 600, color: '#2a3d52', marginBottom: 5 }}>{title}</div>
-      {desc && <div style={{ fontSize: 12, color: '#1e3a5f' }}>{desc}</div>}
+      {Ic && <Ic size={36} color="#CBD5E1" style={{ margin: '0 auto 14px', display: 'block' }} />}
+      <div style={{ fontSize: 14, fontWeight: 600, color: '#64748B', marginBottom: 5 }}>{title}</div>
+      {desc && <div style={{ fontSize: 12, color: '#94A3B8' }}>{desc}</div>}
     </div>
   )
 }
 
 /* ── Charts ───────────────────────────────────────────────── */
-function BarChart({ data, xKey = 'date', yKey = 'count', color = '#e9ba4c', height = 120 }) {
+function BarChart({ data, xKey = 'date', yKey = 'count', color = '#4F46E5', height = 120 }) {
   if (!data?.length) return <EmptyState Icon={BarChart2} title="No chart data" />
   const max = Math.max(...data.map(d => d[yKey]), 1)
   return (
@@ -210,18 +210,18 @@ function BarChart({ data, xKey = 'date', yKey = 'count', color = '#e9ba4c', heig
   )
 }
 
-function HBar({ data, color = '#e9ba4c' }) {
+function HBar({ data, color = '#4F46E5' }) {
   if (!data?.length) return <EmptyState Icon={BarChart2} title="No data" />
   const max = Math.max(...data.map(d => d.count), 1)
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
       {data.map((d, i) => (
         <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <div style={{ width: 120, fontSize: 11, color: '#8fa3bd', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flexShrink: 0 }}>{d.company_name}</div>
-          <div style={{ flex: 1, background: 'rgba(30,58,95,0.35)', borderRadius: 4, height: 8, overflow: 'hidden' }}>
+          <div style={{ width: 120, fontSize: 11, color: '#64748B', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flexShrink: 0 }}>{d.company_name}</div>
+          <div style={{ flex: 1, background: '#E8EAED', borderRadius: 4, height: 8, overflow: 'hidden' }}>
             <div style={{ width: `${(d.count / max) * 100}%`, height: '100%', background: color, borderRadius: 4, transition: 'width 0.5s ease' }} />
           </div>
-          <div style={{ width: 28, fontSize: 11, color: '#eef2f7', fontWeight: 700, textAlign: 'right', flexShrink: 0 }}>{d.count}</div>
+          <div style={{ width: 28, fontSize: 11, color: '#0F172A', fontWeight: 700, textAlign: 'right', flexShrink: 0 }}>{d.count}</div>
         </div>
       ))}
     </div>
@@ -230,42 +230,42 @@ function HBar({ data, color = '#e9ba4c' }) {
 
 function AlertItem({ level = 'info', msg }) {
   const cfg = {
-    warn:  { color: '#f97316', Ic: AlertTriangle },
-    error: { color: '#f87171', Ic: XCircle       },
-    info:  { color: '#4ade80', Ic: CheckCircle   },
+    warn:  { color: '#F97316', Ic: AlertTriangle },
+    error: { color: '#EF4444', Ic: XCircle       },
+    info:  { color: '#10B981', Ic: CheckCircle   },
   }
   const { color, Ic } = cfg[level] || cfg.info
   return (
     <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, padding: '10px 14px', background: color + '0d', border: `1px solid ${color}25`, borderRadius: 10 }}>
       <Ic size={14} color={color} strokeWidth={2} style={{ marginTop: 1, flexShrink: 0 }} />
-      <span style={{ fontSize: 12, color: level === 'info' ? '#8fa3bd' : color, lineHeight: 1.55 }}>{msg}</span>
+      <span style={{ fontSize: 12, color: level === 'info' ? '#64748B' : color, lineHeight: 1.55 }}>{msg}</span>
     </div>
   )
 }
 
 function HealthRow({ Icon: Ic, label, ok = true }) {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 0', borderBottom: '1px solid rgba(30,58,95,0.2)' }}>
-      <Ic size={14} color="#2a3d52" strokeWidth={1.8} style={{ flexShrink: 0 }} />
-      <span style={{ flex: 1, fontSize: 13, color: '#8fa3bd' }}>{label}</span>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 0', borderBottom: '1px solid #F1F3F7' }}>
+      <Ic size={14} color="#94A3B8" strokeWidth={1.8} style={{ flexShrink: 0 }} />
+      <span style={{ flex: 1, fontSize: 13, color: '#64748B' }}>{label}</span>
       <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-        <div style={{ width: 6, height: 6, borderRadius: '50%', background: ok ? '#4ade80' : '#f87171', boxShadow: ok ? '0 0 6px #4ade8088' : '0 0 6px #f8717188' }} />
-        <span style={{ fontSize: 11, fontWeight: 600, color: ok ? '#4ade80' : '#f87171' }}>{ok ? 'Operational' : 'Down'}</span>
+        <div style={{ width: 6, height: 6, borderRadius: '50%', background: ok ? '#10B981' : '#EF4444' }} />
+        <span style={{ fontSize: 11, fontWeight: 600, color: ok ? '#10B981' : '#EF4444' }}>{ok ? 'Operational' : 'Down'}</span>
       </div>
     </div>
   )
 }
 
 /* ── Card shell ───────────────────────────────────────────── */
-const cardStyle = { background: 'rgba(10,18,32,0.85)', border: '1px solid rgba(30,58,95,0.55)', borderRadius: 16, overflow: 'hidden' }
+const cardStyle = { background: '#FFFFFF', border: '1px solid #E8EAED', borderRadius: 16, overflow: 'hidden' }
 
 function SectionCard({ title, Icon: Ic, children, action }) {
   return (
     <div style={cardStyle}>
-      <div style={{ padding: '16px 22px 12px', borderBottom: '1px solid rgba(30,58,95,0.35)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+      <div style={{ padding: '16px 22px 12px', borderBottom: '1px solid #E8EAED', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
-          {Ic && <Ic size={15} color="#45607a" strokeWidth={1.8} />}
-          <span style={{ fontSize: 14, fontWeight: 700, color: '#eef2f7' }}>{title}</span>
+          {Ic && <Ic size={15} color="#64748B" strokeWidth={1.8} />}
+          <span style={{ fontSize: 14, fontWeight: 700, color: '#0F172A' }}>{title}</span>
         </div>
         {action}
       </div>
@@ -276,14 +276,14 @@ function SectionCard({ title, Icon: Ic, children, action }) {
 
 /* ── Style primitives ─────────────────────────────────────── */
 const tbl        = { width: '100%', borderCollapse: 'collapse', fontSize: 13 }
-const th         = { textAlign: 'left', padding: '10px 14px', color: '#2a3d52', fontWeight: 700, fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.09em', borderBottom: '1px solid rgba(30,58,95,0.4)', background: 'rgba(6,9,15,0.35)' }
-const td         = { padding: '12px 14px', color: '#8fa3bd', verticalAlign: 'middle', borderBottom: '1px solid rgba(30,58,95,0.25)' }
-const inputSm    = { background: 'rgba(6,9,15,0.6)', border: '1px solid rgba(30,58,95,0.55)', borderRadius: 10, padding: '9px 13px', fontSize: 13, color: '#eef2f7', outline: 'none', minWidth: 150, fontFamily: 'inherit' }
-const inp        = { display: 'block', marginTop: 6, width: '100%', background: 'rgba(6,9,15,0.7)', border: '1px solid rgba(30,58,95,0.65)', borderRadius: 10, padding: '10px 13px', fontSize: 13, color: '#eef2f7', outline: 'none', boxSizing: 'border-box', fontFamily: 'inherit' }
-const lbl        = { display: 'block', fontSize: 11, color: '#45607a', textTransform: 'uppercase', letterSpacing: '0.07em', fontWeight: 700, marginBottom: 2 }
-const btnPrimary   = { background: 'linear-gradient(135deg,#e9ba4c,#c8921a)', border: 'none', borderRadius: 10, padding: '10px 20px', fontSize: 13, fontWeight: 700, color: '#06090f', cursor: 'pointer', minHeight: 40, display: 'inline-flex', alignItems: 'center', gap: 6 }
-const btnSecondary = { background: 'rgba(10,18,32,0.8)', border: '1px solid rgba(30,58,95,0.55)', borderRadius: 10, padding: '9px 16px', fontSize: 13, fontWeight: 600, color: '#8fa3bd', cursor: 'pointer', minHeight: 40, display: 'inline-flex', alignItems: 'center', gap: 6 }
-const sH2        = { color: '#eef2f7', fontSize: 22, fontWeight: 800, margin: '0 0 5px', letterSpacing: '-0.02em' }
+const th         = { textAlign: 'left', padding: '10px 14px', color: '#94A3B8', fontWeight: 700, fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.09em', borderBottom: '1px solid #E8EAED', background: '#F7F8FA' }
+const td         = { padding: '12px 14px', color: '#64748B', verticalAlign: 'middle', borderBottom: '1px solid #F1F3F7' }
+const inputSm    = { background: '#FFFFFF', border: '1px solid #E8EAED', borderRadius: 10, padding: '9px 13px', fontSize: 13, color: '#0F172A', outline: 'none', minWidth: 150, fontFamily: 'inherit' }
+const inp        = { display: 'block', marginTop: 6, width: '100%', background: '#FFFFFF', border: '1px solid #E8EAED', borderRadius: 10, padding: '10px 13px', fontSize: 13, color: '#0F172A', outline: 'none', boxSizing: 'border-box', fontFamily: 'inherit' }
+const lbl        = { display: 'block', fontSize: 11, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.07em', fontWeight: 700, marginBottom: 2 }
+const btnPrimary   = { background: 'linear-gradient(135deg,#4F46E5,#7C3AED)', border: 'none', borderRadius: 10, padding: '10px 20px', fontSize: 13, fontWeight: 700, color: '#fff', cursor: 'pointer', minHeight: 40, display: 'inline-flex', alignItems: 'center', gap: 6 }
+const btnSecondary = { background: '#FFFFFF', border: '1px solid #E8EAED', borderRadius: 10, padding: '9px 16px', fontSize: 13, fontWeight: 600, color: '#64748B', cursor: 'pointer', minHeight: 40, display: 'inline-flex', alignItems: 'center', gap: 6 }
+const sH2        = { color: '#0F172A', fontSize: 22, fontWeight: 800, margin: '0 0 5px', letterSpacing: '-0.02em' }
 const filterRow  = { display: 'flex', gap: 10, marginBottom: 18, flexWrap: 'wrap', alignItems: 'center' }
 
 /* ══════════════════════════════════════════════════════════
@@ -308,25 +308,25 @@ function SectionDashboard({ goSection }) {
   const { stats, recent_users = [], recent_boes = [], revenue_breakdown = [] } = data
 
   const feed = [
-    ...recent_users.map(u => ({ Icon: Users,    color: '#60a5fa', label: 'New signup',   name: u.full_name, sub: u.email,                            ts: u.created_at })),
-    ...recent_boes .map(b => ({ Icon: FileText, color: '#e9ba4c', label: 'BOE created',  name: b.importer || 'Unknown', sub: `$${Number(b.total_payable || 0).toFixed(0)} payable`, ts: b.created_at })),
+    ...recent_users.map(u => ({ Icon: Users,    color: '#3B82F6', label: 'New signup',   name: u.full_name, sub: u.email,                            ts: u.created_at })),
+    ...recent_boes .map(b => ({ Icon: FileText, color: '#4F46E5', label: 'BOE created',  name: b.importer || 'Unknown', sub: `$${Number(b.total_payable || 0).toFixed(0)} payable`, ts: b.created_at })),
   ].sort((a, b) => new Date(b.ts) - new Date(a.ts)).slice(0, 12)
 
   return (
     <div>
       <div style={{ marginBottom: 28 }}>
         <h1 style={sH2}>Dashboard</h1>
-        <p style={{ fontSize: 13, color: '#45607a', margin: 0 }}>Platform overview and key metrics</p>
+        <p style={{ fontSize: 13, color: '#64748B', margin: 0 }}>Platform overview and key metrics</p>
       </div>
 
       {/* ── 6 KPI cards ── */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))', gap: 16, marginBottom: 28 }}>
-        <KpiCard Icon={Users}        label="Total Users"      value={fmt(stats.total_users)}          accent="#eef2f7" />
-        <KpiCard Icon={Activity}     label="Active Users"     value={fmt(stats.active_users)}         accent="#4ade80" />
-        <KpiCard Icon={Building2}    label="Companies"        value={fmt(stats.companies)}            accent="#60a5fa" />
-        <KpiCard Icon={FileText}     label="BOEs Generated"   value={fmt(stats.boes_generated)}       accent="#e9ba4c" />
-        <KpiCard Icon={Globe}        label="XML Exports"      value={fmt(stats.xml_downloads)}        accent="#a78bfa" />
-        <KpiCard Icon={Wallet}       label="Monthly Revenue"  value={fmtMoney(stats.monthly_revenue)} accent="#e9ba4c" />
+        <KpiCard Icon={Users}        label="Total Users"      value={fmt(stats.total_users)}          accent="#4F46E5" />
+        <KpiCard Icon={Activity}     label="Active Users"     value={fmt(stats.active_users)}         accent="#10B981" />
+        <KpiCard Icon={Building2}    label="Companies"        value={fmt(stats.companies)}            accent="#3B82F6" />
+        <KpiCard Icon={FileText}     label="BOEs Generated"   value={fmt(stats.boes_generated)}       accent="#4F46E5" />
+        <KpiCard Icon={Globe}        label="XML Exports"      value={fmt(stats.xml_downloads)}        accent="#8B5CF6" />
+        <KpiCard Icon={Wallet}       label="Monthly Revenue"  value={fmtMoney(stats.monthly_revenue)} accent="#4F46E5" />
         <AuditKpiWidgets onNavigate={goSection} />
       </div>
 
@@ -338,19 +338,19 @@ function SectionDashboard({ goSection }) {
             {feed.length === 0 ? (
               <EmptyState Icon={Activity} title="No recent activity" />
             ) : feed.map((item, i) => (
-              <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '11px 22px', borderBottom: i < feed.length - 1 ? '1px solid rgba(30,58,95,0.18)' : 'none', transition: 'background 0.1s' }}
-                onMouseEnter={e => e.currentTarget.style.background = 'rgba(233,186,76,0.02)'}
+              <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '11px 22px', borderBottom: i < feed.length - 1 ? '1px solid #F1F3F7' : 'none', transition: 'background 0.1s' }}
+                onMouseEnter={e => e.currentTarget.style.background = '#F7F8FA'}
                 onMouseLeave={e => e.currentTarget.style.background = ''}
               >
                 <div style={{ width: 34, height: 34, borderRadius: 9, background: item.color + '14', border: `1px solid ${item.color}28`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                   <item.Icon size={15} color={item.color} strokeWidth={1.8} />
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 11, color: '#2a3d52', marginBottom: 1 }}>{item.label}</div>
-                  <div style={{ fontSize: 13, fontWeight: 600, color: '#eef2f7', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.name}</div>
-                  <div style={{ fontSize: 11, color: '#45607a', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.sub}</div>
+                  <div style={{ fontSize: 11, color: '#94A3B8', marginBottom: 1 }}>{item.label}</div>
+                  <div style={{ fontSize: 13, fontWeight: 600, color: '#0F172A', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.name}</div>
+                  <div style={{ fontSize: 11, color: '#64748B', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.sub}</div>
                 </div>
-                <div style={{ fontSize: 11, color: '#2a3d52', flexShrink: 0 }}>{timeAgo(item.ts)}</div>
+                <div style={{ fontSize: 11, color: '#94A3B8', flexShrink: 0 }}>{timeAgo(item.ts)}</div>
               </div>
             ))}
           </div>
@@ -358,21 +358,21 @@ function SectionDashboard({ goSection }) {
 
         {/* Revenue by plan */}
         <div style={{ ...cardStyle, flex: '1 1 260px' }}>
-          <div style={{ padding: '16px 22px 12px', borderBottom: '1px solid rgba(30,58,95,0.35)', display: 'flex', alignItems: 'center', gap: 9 }}>
-            <Wallet size={15} color="#45607a" strokeWidth={1.8} />
-            <span style={{ fontSize: 14, fontWeight: 700, color: '#eef2f7' }}>Revenue by Plan</span>
+          <div style={{ padding: '16px 22px 12px', borderBottom: '1px solid #E8EAED', display: 'flex', alignItems: 'center', gap: 9 }}>
+            <Wallet size={15} color="#64748B" strokeWidth={1.8} />
+            <span style={{ fontSize: 14, fontWeight: 700, color: '#0F172A' }}>Revenue by Plan</span>
           </div>
           <div style={{ padding: '16px 20px', display: 'flex', flexDirection: 'column', gap: 10 }}>
             {revenue_breakdown.length === 0
               ? <EmptyState Icon={Wallet} title="No revenue data" />
               : revenue_breakdown.map(r => (
-                <div key={r.plan} style={{ padding: '12px 14px', borderRadius: 12, background: (PLAN_COLOR[r.plan] || '#45607a') + '10', border: `1px solid ${(PLAN_COLOR[r.plan] || '#45607a')}22` }}>
+                <div key={r.plan} style={{ padding: '12px 14px', borderRadius: 12, background: (PLAN_COLOR[r.plan] || '#94A3B8') + '10', border: `1px solid ${(PLAN_COLOR[r.plan] || '#94A3B8')}22` }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
-                    <span style={{ fontSize: 10, fontWeight: 700, color: PLAN_COLOR[r.plan] || '#45607a', textTransform: 'uppercase', letterSpacing: '0.08em' }}>{r.plan}</span>
-                    <span style={{ fontSize: 11, color: '#45607a' }}>{r.count} co.</span>
+                    <span style={{ fontSize: 10, fontWeight: 700, color: PLAN_COLOR[r.plan] || '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.08em' }}>{r.plan}</span>
+                    <span style={{ fontSize: 11, color: '#64748B' }}>{r.count} co.</span>
                   </div>
-                  <div style={{ fontSize: 22, fontWeight: 800, color: '#eef2f7', letterSpacing: '-0.02em' }}>
-                    {fmtMoney(r.revenue)}<span style={{ fontSize: 11, fontWeight: 400, color: '#45607a' }}>/mo</span>
+                  <div style={{ fontSize: 22, fontWeight: 800, color: '#0F172A', letterSpacing: '-0.02em' }}>
+                    {fmtMoney(r.revenue)}<span style={{ fontSize: 11, fontWeight: 400, color: '#64748B' }}>/mo</span>
                   </div>
                 </div>
               ))
@@ -391,17 +391,17 @@ function SectionDashboard({ goSection }) {
             <tbody>
               {recent_users.map(u => (
                 <tr key={u.id}
-                  onMouseEnter={e => e.currentTarget.style.background = 'rgba(233,186,76,0.02)'}
+                  onMouseEnter={e => e.currentTarget.style.background = '#F7F8FA'}
                   onMouseLeave={e => e.currentTarget.style.background = ''}
                 >
                   <td style={td}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                      <div style={{ width: 30, height: 30, borderRadius: 8, background: 'rgba(30,58,95,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700, color: '#e9ba4c', flexShrink: 0 }}>
+                      <div style={{ width: 30, height: 30, borderRadius: 8, background: 'rgba(79,70,229,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700, color: '#4F46E5', flexShrink: 0 }}>
                         {(u.full_name || 'U')[0].toUpperCase()}
                       </div>
                       <div>
-                        <div style={{ fontWeight: 600, color: '#eef2f7', fontSize: 13 }}>{u.full_name}</div>
-                        <div style={{ fontSize: 11, color: '#2a3d52' }}>{u.email}</div>
+                        <div style={{ fontWeight: 600, color: '#0F172A', fontSize: 13 }}>{u.full_name}</div>
+                        <div style={{ fontSize: 11, color: '#94A3B8' }}>{u.email}</div>
                       </div>
                     </div>
                   </td>
@@ -425,13 +425,13 @@ function SectionDashboard({ goSection }) {
             <tbody>
               {recent_boes.map(b => (
                 <tr key={b.id}
-                  onMouseEnter={e => e.currentTarget.style.background = 'rgba(233,186,76,0.02)'}
+                  onMouseEnter={e => e.currentTarget.style.background = '#F7F8FA'}
                   onMouseLeave={e => e.currentTarget.style.background = ''}
                 >
-                  <td style={{ ...td, fontWeight: 600, color: '#eef2f7' }}>{b.importer || '—'}</td>
+                  <td style={{ ...td, fontWeight: 600, color: '#0F172A' }}>{b.importer || '—'}</td>
                   <td style={td}>{b.exporter || '—'}</td>
                   <td style={{ ...td, fontSize: 12 }}>{b.company_name || '—'}</td>
-                  <td style={{ ...td, fontWeight: 700, color: '#e9ba4c' }}>${Number(b.total_payable || 0).toFixed(2)}</td>
+                  <td style={{ ...td, fontWeight: 700, color: '#4F46E5' }}>${Number(b.total_payable || 0).toFixed(2)}</td>
                   <td style={{ ...td, fontSize: 12 }}>{fmtDate(b.created_at)}</td>
                 </tr>
               ))}
@@ -452,9 +452,9 @@ function SectionDashboard({ goSection }) {
         </SectionCard>
 
         <div style={{ ...cardStyle, flex: '1 1 260px' }}>
-          <div style={{ padding: '16px 22px 12px', borderBottom: '1px solid rgba(30,58,95,0.35)', display: 'flex', alignItems: 'center', gap: 9 }}>
-            <Activity size={15} color="#45607a" strokeWidth={1.8} />
-            <span style={{ fontSize: 14, fontWeight: 700, color: '#eef2f7' }}>System Health</span>
+          <div style={{ padding: '16px 22px 12px', borderBottom: '1px solid #E8EAED', display: 'flex', alignItems: 'center', gap: 9 }}>
+            <Activity size={15} color="#64748B" strokeWidth={1.8} />
+            <span style={{ fontSize: 14, fontWeight: 700, color: '#0F172A' }}>System Health</span>
           </div>
           <div style={{ padding: '6px 22px 14px' }}>
             <HealthRow Icon={Globe}    label="API Gateway"     ok />
@@ -497,43 +497,43 @@ function SectionAnalytics() {
     <div>
       <div style={{ marginBottom: 28 }}>
         <h1 style={sH2}>Analytics</h1>
-        <p style={{ fontSize: 13, color: '#45607a', margin: 0 }}>Deep insights across users, BOEs, and subscriptions</p>
+        <p style={{ fontSize: 13, color: '#64748B', margin: 0 }}>Deep insights across users, BOEs, and subscriptions</p>
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 20 }}>
         <SectionCard title="BOEs Generated — Last 30 Days" Icon={FileText}>
           <div style={{ padding: '16px 20px' }}>
-            <BarChart data={data.boes_per_day} color="#e9ba4c" />
+            <BarChart data={data.boes_per_day} color="#4F46E5" />
           </div>
         </SectionCard>
 
         <SectionCard title="User Registrations — Last 30 Days" Icon={Users}>
           <div style={{ padding: '16px 20px' }}>
-            <BarChart data={data.users_per_day} color="#60a5fa" />
+            <BarChart data={data.users_per_day} color="#3B82F6" />
           </div>
         </SectionCard>
 
         <SectionCard title="BOEs by Company (Top 10)" Icon={Building2}>
           <div style={{ padding: '16px 20px' }}>
-            <HBar data={data.boes_by_company} color="#e9ba4c" />
+            <HBar data={data.boes_by_company} color="#4F46E5" />
           </div>
         </SectionCard>
 
         <SectionCard title="Users by Company (Top 10)" Icon={Building2}>
           <div style={{ padding: '16px 20px' }}>
-            <HBar data={data.users_by_company} color="#60a5fa" />
+            <HBar data={data.users_by_company} color="#3B82F6" />
           </div>
         </SectionCard>
 
         <SectionCard title="User Role Distribution" Icon={Users}>
           <div style={{ padding: '16px 20px' }}>
-            <HBar data={data.role_dist.map(r => ({ company_name: r.role, count: r.count }))} color="#8b5cf6" />
+            <HBar data={data.role_dist.map(r => ({ company_name: r.role, count: r.count }))} color="#8B5CF6" />
           </div>
         </SectionCard>
 
         <SectionCard title="Subscription Plan Distribution" Icon={CreditCard}>
           <div style={{ padding: '16px 20px' }}>
-            <HBar data={data.plan_dist.map(r => ({ company_name: r.subscription_plan, count: r.count }))} color="#4ade80" />
+            <HBar data={data.plan_dist.map(r => ({ company_name: r.subscription_plan, count: r.count }))} color="#10B981" />
           </div>
         </SectionCard>
       </div>
@@ -604,8 +604,8 @@ function SectionUsers() {
   return (
     <div>
       <div style={{ marginBottom: 22 }}>
-        <h1 style={sH2}>Users <span style={{ fontSize: 16, color: '#45607a', fontWeight: 500 }}>({fmt(total)})</span></h1>
-        <p style={{ fontSize: 13, color: '#45607a', margin: 0 }}>Manage user accounts, roles, and access</p>
+        <h1 style={sH2}>Users <span style={{ fontSize: 16, color: '#64748B', fontWeight: 500 }}>({fmt(total)})</span></h1>
+        <p style={{ fontSize: 13, color: '#64748B', margin: 0 }}>Manage user accounts, roles, and access</p>
       </div>
 
       {toast && <Toast msg={toast.msg} err={toast.err} />}
@@ -634,26 +634,26 @@ function SectionUsers() {
               {users.map(u => (
                 <div key={u.id} style={{ ...cardStyle, padding: 16 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}>
-                    <div style={{ width: 42, height: 42, borderRadius: 11, background: 'rgba(30,58,95,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 17, fontWeight: 700, color: '#e9ba4c', flexShrink: 0 }}>
+                    <div style={{ width: 42, height: 42, borderRadius: 11, background: 'rgba(79,70,229,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 17, fontWeight: 700, color: '#4F46E5', flexShrink: 0 }}>
                       {(u.full_name || 'U')[0].toUpperCase()}
                     </div>
                     <div style={{ minWidth: 0 }}>
-                      <div style={{ fontWeight: 700, color: '#eef2f7', fontSize: 14, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{u.full_name}</div>
-                      <div style={{ fontSize: 12, color: '#45607a', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{u.email}</div>
+                      <div style={{ fontWeight: 700, color: '#0F172A', fontSize: 14, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{u.full_name}</div>
+                      <div style={{ fontSize: 12, color: '#64748B', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{u.email}</div>
                     </div>
                   </div>
                   <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }}>
                     <StatusBadge label={u.role}   color={roleColor(u.role)} />
                     <StatusBadge label={u.status} color={statusColor(u.status)} />
-                    {u.company_name && <StatusBadge label={u.company_name} color="#45607a" />}
+                    {u.company_name && <StatusBadge label={u.company_name} color="#94A3B8" />}
                   </div>
-                  <div style={{ fontSize: 11, color: '#2a3d52', marginBottom: 12 }}>Last login: {fmtDateTime(u.last_login)}</div>
+                  <div style={{ fontSize: 11, color: '#94A3B8', marginBottom: 12 }}>Last login: {fmtDateTime(u.last_login)}</div>
                   <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                     {u.status === 'active'
                       ? <ActionBtn label="Suspend"   color="#f97316" onClick={() => changeStatus(u.id, 'suspended')} />
-                      : <ActionBtn label="Activate"  color="#4ade80" onClick={() => changeStatus(u.id, 'active')} />}
+                      : <ActionBtn label="Activate"  color="#10B981" onClick={() => changeStatus(u.id, 'active')} />}
                     <ActionBtn label="Reset PWD" color="#60a5fa" onClick={() => resetPwd(u.id)} />
-                    <ActionBtn label="Delete"    color="#f87171" onClick={() => deleteUser(u.id, u.full_name)} />
+                    <ActionBtn label="Delete"    color="#EF4444" onClick={() => deleteUser(u.id, u.full_name)} />
                   </div>
                 </div>
               ))}
@@ -668,18 +668,18 @@ function SectionUsers() {
                 <tbody>
                   {users.map(u => (
                     <tr key={u.id}
-                      onMouseEnter={e => e.currentTarget.style.background = 'rgba(233,186,76,0.02)'}
+                      onMouseEnter={e => e.currentTarget.style.background = '#F7F8FA'}
                       onMouseLeave={e => e.currentTarget.style.background = ''}
                     >
                       <td style={td}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                          <div style={{ width: 32, height: 32, borderRadius: 8, background: 'rgba(30,58,95,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 700, color: '#e9ba4c', flexShrink: 0 }}>
+                          <div style={{ width: 32, height: 32, borderRadius: 8, background: 'rgba(79,70,229,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 700, color: '#4F46E5', flexShrink: 0 }}>
                             {(u.full_name || 'U')[0].toUpperCase()}
                           </div>
                           <div>
-                            <div style={{ fontWeight: 600, color: '#eef2f7' }}>{u.full_name}</div>
-                            <div style={{ fontSize: 11, color: '#2a3d52' }}>{u.email}</div>
-                            {u.phone && <div style={{ fontSize: 11, color: '#2a3d52' }}>{u.phone}</div>}
+                            <div style={{ fontWeight: 600, color: '#0F172A' }}>{u.full_name}</div>
+                            <div style={{ fontSize: 11, color: '#94A3B8' }}>{u.email}</div>
+                            {u.phone && <div style={{ fontSize: 11, color: '#94A3B8' }}>{u.phone}</div>}
                           </div>
                         </div>
                       </td>
@@ -691,9 +691,9 @@ function SectionUsers() {
                         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                           {u.status === 'active'
                             ? <ActionBtn label="Suspend"   color="#f97316" onClick={() => changeStatus(u.id, 'suspended')} />
-                            : <ActionBtn label="Activate"  color="#4ade80" onClick={() => changeStatus(u.id, 'active')} />}
+                            : <ActionBtn label="Activate"  color="#10B981" onClick={() => changeStatus(u.id, 'active')} />}
                           <ActionBtn label="Reset PWD" color="#60a5fa" onClick={() => resetPwd(u.id)} />
-                          <ActionBtn label="Delete"    color="#f87171" onClick={() => deleteUser(u.id, u.full_name)} />
+                          <ActionBtn label="Delete"    color="#EF4444" onClick={() => deleteUser(u.id, u.full_name)} />
                         </div>
                       </td>
                     </tr>
@@ -708,12 +708,12 @@ function SectionUsers() {
 
       {resetModal && (
         <Modal onClose={() => setReset(null)}>
-          <h3 style={{ color: '#eef2f7', marginBottom: 12, fontSize: 16, fontWeight: 700 }}>Password Reset Code</h3>
-          <p style={{ color: '#8fa3bd', fontSize: 13, marginBottom: 16, lineHeight: 1.6 }}>
-            Share this code with <strong style={{ color: '#e9ba4c' }}>{resetModal.email}</strong>.<br />
+          <h3 style={{ color: '#0F172A', marginBottom: 12, fontSize: 16, fontWeight: 700 }}>Password Reset Code</h3>
+          <p style={{ color: '#64748B', fontSize: 13, marginBottom: 16, lineHeight: 1.6 }}>
+            Share this code with <strong style={{ color: '#4F46E5' }}>{resetModal.email}</strong>.<br />
             Valid for 24 hours.
           </p>
-          <div style={{ background: 'rgba(6,9,15,0.7)', border: '1px solid rgba(233,186,76,0.3)', borderRadius: 12, padding: '18px 24px', textAlign: 'center', fontSize: 30, fontWeight: 800, letterSpacing: '0.18em', color: '#e9ba4c', fontFamily: 'monospace', marginBottom: 16 }}>
+          <div style={{ background: '#F7F8FA', border: '1px solid rgba(79,70,229,0.2)', borderRadius: 12, padding: '18px 24px', textAlign: 'center', fontSize: 30, fontWeight: 800, letterSpacing: '0.18em', color: '#4F46E5', fontFamily: 'monospace', marginBottom: 16 }}>
             {resetModal.reset_code}
           </div>
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
@@ -772,8 +772,8 @@ function SectionCompanies() {
   return (
     <div>
       <div style={{ marginBottom: 22 }}>
-        <h1 style={sH2}>Companies <span style={{ fontSize: 16, color: '#45607a', fontWeight: 500 }}>({fmt(total)})</span></h1>
-        <p style={{ fontSize: 13, color: '#45607a', margin: 0 }}>Manage company accounts and subscription plans</p>
+        <h1 style={sH2}>Companies <span style={{ fontSize: 16, color: '#64748B', fontWeight: 500 }}>({fmt(total)})</span></h1>
+        <p style={{ fontSize: 13, color: '#64748B', margin: 0 }}>Manage company accounts and subscription plans</p>
       </div>
 
       {toast && <Toast msg={toast.msg} err={toast.err} />}
@@ -795,22 +795,22 @@ function SectionCompanies() {
                 <div key={c.id} style={{ ...cardStyle, padding: 16 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10, marginBottom: 12 }}>
                     <div style={{ minWidth: 0 }}>
-                      <div style={{ fontWeight: 700, color: '#eef2f7', fontSize: 14, marginBottom: 3 }}>{c.company_name}</div>
-                      {c.contact_email && <div style={{ fontSize: 12, color: '#45607a', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.contact_email}</div>}
+                      <div style={{ fontWeight: 700, color: '#0F172A', fontSize: 14, marginBottom: 3 }}>{c.company_name}</div>
+                      {c.contact_email && <div style={{ fontSize: 12, color: '#64748B', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.contact_email}</div>}
                     </div>
-                    <StatusBadge label={c.subscription_plan} color={PLAN_COLOR[c.subscription_plan] || '#45607a'} />
+                    <StatusBadge label={c.subscription_plan} color={PLAN_COLOR[c.subscription_plan] || '#94A3B8'} />
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 12 }}>
-                    <div style={{ background: 'rgba(6,9,15,0.5)', borderRadius: 9, padding: '8px 12px' }}>
-                      <div style={{ fontSize: 10, color: '#2a3d52', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 2 }}>Users</div>
-                      <div style={{ fontSize: 16, fontWeight: 700, color: '#eef2f7' }}>{c.user_count} / {c.max_users}</div>
+                    <div style={{ background: '#F7F8FA', borderRadius: 9, padding: '8px 12px' }}>
+                      <div style={{ fontSize: 10, color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 2 }}>Users</div>
+                      <div style={{ fontSize: 16, fontWeight: 700, color: '#0F172A' }}>{c.user_count} / {c.max_users}</div>
                     </div>
-                    <div style={{ background: 'rgba(6,9,15,0.5)', borderRadius: 9, padding: '8px 12px' }}>
-                      <div style={{ fontSize: 10, color: '#2a3d52', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 2 }}>BOEs</div>
-                      <div style={{ fontSize: 16, fontWeight: 700, color: '#eef2f7' }}>{fmt(c.boe_count)}</div>
+                    <div style={{ background: '#F7F8FA', borderRadius: 9, padding: '8px 12px' }}>
+                      <div style={{ fontSize: 10, color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 2 }}>BOEs</div>
+                      <div style={{ fontSize: 16, fontWeight: 700, color: '#0F172A' }}>{fmt(c.boe_count)}</div>
                     </div>
                   </div>
-                  <div style={{ fontSize: 11, color: '#2a3d52', marginBottom: 12 }}>Last active: {fmtDate(c.last_activity)} · Created: {fmtDate(c.created_at)}</div>
+                  <div style={{ fontSize: 11, color: '#94A3B8', marginBottom: 12 }}>Last active: {fmtDate(c.last_activity)} · Created: {fmtDate(c.created_at)}</div>
                   <ActionBtn label="Edit" color="#60a5fa" onClick={() => { setEditing(c); setEditForm({ company_name: c.company_name, contact_email: c.contact_email || '', subscription_plan: c.subscription_plan, max_users: c.max_users }) }} />
                 </div>
               ))}
@@ -825,14 +825,14 @@ function SectionCompanies() {
                 <tbody>
                   {companies.map(c => (
                     <tr key={c.id}
-                      onMouseEnter={e => e.currentTarget.style.background = 'rgba(233,186,76,0.02)'}
+                      onMouseEnter={e => e.currentTarget.style.background = '#F7F8FA'}
                       onMouseLeave={e => e.currentTarget.style.background = ''}
                     >
                       <td style={td}>
-                        <div style={{ fontWeight: 600, color: '#eef2f7' }}>{c.company_name}</div>
-                        {c.contact_email && <div style={{ fontSize: 11, color: '#2a3d52' }}>{c.contact_email}</div>}
+                        <div style={{ fontWeight: 600, color: '#0F172A' }}>{c.company_name}</div>
+                        {c.contact_email && <div style={{ fontSize: 11, color: '#94A3B8' }}>{c.contact_email}</div>}
                       </td>
-                      <td style={td}><StatusBadge label={c.subscription_plan} color={PLAN_COLOR[c.subscription_plan] || '#45607a'} /></td>
+                      <td style={td}><StatusBadge label={c.subscription_plan} color={PLAN_COLOR[c.subscription_plan] || '#94A3B8'} /></td>
                       <td style={td}>{c.user_count} / {c.max_users}</td>
                       <td style={td}>{fmt(c.boe_count)}</td>
                       <td style={{ ...td, fontSize: 12 }}>{fmtDate(c.last_activity)}</td>
@@ -852,7 +852,7 @@ function SectionCompanies() {
 
       {editing && (
         <Modal onClose={() => setEditing(null)}>
-          <h3 style={{ color: '#eef2f7', marginBottom: 18, fontSize: 16, fontWeight: 700 }}>Edit {editing.company_name}</h3>
+          <h3 style={{ color: '#0F172A', marginBottom: 18, fontSize: 16, fontWeight: 700 }}>Edit {editing.company_name}</h3>
           <div style={{ display: 'grid', gap: 14 }}>
             <label style={lbl}>Company Name<input value={editForm.company_name} onChange={e => setEditForm(f => ({ ...f, company_name: e.target.value }))} style={inp} /></label>
             <label style={lbl}>Contact Email<input value={editForm.contact_email} onChange={e => setEditForm(f => ({ ...f, contact_email: e.target.value }))} style={inp} placeholder="Optional" /></label>
@@ -905,7 +905,7 @@ function SectionSubscriptions() {
     <div>
       <div style={{ marginBottom: 22 }}>
         <h1 style={sH2}>Subscriptions</h1>
-        <p style={{ fontSize: 13, color: '#45607a', margin: 0 }}>Manage company subscription plans and billing</p>
+        <p style={{ fontSize: 13, color: '#64748B', margin: 0 }}>Manage company subscription plans and billing</p>
       </div>
       {toast && <Toast msg={toast.msg} err={toast.err} />}
 
@@ -914,17 +914,17 @@ function SectionSubscriptions() {
           {Object.entries(PLAN_PRICE).map(([plan, price]) => {
             const count = data.subscriptions.filter(s => s.subscription_plan === plan).length
             return (
-              <div key={plan} style={{ padding: '14px 20px', borderRadius: 12, minWidth: 140, background: (PLAN_COLOR[plan] || '#45607a') + '12', border: `1px solid ${(PLAN_COLOR[plan] || '#45607a')}28` }}>
+              <div key={plan} style={{ padding: '14px 20px', borderRadius: 12, minWidth: 140, background: (PLAN_COLOR[plan] || '#94A3B8') + '12', border: `1px solid ${(PLAN_COLOR[plan] || '#94A3B8')}28` }}>
                 <div style={{ fontSize: 10, color: PLAN_COLOR[plan], textTransform: 'uppercase', letterSpacing: '0.09em', fontWeight: 700, marginBottom: 4 }}>{plan}</div>
-                <div style={{ fontSize: 26, fontWeight: 800, color: '#eef2f7', marginBottom: 2 }}>{count}</div>
-                <div style={{ fontSize: 11, color: '#45607a' }}>{fmtMoney(price * count)}/mo · {PLAN_BOES[plan]}</div>
+                <div style={{ fontSize: 26, fontWeight: 800, color: '#0F172A', marginBottom: 2 }}>{count}</div>
+                <div style={{ fontSize: 11, color: '#64748B' }}>{fmtMoney(price * count)}/mo · {PLAN_BOES[plan]}</div>
               </div>
             )
           })}
-          <div style={{ padding: '14px 20px', borderRadius: 12, minWidth: 140, background: '#e9ba4c12', border: '1px solid #e9ba4c28' }}>
-            <div style={{ fontSize: 10, color: '#e9ba4c', textTransform: 'uppercase', letterSpacing: '0.09em', fontWeight: 700, marginBottom: 4 }}>Total MRR</div>
-            <div style={{ fontSize: 26, fontWeight: 800, color: '#e9ba4c', marginBottom: 2 }}>{fmtMoney(totalRevenue)}</div>
-            <div style={{ fontSize: 11, color: '#45607a' }}>Monthly Recurring</div>
+          <div style={{ padding: '14px 20px', borderRadius: 12, minWidth: 140, background: 'rgba(79,70,229,0.07)', border: '1px solid rgba(79,70,229,0.15)' }}>
+            <div style={{ fontSize: 10, color: '#4F46E5', textTransform: 'uppercase', letterSpacing: '0.09em', fontWeight: 700, marginBottom: 4 }}>Total MRR</div>
+            <div style={{ fontSize: 26, fontWeight: 800, color: '#4F46E5', marginBottom: 2 }}>{fmtMoney(totalRevenue)}</div>
+            <div style={{ fontSize: 11, color: '#64748B' }}>Monthly Recurring</div>
           </div>
         </div>
       )}
@@ -939,15 +939,15 @@ function SectionSubscriptions() {
             <tbody>
               {data?.subscriptions?.map(s => (
                 <tr key={s.id}
-                  onMouseEnter={e => e.currentTarget.style.background = 'rgba(233,186,76,0.02)'}
+                  onMouseEnter={e => e.currentTarget.style.background = '#F7F8FA'}
                   onMouseLeave={e => e.currentTarget.style.background = ''}
                 >
                   <td style={td}>
-                    <div style={{ fontWeight: 600, color: '#eef2f7' }}>{s.company_name}</div>
-                    {s.contact_email && <div style={{ fontSize: 11, color: '#2a3d52' }}>{s.contact_email}</div>}
+                    <div style={{ fontWeight: 600, color: '#0F172A' }}>{s.company_name}</div>
+                    {s.contact_email && <div style={{ fontSize: 11, color: '#94A3B8' }}>{s.contact_email}</div>}
                   </td>
-                  <td style={td}><StatusBadge label={s.subscription_plan} color={PLAN_COLOR[s.subscription_plan] || '#45607a'} /></td>
-                  <td style={{ ...td, fontWeight: 700, color: '#e9ba4c' }}>{fmtMoney(s.monthly_cost)}/mo</td>
+                  <td style={td}><StatusBadge label={s.subscription_plan} color={PLAN_COLOR[s.subscription_plan] || '#94A3B8'} /></td>
+                  <td style={{ ...td, fontWeight: 700, color: '#4F46E5' }}>{fmtMoney(s.monthly_cost)}/mo</td>
                   <td style={td}>{s.user_count} / {s.max_users}</td>
                   <td style={td}>{fmt(s.boe_count)}</td>
                   <td style={{ ...td, fontSize: 12 }}>{fmtDate(s.created_at)}</td>
@@ -961,7 +961,7 @@ function SectionSubscriptions() {
 
       {editing && (
         <Modal onClose={() => setEditing(null)}>
-          <h3 style={{ color: '#eef2f7', marginBottom: 14, fontSize: 16, fontWeight: 700 }}>Change Plan — {editing.company_name}</h3>
+          <h3 style={{ color: '#0F172A', marginBottom: 14, fontSize: 16, fontWeight: 700 }}>Change Plan — {editing.company_name}</h3>
           <label style={lbl}>New Plan
             <select value={newPlan} onChange={e => setNewPlan(e.target.value)} style={inp}>
               {Object.entries(PLAN_PRICE).map(([p, price]) => (
@@ -1022,24 +1022,24 @@ function SectionPayments() {
     <div>
       <div style={{ marginBottom: 22 }}>
         <h1 style={sH2}>Payments</h1>
-        <p style={{ fontSize: 13, color: '#45607a', margin: 0 }}>Transaction history and payment analytics</p>
+        <p style={{ fontSize: 13, color: '#64748B', margin: 0 }}>Transaction history and payment analytics</p>
       </div>
 
       {sLoading ? <Spinner /> : stats && (
         <>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(150px,1fr))', gap: 14, marginBottom: 24 }}>
-            <KpiCard Icon={Wallet}     label="Total Revenue"  value={fmtMoney(stats.totals?.total_revenue)}  accent="#e9ba4c" />
-            <KpiCard Icon={TrendingUp} label="Month Revenue"  value={fmtMoney(stats.totals?.month_revenue)}  accent="#4ade80" />
-            <KpiCard Icon={CheckCircle} label="Completed"     value={fmt(stats.totals?.completed)}           accent="#4ade80" />
-            <KpiCard Icon={XCircle}    label="Failed"         value={fmt(stats.totals?.failed)}              accent="#f87171" />
-            <KpiCard Icon={Activity}   label="Processing"     value={fmt(stats.totals?.processing)}          accent="#60a5fa" />
-            <KpiCard Icon={CreditCard} label="Total"          value={fmt(stats.totals?.total)}               accent="#8fa3bd" />
+            <KpiCard Icon={Wallet}     label="Total Revenue"  value={fmtMoney(stats.totals?.total_revenue)}  accent="#4F46E5" />
+            <KpiCard Icon={TrendingUp} label="Month Revenue"  value={fmtMoney(stats.totals?.month_revenue)}  accent="#10B981" />
+            <KpiCard Icon={CheckCircle} label="Completed"     value={fmt(stats.totals?.completed)}           accent="#10B981" />
+            <KpiCard Icon={XCircle}    label="Failed"         value={fmt(stats.totals?.failed)}              accent="#EF4444" />
+            <KpiCard Icon={Activity}   label="Processing"     value={fmt(stats.totals?.processing)}          accent="#3B82F6" />
+            <KpiCard Icon={CreditCard} label="Total"          value={fmt(stats.totals?.total)}               accent="#64748B" />
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 20, marginBottom: 24 }}>
             <SectionCard title="Daily Revenue (30 days)" Icon={BarChart2}>
               <div style={{ padding: '16px 20px' }}>
-                <BarChart data={stats.daily} xKey="date" yKey="revenue" color="#e9ba4c" height={110} />
+                <BarChart data={stats.daily} xKey="date" yKey="revenue" color="#4F46E5" height={110} />
               </div>
             </SectionCard>
             <SectionCard title="Revenue by Method" Icon={Wallet}>
@@ -1048,9 +1048,9 @@ function SectionPayments() {
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                     {stats.by_method.map(m => (
                       <div key={m.method} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                        <StatusBadge label={PAY_METHOD_LABEL[m.method] || m.method} color={PAY_METHOD_COLOR[m.method] || '#8fa3bd'} />
-                        <span style={{ color: '#e9ba4c', fontWeight: 700, fontSize: 14 }}>{fmtMoney(m.revenue)}</span>
-                        <span style={{ color: '#45607a', fontSize: 12 }}>({fmt(m.count)} txn)</span>
+                        <StatusBadge label={PAY_METHOD_LABEL[m.method] || m.method} color={PAY_METHOD_COLOR[m.method] || '#94A3B8'} />
+                        <span style={{ color: '#4F46E5', fontWeight: 700, fontSize: 14 }}>{fmtMoney(m.revenue)}</span>
+                        <span style={{ color: '#64748B', fontSize: 12 }}>({fmt(m.count)} txn)</span>
                       </div>
                     ))}
                   </div>
@@ -1062,14 +1062,14 @@ function SectionPayments() {
           {stats.failed_companies?.length > 0 && (
             <div style={{ ...cardStyle, marginBottom: 24, borderColor: 'rgba(248,113,113,0.25)' }}>
               <div style={{ padding: '14px 20px', borderBottom: '1px solid rgba(248,113,113,0.15)' }}>
-                <span style={{ fontSize: 13, fontWeight: 700, color: '#f87171' }}>Companies with Failed Payments</span>
+                <span style={{ fontSize: 13, fontWeight: 700, color: '#EF4444' }}>Companies with Failed Payments</span>
               </div>
               <div style={{ padding: '12px 20px', display: 'flex', flexWrap: 'wrap', gap: 10 }}>
                 {stats.failed_companies.map(c => (
                   <div key={c.company_id} style={{ background: 'rgba(248,113,113,0.08)', border: '1px solid rgba(248,113,113,0.2)', borderRadius: 9, padding: '8px 14px', fontSize: 12 }}>
-                    <span style={{ color: '#eef2f7', fontWeight: 600 }}>{c.company_name}</span>
-                    <span style={{ color: '#f87171', marginLeft: 8 }}>{fmt(c.failed_count)} failed</span>
-                    <span style={{ color: '#45607a', marginLeft: 8 }}>{fmtMoney(c.failed_amount)}</span>
+                    <span style={{ color: '#0F172A', fontWeight: 600 }}>{c.company_name}</span>
+                    <span style={{ color: '#EF4444', marginLeft: 8 }}>{fmt(c.failed_count)} failed</span>
+                    <span style={{ color: '#64748B', marginLeft: 8 }}>{fmtMoney(c.failed_amount)}</span>
                   </div>
                 ))}
               </div>
@@ -1105,19 +1105,19 @@ function SectionPayments() {
               </tr></thead>
               <tbody>
                 {pays.length === 0 ? (
-                  <tr><td colSpan={8} style={{ ...td, textAlign: 'center', padding: 32, color: '#2a3d52' }}>No payments found</td></tr>
+                  <tr><td colSpan={8} style={{ ...td, textAlign: 'center', padding: 32, color: '#94A3B8' }}>No payments found</td></tr>
                 ) : pays.map(p => (
                   <tr key={p.id}
-                    onMouseEnter={e => e.currentTarget.style.background = 'rgba(233,186,76,0.02)'}
+                    onMouseEnter={e => e.currentTarget.style.background = '#F7F8FA'}
                     onMouseLeave={e => e.currentTarget.style.background = ''}
                   >
-                    <td style={{ ...td, fontFamily: 'monospace', fontSize: 12, color: '#eef2f7' }}>{p.invoice_number || `#${p.invoice_id}`}</td>
-                    <td style={{ ...td, fontWeight: 600, color: '#eef2f7' }}>{p.company_name}</td>
-                    <td style={td}><StatusBadge label={PAY_METHOD_LABEL[p.payment_method] || p.payment_method} color={PAY_METHOD_COLOR[p.payment_method] || '#8fa3bd'} /></td>
-                    <td style={td}>{p.plan ? <StatusBadge label={p.plan} color={PLAN_COLOR[p.plan] || '#45607a'} /> : '—'}</td>
-                    <td style={{ ...td, fontWeight: 700, color: '#e9ba4c' }}>{fmtMoney(p.amount)}</td>
-                    <td style={td}><StatusBadge label={p.status} color={PAY_STATUS_COLOR[p.status] || '#45607a'} /></td>
-                    <td style={{ ...td, fontSize: 11, fontFamily: 'monospace', color: '#45607a' }}>{p.gateway_reference || '—'}</td>
+                    <td style={{ ...td, fontFamily: 'monospace', fontSize: 12, color: '#0F172A' }}>{p.invoice_number || `#${p.invoice_id}`}</td>
+                    <td style={{ ...td, fontWeight: 600, color: '#0F172A' }}>{p.company_name}</td>
+                    <td style={td}><StatusBadge label={PAY_METHOD_LABEL[p.payment_method] || p.payment_method} color={PAY_METHOD_COLOR[p.payment_method] || '#94A3B8'} /></td>
+                    <td style={td}>{p.plan ? <StatusBadge label={p.plan} color={PLAN_COLOR[p.plan] || '#94A3B8'} /> : '—'}</td>
+                    <td style={{ ...td, fontWeight: 700, color: '#4F46E5' }}>{fmtMoney(p.amount)}</td>
+                    <td style={td}><StatusBadge label={p.status} color={PAY_STATUS_COLOR[p.status] || '#94A3B8'} /></td>
+                    <td style={{ ...td, fontSize: 11, fontFamily: 'monospace', color: '#64748B' }}>{p.gateway_reference || '—'}</td>
                     <td style={{ ...td, fontSize: 11, whiteSpace: 'nowrap' }}>{fmtDate(p.created_at)}</td>
                   </tr>
                 ))}
@@ -1162,8 +1162,8 @@ function SectionLogs() {
   return (
     <div>
       <div style={{ marginBottom: 22 }}>
-        <h1 style={sH2}>Audit Logs <span style={{ fontSize: 16, color: '#45607a', fontWeight: 500 }}>({fmt(total)})</span></h1>
-        <p style={{ fontSize: 13, color: '#45607a', margin: 0 }}>System activity and security audit trail</p>
+        <h1 style={sH2}>Audit Logs <span style={{ fontSize: 16, color: '#64748B', fontWeight: 500 }}>({fmt(total)})</span></h1>
+        <p style={{ fontSize: 13, color: '#64748B', margin: 0 }}>System activity and security audit trail</p>
       </div>
 
       <div style={filterRow}>
@@ -1186,15 +1186,15 @@ function SectionLogs() {
               <tbody>
                 {logs.map(l => (
                   <tr key={l.id}
-                    onMouseEnter={e => e.currentTarget.style.background = 'rgba(233,186,76,0.02)'}
+                    onMouseEnter={e => e.currentTarget.style.background = '#F7F8FA'}
                     onMouseLeave={e => e.currentTarget.style.background = ''}
                   >
                     <td style={{ ...td, fontSize: 11, whiteSpace: 'nowrap' }}>{fmtDateTime(l.created_at)}</td>
-                    <td style={td}><StatusBadge label={l.level} color={LOG_LEVEL_COLOR[l.level] || '#45607a'} /></td>
-                    <td style={{ ...td, fontFamily: 'monospace', fontSize: 12, color: '#eef2f7' }}>{l.action}</td>
+                    <td style={td}><StatusBadge label={l.level} color={LOG_LEVEL_COLOR[l.level] || '#94A3B8'} /></td>
+                    <td style={{ ...td, fontFamily: 'monospace', fontSize: 12, color: '#0F172A' }}>{l.action}</td>
                     <td style={{ ...td, fontSize: 12 }}>{l.entity ? `${l.entity}#${l.entity_id}` : '—'}</td>
                     <td style={{ ...td, fontSize: 12 }}>{l.actor_name || '—'}</td>
-                    <td style={{ ...td, fontSize: 12, color: '#8fa3bd', maxWidth: 280, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={l.details}>{l.details || '—'}</td>
+                    <td style={{ ...td, fontSize: 12, color: '#64748B', maxWidth: 280, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={l.details}>{l.details || '—'}</td>
                   </tr>
                 ))}
               </tbody>
@@ -1215,12 +1215,12 @@ function StubSection({ title, subtitle, Icon: Ic, desc }) {
     <div>
       <div style={{ marginBottom: 28 }}>
         <h1 style={sH2}>{title}</h1>
-        {subtitle && <p style={{ fontSize: 13, color: '#45607a', margin: 0 }}>{subtitle}</p>}
+        {subtitle && <p style={{ fontSize: 13, color: '#64748B', margin: 0 }}>{subtitle}</p>}
       </div>
       <div style={{ ...cardStyle, textAlign: 'center', padding: '72px 24px' }}>
-        {Ic && <Ic size={48} color="#1e3a5f" strokeWidth={1.2} style={{ margin: '0 auto 20px', display: 'block' }} />}
-        <div style={{ fontSize: 17, fontWeight: 700, color: '#2a3d52', marginBottom: 10 }}>{title}</div>
-        <div style={{ fontSize: 14, color: '#1e3a5f', maxWidth: 400, margin: '0 auto', lineHeight: 1.65 }}>{desc}</div>
+        {Ic && <Ic size={48} color="#CBD5E1" strokeWidth={1.2} style={{ margin: '0 auto 20px', display: 'block' }} />}
+        <div style={{ fontSize: 17, fontWeight: 700, color: '#94A3B8', marginBottom: 10 }}>{title}</div>
+        <div style={{ fontSize: 14, color: '#CBD5E1', maxWidth: 400, margin: '0 auto', lineHeight: 1.65 }}>{desc}</div>
       </div>
     </div>
   )
@@ -1297,11 +1297,11 @@ export default function SuperAdmin({ onNavigate }) {
 
   if (user?.role !== 'super_admin') {
     return (
-      <div style={{ minHeight: '100vh', background: '#06090f', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: "'DM Sans', sans-serif" }}>
+      <div style={{ minHeight: '100vh', background: '#F7F8FA', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: "'Inter', sans-serif" }}>
         <div style={{ textAlign: 'center' }}>
-          <Shield size={48} color="#1e3a5f" style={{ margin: '0 auto 16px', display: 'block' }} />
-          <div style={{ fontSize: 20, fontWeight: 700, color: '#f87171', marginBottom: 8 }}>Access Denied</div>
-          <div style={{ fontSize: 14, color: '#45607a', marginBottom: 24 }}>Super Admin access required</div>
+          <Shield size={48} color="#CBD5E1" style={{ margin: '0 auto 16px', display: 'block' }} />
+          <div style={{ fontSize: 20, fontWeight: 700, color: '#EF4444', marginBottom: 8 }}>Access Denied</div>
+          <div style={{ fontSize: 14, color: '#64748B', marginBottom: 24 }}>Super Admin access required</div>
           <button onClick={() => onNavigate('home')} style={btnSecondary}><Home size={14} />Go Home</button>
         </div>
       </div>
@@ -1312,26 +1312,68 @@ export default function SuperAdmin({ onNavigate }) {
   const SidebarInner = () => (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       {/* Logo + collapse */}
-      <div style={{ padding: collapsed && !isMobile ? '20px 0 16px' : '20px 16px 16px', borderBottom: '1px solid rgba(30,58,95,0.4)', display: 'flex', alignItems: 'center', justifyContent: collapsed && !isMobile ? 'center' : 'space-between', gap: 10 }}>
+      <div style={{ padding: collapsed && !isMobile ? '20px 0 16px' : '20px 16px 16px', borderBottom: '1px solid #E8EAED', display: 'flex', alignItems: 'center', justifyContent: collapsed && !isMobile ? 'center' : 'space-between', gap: 10 }}>
         {(!collapsed || isMobile) && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-            <div style={{ width: 30, height: 30, borderRadius: 8, background: 'linear-gradient(135deg,#e9ba4c,#c8921a)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 800, color: '#06090f', flexShrink: 0 }}>L</div>
+            
+            {/* Updated Admin Logo Badge (30x30) */}
+            <div style={{ 
+              width: 30, 
+              height: 30, 
+              borderRadius: 8, 
+              background: '#ffffff', // Changed from purple gradient to white to match your logo
+              display: 'flex', 
+              alignItems: 'center', 
+              justify: 'center', 
+              flexShrink: 0,
+              overflow: 'hidden' // Keeps your logo crisp inside the 8px border radius
+            }}>
+              <img 
+                src="/media/lunaraeai_logo.png" 
+                alt="Lunarae AI Logo" 
+                style={{ 
+                  width: '100%', 
+                  height: '100%', 
+                  objectFit: 'cover' 
+                }} 
+              />
+            </div>
+
             <div>
-              <div style={{ fontSize: 13, fontWeight: 800, color: '#e9ba4c', letterSpacing: '0.02em' }}>Admin</div>
-              <div style={{ fontSize: 10, color: '#2a3d52' }}>Super Admin Portal</div>
+              <div style={{ fontSize: 13, fontWeight: 800, color: '#4F46E5', letterSpacing: '0.02em' }}>Admin</div>
+              <div style={{ fontSize: 10, color: '#64748B' }}>Super Admin Portal</div>
             </div>
           </div>
         )}
         {collapsed && !isMobile && (
-          <div style={{ width: 30, height: 30, borderRadius: 8, background: 'linear-gradient(135deg,#e9ba4c,#c8921a)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 800, color: '#06090f' }}>L</div>
+          <div style={{ 
+            width: 30, 
+            height: 30, 
+            borderRadius: 8, 
+            background: '#ffffff', // Swapped from purple gradient to white to match your logo
+            display: 'flex', 
+            alignItems: 'center', 
+            justify: 'center',
+            overflow: 'hidden' // Masks the square image to fit perfectly inside the 8px corners
+          }}>
+            <img 
+              src="/media/lunaraeai_logo.png" 
+              alt="Lunarae AI Logo" 
+              style={{ 
+                width: '100%', 
+                height: '100%', 
+                objectFit: 'cover' 
+              }} 
+            />
+          </div>
         )}
         {!isMobile && (
-          <button onClick={() => setCollapsed(c => !c)} style={{ background: 'none', border: 'none', color: '#2a3d52', cursor: 'pointer', padding: 4, display: 'flex', flexShrink: 0, borderRadius: 6 }}>
+          <button onClick={() => setCollapsed(c => !c)} style={{ background: 'none', border: 'none', color: '#94A3B8', cursor: 'pointer', padding: 4, display: 'flex', flexShrink: 0, borderRadius: 6 }}>
             <ChevronLeft size={16} style={{ transform: collapsed ? 'rotate(180deg)' : 'none', transition: 'transform 0.3s' }} />
           </button>
         )}
         {isMobile && (
-          <button onClick={() => setDrawerOpen(false)} style={{ background: 'none', border: 'none', color: '#45607a', cursor: 'pointer', padding: 4 }}>
+          <button onClick={() => setDrawerOpen(false)} style={{ background: 'none', border: 'none', color: '#64748B', cursor: 'pointer', padding: 4 }}>
             <X size={18} />
           </button>
         )}
@@ -1340,7 +1382,7 @@ export default function SuperAdmin({ onNavigate }) {
       {/* Nav links */}
       <nav style={{ flex: 1, padding: '10px 8px', overflowY: 'auto' }}>
         {!collapsed || isMobile ? (
-          <div style={{ fontSize: 10, color: '#1e3a5f', textTransform: 'uppercase', letterSpacing: '0.12em', fontWeight: 700, padding: '4px 8px 8px', marginTop: 4 }}>Navigation</div>
+          <div style={{ fontSize: 10, color: '#CBD5E1', textTransform: 'uppercase', letterSpacing: '0.12em', fontWeight: 700, padding: '4px 8px 8px', marginTop: 4 }}>Navigation</div>
         ) : null}
 
         {SECTIONS.map(s => {
@@ -1352,16 +1394,16 @@ export default function SuperAdmin({ onNavigate }) {
               title={collapsed && !isMobile ? s.label : undefined}
               style={{
                 display: 'flex', alignItems: 'center', gap: 10, width: '100%',
-                background: active ? 'rgba(233,186,76,0.10)' : 'transparent',
-                border: `1px solid ${active ? 'rgba(233,186,76,0.22)' : 'transparent'}`,
+                background: active ? 'rgba(79,70,229,0.07)' : 'transparent',
+                border: `1px solid ${active ? 'rgba(79,70,229,0.2)' : 'transparent'}`,
                 borderRadius: 10, padding: collapsed && !isMobile ? '10px 0' : '9px 11px',
                 marginBottom: 2, cursor: 'pointer', textAlign: 'left',
-                color: active ? '#e9ba4c' : '#8fa3bd',
+                color: active ? '#4F46E5' : '#64748B',
                 fontSize: 13, fontWeight: active ? 700 : 400,
                 transition: 'all 0.15s',
                 justifyContent: collapsed && !isMobile ? 'center' : 'flex-start',
               }}
-              onMouseEnter={e => { if (!active) e.currentTarget.style.background = 'rgba(255,255,255,0.04)' }}
+              onMouseEnter={e => { if (!active) e.currentTarget.style.background = '#F7F8FA' }}
               onMouseLeave={e => { if (!active) e.currentTarget.style.background = 'transparent' }}
             >
               <s.Icon size={16} strokeWidth={active ? 2 : 1.6} style={{ flexShrink: 0 }} />
@@ -1373,17 +1415,17 @@ export default function SuperAdmin({ onNavigate }) {
       </nav>
 
       {/* Footer */}
-      <div style={{ padding: '10px 8px 14px', borderTop: '1px solid rgba(30,58,95,0.4)' }}>
-        <a href="#" onClick={e => e.preventDefault()} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: collapsed && !isMobile ? '9px 0' : '9px 11px', borderRadius: 10, color: '#2a3d52', fontSize: 12, textDecoration: 'none', transition: 'color 0.15s', justifyContent: collapsed && !isMobile ? 'center' : 'flex-start', marginBottom: 2 }}
-          onMouseEnter={e => e.currentTarget.style.color = '#45607a'}
-          onMouseLeave={e => e.currentTarget.style.color = '#2a3d52'}
+      <div style={{ padding: '10px 8px 14px', borderTop: '1px solid #E8EAED' }}>
+        <a href="#" onClick={e => e.preventDefault()} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: collapsed && !isMobile ? '9px 0' : '9px 11px', borderRadius: 10, color: '#94A3B8', fontSize: 12, textDecoration: 'none', transition: 'color 0.15s', justifyContent: collapsed && !isMobile ? 'center' : 'flex-start', marginBottom: 2 }}
+          onMouseEnter={e => e.currentTarget.style.color = '#64748B'}
+          onMouseLeave={e => e.currentTarget.style.color = '#94A3B8'}
         >
           <ExternalLink size={14} strokeWidth={1.6} />
           {(!collapsed || isMobile) && 'Documentation'}
         </a>
-        <button onClick={() => onNavigate('home')} style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', padding: collapsed && !isMobile ? '9px 0' : '9px 11px', background: 'none', border: 'none', borderRadius: 10, color: '#2a3d52', fontSize: 12, cursor: 'pointer', transition: 'color 0.15s', justifyContent: collapsed && !isMobile ? 'center' : 'flex-start' }}
-          onMouseEnter={e => e.currentTarget.style.color = '#45607a'}
-          onMouseLeave={e => e.currentTarget.style.color = '#2a3d52'}
+        <button onClick={() => onNavigate('home')} style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', padding: collapsed && !isMobile ? '9px 0' : '9px 11px', background: 'none', border: 'none', borderRadius: 10, color: '#94A3B8', fontSize: 12, cursor: 'pointer', transition: 'color 0.15s', justifyContent: collapsed && !isMobile ? 'center' : 'flex-start' }}
+          onMouseEnter={e => e.currentTarget.style.color = '#64748B'}
+          onMouseLeave={e => e.currentTarget.style.color = '#94A3B8'}
         >
           <LogOut size={14} strokeWidth={1.6} />
           {(!collapsed || isMobile) && 'Back to Lunarae'}
@@ -1401,14 +1443,14 @@ export default function SuperAdmin({ onNavigate }) {
         * { box-sizing: border-box; }
       `}</style>
 
-      <div style={{ display: 'flex', height: '100vh', overflow: 'hidden', background: '#06090f', fontFamily: "'DM Sans', -apple-system, sans-serif", color: '#eef2f7' }}>
+      <div style={{ display: 'flex', height: '100vh', overflow: 'hidden', background: '#F7F8FA', fontFamily: "'Inter', -apple-system, sans-serif", color: '#0F172A' }}>
 
         {/* ── Desktop Sidebar ── */}
         {!isMobile && (
           <aside style={{
             width: sidebarW, flexShrink: 0,
-            background: 'rgba(7,11,21,0.98)',
-            borderRight: '1px solid rgba(30,58,95,0.45)',
+            background: '#FFFFFF',
+            borderRight: '1px solid #E8EAED',
             height: '100vh', overflowY: 'auto', overflowX: 'hidden',
             transition: 'width 0.28s cubic-bezier(0.22,1,0.36,1)',
           }}>
@@ -1418,14 +1460,14 @@ export default function SuperAdmin({ onNavigate }) {
 
         {/* ── Mobile Drawer Overlay ── */}
         {isMobile && drawerOpen && (
-          <div style={{ position: 'fixed', inset: 0, zIndex: 700, background: 'rgba(3,6,14,0.8)', backdropFilter: 'blur(4px)' }} onClick={() => setDrawerOpen(false)} />
+          <div style={{ position: 'fixed', inset: 0, zIndex: 700, background: 'rgba(15,23,42,0.4)', backdropFilter: 'blur(4px)' }} onClick={() => setDrawerOpen(false)} />
         )}
 
         {/* ── Mobile Drawer Panel ── */}
         {isMobile && (
           <div style={{
             position: 'fixed', top: 0, left: 0, bottom: 0, zIndex: 800, width: 260,
-            background: 'rgba(7,11,21,0.99)', borderRight: '1px solid rgba(30,58,95,0.5)',
+            background: '#FFFFFF', borderRight: '1px solid #E8EAED',
             transform: drawerOpen ? 'translateX(0)' : 'translateX(-100%)',
             transition: 'transform 0.3s cubic-bezier(0.22,1,0.36,1)',
             boxShadow: drawerOpen ? '8px 0 40px rgba(0,0,0,0.6)' : 'none',
@@ -1440,8 +1482,8 @@ export default function SuperAdmin({ onNavigate }) {
           {/* Admin Header */}
           <header style={{
             height: 56, flexShrink: 0,
-            background: 'rgba(6,9,15,0.96)',
-            borderBottom: '1px solid rgba(30,58,95,0.4)',
+            background: '#FFFFFF',
+            borderBottom: '1px solid #E8EAED',
             display: 'flex', alignItems: 'center', gap: 12,
             padding: '0 20px',
             backdropFilter: 'blur(16px)',
@@ -1449,46 +1491,46 @@ export default function SuperAdmin({ onNavigate }) {
           }}>
             {/* Mobile hamburger */}
             {isMobile && (
-              <button onClick={() => setDrawerOpen(true)} style={{ background: 'none', border: 'none', color: '#8fa3bd', cursor: 'pointer', padding: '4px 6px', display: 'flex', flexShrink: 0 }}>
+              <button onClick={() => setDrawerOpen(true)} style={{ background: 'none', border: 'none', color: '#64748B', cursor: 'pointer', padding: '4px 6px', display: 'flex', flexShrink: 0 }}>
                 <Menu size={20} />
               </button>
             )}
 
             {/* Page title */}
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
-              {currentSection?.Icon && <currentSection.Icon size={16} color="#e9ba4c" strokeWidth={1.8} />}
-              <span style={{ fontSize: 14, fontWeight: 700, color: '#eef2f7', letterSpacing: '-0.01em' }}>
+              {currentSection?.Icon && <currentSection.Icon size={16} color="#4F46E5" strokeWidth={1.8} />}
+              <span style={{ fontSize: 14, fontWeight: 700, color: '#0F172A', letterSpacing: '-0.01em' }}>
                 {currentSection?.label || 'Admin'}
               </span>
             </div>
 
             {/* Search bar */}
-            <div style={{ flex: 1, maxWidth: 400, display: 'flex', alignItems: 'center', gap: 8, background: 'rgba(10,18,32,0.7)', border: '1px solid rgba(30,58,95,0.5)', borderRadius: 10, padding: '0 12px', height: 36 }}>
-              <Search size={14} color="#2a3d52" strokeWidth={1.8} />
+            <div style={{ flex: 1, maxWidth: 400, display: 'flex', alignItems: 'center', gap: 8, background: '#F7F8FA', border: '1px solid #E8EAED', borderRadius: 10, padding: '0 12px', height: 36 }}>
+              <Search size={14} color="#94A3B8" strokeWidth={1.8} />
               <input
                 value={searchVal}
                 onChange={e => setSearchVal(e.target.value)}
                 placeholder="Search…"
-                style={{ flex: 1, background: 'none', border: 'none', outline: 'none', fontSize: 13, color: '#eef2f7', fontFamily: 'inherit' }}
+                style={{ flex: 1, background: 'none', border: 'none', outline: 'none', fontSize: 13, color: '#0F172A', fontFamily: 'inherit' }}
               />
             </div>
 
             <div style={{ flex: 1 }} />
 
             {/* Bell */}
-            <button style={{ background: 'none', border: 'none', color: '#45607a', cursor: 'pointer', padding: 6, display: 'flex', borderRadius: 8, transition: 'color 0.15s' }}
-              onMouseEnter={e => e.currentTarget.style.color = '#8fa3bd'}
-              onMouseLeave={e => e.currentTarget.style.color = '#45607a'}
+            <button style={{ background: 'none', border: 'none', color: '#64748B', cursor: 'pointer', padding: 6, display: 'flex', borderRadius: 8, transition: 'color 0.15s' }}
+              onMouseEnter={e => e.currentTarget.style.color = '#64748B'}
+              onMouseLeave={e => e.currentTarget.style.color = '#64748B'}
             >
               <Bell size={17} strokeWidth={1.8} />
             </button>
 
             {/* User pill */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'rgba(233,186,76,0.06)', border: '1px solid rgba(233,186,76,0.15)', borderRadius: 20, padding: '5px 12px 5px 5px', cursor: 'default' }}>
-              <div style={{ width: 26, height: 26, borderRadius: '50%', background: 'linear-gradient(135deg,#1e3a5f,#0f2040)', border: '1px solid rgba(233,186,76,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, fontWeight: 700, color: '#e9ba4c', flexShrink: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'rgba(79,70,229,0.06)', border: '1px solid rgba(79,70,229,0.15)', borderRadius: 20, padding: '5px 12px 5px 5px', cursor: 'default' }}>
+              <div style={{ width: 26, height: 26, borderRadius: '50%', background: 'rgba(79,70,229,0.1)', border: '1px solid rgba(79,70,229,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, fontWeight: 700, color: '#4F46E5', flexShrink: 0 }}>
                 {(user?.full_name || 'A')[0].toUpperCase()}
               </div>
-              {!isMobile && <span style={{ fontSize: 13, color: '#e9ba4c', fontWeight: 600 }}>{user?.full_name?.split(' ')[0]}</span>}
+              {!isMobile && <span style={{ fontSize: 13, color: '#4F46E5', fontWeight: 600 }}>{user?.full_name?.split(' ')[0]}</span>}
             </div>
           </header>
 

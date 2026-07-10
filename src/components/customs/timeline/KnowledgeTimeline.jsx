@@ -2,14 +2,14 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { Activity, Plus, Edit2, CheckCircle, XCircle, Star, ThumbsUp, ThumbsDown, Upload, RefreshCw, Search, X, ChevronDown } from 'lucide-react'
 
 const C = {
-  bg: '#06090f', panel: 'rgba(10,18,32,0.85)', border: 'rgba(30,58,95,0.55)',
-  gold: '#e9ba4c', blue: '#60a5fa', green: '#4ade80', red: '#f87171',
-  muted: '#45607a', text: '#eef2f7', sub: '#8fa3bd',
+  bg: '#F7F8FA', panel: '#FFFFFF', border: '#E8EAED',
+  gold: '#4F46E5', blue: '#3B82F6', green: '#10B981', red: '#EF4444',
+  muted: '#94A3B8', text: '#0F172A', sub: '#64748B',
 }
-const card    = { background: 'rgba(10,18,32,0.85)', border: '1px solid rgba(30,58,95,0.55)', borderRadius: 14, padding: 20 }
-const inp     = { background: 'rgba(6,9,15,0.7)', border: '1px solid rgba(30,58,95,0.55)', borderRadius: 9, padding: '9px 13px', fontSize: 13, color: '#eef2f7', outline: 'none', width: '100%', boxSizing: 'border-box', fontFamily: 'inherit' }
-const btnGold = { background: 'linear-gradient(135deg,#e9ba4c,#c8921a)', border: 'none', borderRadius: 9, padding: '8px 18px', fontSize: 12, fontWeight: 700, color: '#06090f', cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 6 }
-const btnSec  = { background: 'rgba(10,18,32,0.85)', border: '1px solid rgba(30,58,95,0.55)', borderRadius: 9, padding: '7px 14px', fontSize: 12, fontWeight: 600, color: '#8fa3bd', cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 5 }
+const card    = { background: '#FFFFFF', border: '1px solid #E8EAED', borderRadius: 14, padding: 20, boxShadow: '0 2px 8px rgba(15,23,42,0.04)' }
+const inp     = { background: '#FFFFFF', border: '1px solid #E8EAED', borderRadius: 9, padding: '9px 13px', fontSize: 13, color: '#0F172A', outline: 'none', width: '100%', boxSizing: 'border-box', fontFamily: 'inherit' }
+const btnGold = { background: 'linear-gradient(135deg,#4F46E5,#7C3AED)', border: 'none', borderRadius: 9, padding: '8px 18px', fontSize: 12, fontWeight: 700, color: '#fff', cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 6 }
+const btnSec  = { background: '#FFFFFF', border: '1px solid #E8EAED', borderRadius: 9, padding: '7px 14px', fontSize: 12, fontWeight: 600, color: '#64748B', cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 5 }
 
 function authHeaders() {
   const t = localStorage.getItem('lunarae_auth_token')
@@ -32,12 +32,12 @@ function timeAgo(dateStr) {
 }
 
 const CATEGORY_COLOR = {
-  tariff:    '#e9ba4c',
-  si:        '#60a5fa',
-  learning:  '#4ade80',
-  knowledge: '#a78bfa',
-  cbca:      '#fb923c',
-  licence:   '#f472b6',
+  tariff:    '#4F46E5',
+  si:        '#3B82F6',
+  learning:  '#10B981',
+  knowledge: '#8B5CF6',
+  cbca:      '#F97316',
+  licence:   '#EC4899',
 }
 
 const EVENT_ICON = {
@@ -104,9 +104,9 @@ export default function KnowledgeTimeline() {
   }
 
   return (
-    <div style={{ color: C.text, fontFamily: "'DM Sans', -apple-system, sans-serif" }}>
+    <div style={{ color: C.text, fontFamily: "'Inter', -apple-system, sans-serif" }}>
       {toast && (
-        <div style={{ position: 'fixed', top: 20, right: 20, zIndex: 999, background: toast.err ? 'rgba(248,113,113,0.15)' : 'rgba(74,222,128,0.12)', border: `1px solid ${toast.err ? C.red : C.green}`, borderRadius: 10, padding: '10px 18px', fontSize: 13, color: toast.err ? C.red : C.green }}>
+        <div style={{ position: 'fixed', top: 20, right: 20, zIndex: 999, background: toast.err ? 'rgba(239,68,68,0.07)' : 'rgba(16,185,129,0.08)', border: `1px solid ${toast.err ? C.red : C.green}`, borderRadius: 10, padding: '10px 18px', fontSize: 13, color: toast.err ? C.red : C.green }}>
           {toast.msg}
         </div>
       )}
@@ -123,12 +123,12 @@ export default function KnowledgeTimeline() {
       {/* Filter bar */}
       <div style={{ display: 'flex', gap: 10, marginBottom: 20, flexWrap: 'wrap', alignItems: 'center' }}>
         {/* Period buttons */}
-        <div style={{ display: 'flex', background: 'rgba(6,9,15,0.7)', border: '1px solid rgba(30,58,95,0.55)', borderRadius: 9, overflow: 'hidden' }}>
+        <div style={{ display: 'flex', background: '#FFFFFF', border: '1px solid #E8EAED', borderRadius: 9, overflow: 'hidden' }}>
           {PERIODS.map((p, i) => (
             <button key={p} onClick={() => setPeriod(p)} style={{
-              background: period === p ? 'rgba(233,186,76,0.15)' : 'transparent',
+              background: period === p ? 'rgba(79,70,229,0.07)' : 'transparent',
               border: 'none',
-              borderRight: i < PERIODS.length - 1 ? '1px solid rgba(30,58,95,0.4)' : 'none',
+              borderRight: i < PERIODS.length - 1 ? '1px solid #E8EAED' : 'none',
               padding: '7px 14px',
               fontSize: 12,
               fontWeight: period === p ? 700 : 500,
@@ -149,7 +149,7 @@ export default function KnowledgeTimeline() {
         </div>
 
         {/* Actor search */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'rgba(6,9,15,0.7)', border: '1px solid rgba(30,58,95,0.55)', borderRadius: 9, padding: '0 12px', height: 38, minWidth: 200 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: '#FFFFFF', border: '1px solid #E8EAED', borderRadius: 9, padding: '0 12px', height: 38, minWidth: 200 }}>
           <Search size={12} color={C.muted} />
           <input
             value={actor}
@@ -178,7 +178,7 @@ export default function KnowledgeTimeline() {
       ) : (
         <div style={{ position: 'relative' }}>
           {/* Vertical connector line */}
-          <div style={{ position: 'absolute', left: 19, top: 14, bottom: 14, width: 2, background: 'rgba(30,58,95,0.4)', borderRadius: 2 }} />
+          <div style={{ position: 'absolute', left: 19, top: 14, bottom: 14, width: 2, background: '#E8EAED', borderRadius: 2 }} />
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingLeft: 52 }}>
             {events.map((ev, i) => {
@@ -189,8 +189,8 @@ export default function KnowledgeTimeline() {
                   key={ev.id || i}
                   style={{
                     position: 'relative',
-                    background: 'rgba(10,18,32,0.85)',
-                    border: `1px solid rgba(30,58,95,0.55)`,
+                    background: '#FFFFFF',
+                    border: '1px solid #E8EAED',
                     borderLeft: `3px solid ${catColor}`,
                     borderRadius: 12,
                     padding: '14px 18px',
@@ -199,7 +199,7 @@ export default function KnowledgeTimeline() {
                   }}
                   onMouseEnter={e => {
                     e.currentTarget.style.transform = 'translateY(-1px)'
-                    e.currentTarget.style.boxShadow = '0 4px 20px rgba(0,0,0,0.3)'
+                    e.currentTarget.style.boxShadow = '0 4px 20px rgba(15,23,42,0.08)'
                   }}
                   onMouseLeave={e => {
                     e.currentTarget.style.transform = 'translateY(0)'
@@ -227,7 +227,7 @@ export default function KnowledgeTimeline() {
                         }}>{ev.category}</span>
                         <span style={{
                           fontSize: 10, fontWeight: 500, padding: '1px 7px', borderRadius: 4,
-                          background: 'rgba(30,58,95,0.4)', color: C.sub,
+                          background: 'rgba(100,116,139,0.1)', color: C.sub,
                         }}>{ev.event_type}</span>
                       </div>
                       {ev.detail && (

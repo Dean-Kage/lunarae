@@ -468,6 +468,7 @@ a { text-decoration: none; color: inherit; }
   cursor: pointer;
   border-bottom: 1px solid var(--border-gold);
   margin-bottom: 8px;
+  -webkit-user-select: none;
   user-select: none;
 }
 .sidebar-logo-mark {

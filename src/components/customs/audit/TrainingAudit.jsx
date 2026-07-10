@@ -2,12 +2,12 @@ import { useState, useEffect, useCallback } from 'react'
 import { BarChart2, RefreshCw, Users, TrendingUp } from 'lucide-react'
 
 const C = {
-  bg: '#06090f', panel: 'rgba(10,18,32,0.85)', border: 'rgba(30,58,95,0.55)',
-  gold: '#e9ba4c', blue: '#60a5fa', green: '#4ade80', red: '#f87171',
-  muted: '#45607a', text: '#eef2f7', sub: '#8fa3bd',
+  bg: '#F7F8FA', panel: '#FFFFFF', border: '#E8EAED',
+  gold: '#4F46E5', blue: '#3B82F6', green: '#10B981', red: '#EF4444',
+  muted: '#94A3B8', text: '#0F172A', sub: '#64748B',
 }
-const card = { background: C.panel, border: `1px solid ${C.border}`, borderRadius: 14, padding: 20 }
-const btnSec = { background: C.panel, border: `1px solid ${C.border}`, borderRadius: 9, padding: '7px 14px', fontSize: 12, fontWeight: 600, color: C.sub, cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 5 }
+const card = { background: '#FFFFFF', border: '1px solid #E8EAED', borderRadius: 14, padding: 20, boxShadow: '0 2px 8px rgba(15,23,42,0.04)' }
+const btnSec = { background: '#FFFFFF', border: '1px solid #E8EAED', borderRadius: 9, padding: '7px 14px', fontSize: 12, fontWeight: 600, color: C.sub, cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 5 }
 
 function authHeaders() {
   const t = localStorage.getItem('lunarae_auth_token')
@@ -38,8 +38,8 @@ function MiniBar({ label, count, max, color }) {
         <span><code style={{ color: C.gold, fontSize: 11 }}>{label}</code></span>
         <span style={{ color: C.text, fontWeight: 600 }}>{count}</span>
       </div>
-      <div style={{ height: 5, background: 'rgba(30,45,71,0.9)', borderRadius: 3, overflow: 'hidden' }}>
-        <div style={{ height: '100%', width: `${pct}%`, background: color || 'linear-gradient(90deg,#e9ba4c,#c8921a)', borderRadius: 3, transition: 'width 0.5s ease' }} />
+      <div style={{ height: 5, background: '#E8EAED', borderRadius: 3, overflow: 'hidden' }}>
+        <div style={{ height: '100%', width: `${pct}%`, background: color || 'linear-gradient(90deg,#4F46E5,#7C3AED)', borderRadius: 3, transition: 'width 0.5s ease' }} />
       </div>
     </div>
   )
@@ -57,7 +57,7 @@ function GrowthChart({ data, period }) {
           const h = Math.round(((d.count || 0) / max) * 80)
           return (
             <div key={i} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }} title={`${d.label}: ${d.count}`}>
-              <div style={{ width: barW, height: h || 2, background: 'linear-gradient(180deg,#e9ba4c,#c8921a)', borderRadius: '3px 3px 0 0', minHeight: 2 }} />
+              <div style={{ width: barW, height: h || 2, background: 'linear-gradient(180deg,#4F46E5,#7C3AED)', borderRadius: '3px 3px 0 0', minHeight: 2 }} />
               {data.length <= 30 && <div style={{ fontSize: 9, color: C.muted, transform: 'rotate(-45deg)', transformOrigin: 'top left', whiteSpace: 'nowrap', marginTop: 2 }}>{d.label}</div>}
             </div>
           )
@@ -93,7 +93,7 @@ function ConfidenceDistribution({ data }) {
               <span style={{ color: C.sub }}>{t.label}</span>
               <span style={{ color: C.text, fontWeight: 600 }}>{v}</span>
             </div>
-            <div style={{ height: 6, background: 'rgba(30,45,71,0.9)', borderRadius: 3, overflow: 'hidden' }}>
+            <div style={{ height: 6, background: '#E8EAED', borderRadius: 3, overflow: 'hidden' }}>
               <div style={{ height: '100%', width: `${Math.round((v / maxVal) * 100)}%`, background: t.color, borderRadius: 3, transition: 'width 0.5s ease' }} />
             </div>
           </div>
@@ -167,9 +167,9 @@ export default function TrainingAudit() {
   const accColor = pct => pct >= 90 ? C.green : pct >= 70 ? C.gold : C.red
 
   return (
-    <div style={{ color: C.text, fontFamily: "'DM Sans', sans-serif" }}>
+    <div style={{ color: C.text, fontFamily: "'Inter', sans-serif" }}>
       {toast && (
-        <div style={{ position: 'fixed', top: 20, right: 20, zIndex: 999, background: toast.err ? 'rgba(248,113,113,0.15)' : 'rgba(74,222,128,0.12)', border: `1px solid ${toast.err ? C.red : C.green}`, borderRadius: 10, padding: '10px 18px', fontSize: 13, color: toast.err ? C.red : C.green }}>{toast.msg}</div>
+        <div style={{ position: 'fixed', top: 20, right: 20, zIndex: 999, background: toast.err ? 'rgba(239,68,68,0.07)' : 'rgba(16,185,129,0.08)', border: `1px solid ${toast.err ? C.red : C.green}`, borderRadius: 10, padding: '10px 18px', fontSize: 13, color: toast.err ? C.red : C.green }}>{toast.msg}</div>
       )}
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 20 }}>
@@ -195,8 +195,8 @@ export default function TrainingAudit() {
           <div style={{ display: 'flex', gap: 6 }}>
             {[['30d', '30 Days'], ['90d', '90 Days'], ['12m', '12 Months']].map(([k, l]) => (
               <button key={k} onClick={() => setPeriod(k)} style={{
-                background: period === k ? 'rgba(233,186,76,0.12)' : 'transparent',
-                border: `1px solid ${period === k ? 'rgba(233,186,76,0.3)' : C.border}`,
+                background: period === k ? 'rgba(79,70,229,0.07)' : 'transparent',
+                border: `1px solid ${period === k ? 'rgba(79,70,229,0.2)' : C.border}`,
                 borderRadius: 7, padding: '5px 12px', fontSize: 11, fontWeight: period === k ? 700 : 400,
                 color: period === k ? C.gold : C.sub, cursor: 'pointer', fontFamily: 'inherit',
               }}>{l}</button>
@@ -214,7 +214,7 @@ export default function TrainingAudit() {
           {corrections.length > 0 && (() => {
             const maxC = Math.max(...corrections.map(c => c.correction_count || 0), 1)
             return corrections.map((c, i) => (
-              <MiniBar key={i} label={c.hs_code || '—'} count={c.correction_count || 0} max={maxC} color={i < 3 ? 'linear-gradient(90deg,#f87171,#ef4444)' : 'linear-gradient(90deg,#e9ba4c,#c8921a)'} />
+              <MiniBar key={i} label={c.hs_code || '—'} count={c.correction_count || 0} max={maxC} color={i < 3 ? 'linear-gradient(90deg,#f87171,#ef4444)' : 'linear-gradient(90deg,#4F46E5,#7C3AED)'} />
             ))
           })()}
         </div>
@@ -255,7 +255,7 @@ export default function TrainingAudit() {
               {reviewers.map((r, i) => {
                 const rate = r.review_count > 0 ? Math.round((r.approved / r.review_count) * 100) : 0
                 return (
-                  <tr key={i} style={{ borderBottom: `1px solid rgba(30,58,95,0.2)` }}>
+                  <tr key={i} style={{ borderBottom: '1px solid #F1F3F7' }}>
                     <td style={{ padding: '8px 10px', color: C.text, fontWeight: 500 }}>{r.reviewer}</td>
                     <td style={{ padding: '8px 10px', color: C.blue }}>{r.review_count}</td>
                     <td style={{ padding: '8px 10px', color: C.green }}>{r.approved}</td>

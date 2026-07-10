@@ -1,7 +1,7 @@
 import { Shield, Hash, AlertTriangle, FileCheck, BarChart2 } from 'lucide-react'
 
-const C = { gold:'#e9ba4c', green:'#4ade80', red:'#f87171', blue:'#60a5fa', purple:'#a78bfa', orange:'#f97316', sub:'#8fa3bd', muted:'#45607a', dim:'#2a3d52', text:'#eef2f7', border:'rgba(30,58,95,0.55)' }
-const cardStyle = { background:'rgba(10,18,32,0.85)', border:`1px solid ${C.border}`, borderRadius:16, overflow:'hidden' }
+const C = { gold:'#4F46E5', green:'#10B981', red:'#EF4444', blue:'#3B82F6', purple:'#7C3AED', orange:'#F97316', sub:'#64748B', muted:'#94A3B8', dim:'#94A3B8', text:'#0F172A', border:'#E8EAED' }
+const cardStyle = { background:'#FFFFFF', border:`1px solid ${C.border}`, borderRadius:16, overflow:'hidden', boxShadow:'0 2px 8px rgba(15,23,42,0.04)' }
 
 function fmt(n){ return Number(n||0).toLocaleString() }
 
@@ -13,7 +13,7 @@ function PctBar({ label, pct, color }) {
         <span style={{ fontSize:12, color:C.sub }}>{label}</span>
         <span style={{ fontSize:13, fontWeight:800, color, letterSpacing:'-0.02em' }}>{p.toFixed(1)}%</span>
       </div>
-      <div style={{ height:6, borderRadius:3, background:'rgba(255,255,255,0.06)' }}>
+      <div style={{ height:6, borderRadius:3, background:'#E8EAED' }}>
         <div style={{ height:'100%', borderRadius:3, width:`${p}%`, background:`linear-gradient(to right,${color}88,${color})`, transition:'width .5s' }} />
       </div>
     </div>
@@ -36,13 +36,13 @@ export default function CustomsWidget({ data }) {
   return (
     <div style={cardStyle}>
       {/* Header */}
-      <div style={{ padding:'16px 22px 12px', borderBottom:`1px solid rgba(30,58,95,0.35)`, display:'flex', alignItems:'center', gap:9 }}>
+      <div style={{ padding:'16px 22px 12px', borderBottom:`1px solid ${C.border}`, display:'flex', alignItems:'center', gap:9 }}>
         <Shield size={15} color={C.muted} strokeWidth={1.8} />
         <span style={{ fontSize:14, fontWeight:700, color:C.text }}>Customs Intelligence</span>
       </div>
 
       {/* Classification stats */}
-      <div style={{ padding:'16px 20px', borderBottom:`1px solid rgba(30,58,95,0.25)` }}>
+      <div style={{ padding:'16px 20px', borderBottom:`1px solid #F1F3F7` }}>
         <div style={{ fontSize:10, color:C.muted, textTransform:'uppercase', letterSpacing:'0.08em', marginBottom:12 }}>Classification Reviews</div>
         <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(90px,1fr))', gap:8, marginBottom:12 }}>
           <StatChip label="Total"        value={fmt(reviews.total)}        color={C.blue}   />
@@ -57,9 +57,9 @@ export default function CustomsWidget({ data }) {
 
       {/* Shadow mode accuracy */}
       {shadow.total > 0 && (
-        <div style={{ padding:'16px 20px', borderBottom:`1px solid rgba(30,58,95,0.25)` }}>
+        <div style={{ padding:'16px 20px', borderBottom:`1px solid #F1F3F7` }}>
           <div style={{ fontSize:10, color:C.muted, textTransform:'uppercase', letterSpacing:'0.08em', marginBottom:4 }}>Shadow Mode Accuracy</div>
-          <div style={{ fontSize:10, color:C.dim, marginBottom:12 }}>{fmt(shadow.total)} comparisons</div>
+          <div style={{ fontSize:10, color:C.muted, marginBottom:12 }}>{fmt(shadow.total)} comparisons</div>
           <PctBar label="HS Code Match"  pct={shadow.hs_match_pct}   color={shadow.hs_match_pct>=85?C.green:C.gold}   />
           <PctBar label="Duty Match"     pct={shadow.duty_match_pct} color={shadow.duty_match_pct>=85?C.green:C.gold} />
           <PctBar label="CBCA Match"     pct={shadow.cbca_match_pct} color={shadow.cbca_match_pct>=85?C.green:C.gold} />
@@ -67,8 +67,8 @@ export default function CustomsWidget({ data }) {
       )}
 
       {/* CBCA + Licence */}
-      <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', borderBottom:`1px solid rgba(30,58,95,0.25)` }}>
-        <div style={{ padding:'14px 18px', borderRight:`1px solid rgba(30,58,95,0.22)`, textAlign:'center' }}>
+      <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', borderBottom:`1px solid #F1F3F7` }}>
+        <div style={{ padding:'14px 18px', borderRight:`1px solid #F1F3F7`, textAlign:'center' }}>
           <div style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:5, marginBottom:6 }}>
             <AlertTriangle size={12} color={C.orange} strokeWidth={2} />
             <span style={{ fontSize:10, color:C.muted, textTransform:'uppercase', letterSpacing:'0.07em' }}>CBCA Triggers</span>
@@ -85,18 +85,18 @@ export default function CustomsWidget({ data }) {
       </div>
 
       {/* Top HS codes */}
-      <div style={{ padding:'14px 20px', borderBottom:recent_imports.length?`1px solid rgba(30,58,95,0.25)`:'none' }}>
+      <div style={{ padding:'14px 20px', borderBottom:recent_imports.length?`1px solid #F1F3F7`:'none' }}>
         <div style={{ fontSize:10, color:C.muted, textTransform:'uppercase', letterSpacing:'0.08em', marginBottom:10, display:'flex', alignItems:'center', gap:6 }}>
           <Hash size={10} color={C.muted} strokeWidth={2} />Top HS Codes
         </div>
         {top_hs_codes.length === 0
-          ? <div style={{ fontSize:12, color:C.dim }}>No data</div>
+          ? <div style={{ fontSize:12, color:C.muted }}>No data</div>
           : (() => {
               const maxC = Math.max(...top_hs_codes.map(h=>h.count), 1)
               return top_hs_codes.slice(0,8).map((h,i) => (
                 <div key={i} style={{ display:'flex', alignItems:'center', gap:8, marginBottom:7 }}>
                   <span style={{ fontSize:11, fontFamily:'monospace', color:C.gold, minWidth:72 }}>{h.hs_code}</span>
-                  <div style={{ flex:1, height:5, borderRadius:3, background:'rgba(255,255,255,0.06)' }}>
+                  <div style={{ flex:1, height:5, borderRadius:3, background:'#E8EAED' }}>
                     <div style={{ height:'100%', borderRadius:3, width:`${(h.count/maxC)*100}%`, background:`linear-gradient(to right,${C.gold}66,${C.gold})`, transition:'width .4s' }} />
                   </div>
                   <span style={{ fontSize:11, color:C.sub, minWidth:24, textAlign:'right' }}>{h.count}</span>
@@ -113,7 +113,7 @@ export default function CustomsWidget({ data }) {
             <BarChart2 size={10} color={C.muted} strokeWidth={2} />Recent Imports
           </div>
           {recent_imports.slice(0,5).map((r,i)=>(
-            <div key={i} style={{ fontSize:11, color:C.sub, padding:'5px 0', borderBottom:i<Math.min(recent_imports.length,5)-1?`1px solid rgba(30,58,95,0.15)`:'none', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
+            <div key={i} style={{ fontSize:11, color:C.sub, padding:'5px 0', borderBottom:i<Math.min(recent_imports.length,5)-1?`1px solid #F1F3F7`:'none', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
               {r.description}
             </div>
           ))}

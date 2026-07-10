@@ -2,16 +2,16 @@ import { useState } from 'react'
 import { ChevronDown, ChevronUp, ShieldCheck, AlertTriangle, XCircle, Info } from 'lucide-react'
 
 const C = {
-  bg:     '#06090f',
-  panel:  'rgba(10,18,32,0.85)',
-  border: 'rgba(30,58,95,0.55)',
-  gold:   '#e9ba4c',
-  green:  '#4ade80',
-  yellow: '#fbbf24',
-  red:    '#f87171',
-  muted:  '#45607a',
-  text:   '#eef2f7',
-  sub:    '#8fa3bd',
+  bg:     '#F7F8FA',
+  panel:  '#FFFFFF',
+  border: '#E8EAED',
+  gold:   '#4F46E5',
+  green:  '#10B981',
+  yellow: '#F59E0B',
+  red:    '#EF4444',
+  muted:  '#94A3B8',
+  text:   '#0F172A',
+  sub:    '#64748B',
 }
 
 const COMPONENT_LABELS = {
@@ -47,7 +47,7 @@ function ScoreArc({ score, color }) {
 
   return (
     <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} style={{ transform: 'rotate(-90deg)' }}>
-      <circle cx={cx} cy={cy} r={r} fill="none" stroke="rgba(255,255,255,0.07)" strokeWidth={8} />
+      <circle cx={cx} cy={cy} r={r} fill="none" stroke="#E8EAED" strokeWidth={8} />
       <circle
         cx={cx} cy={cy} r={r}
         fill="none"
@@ -69,7 +69,7 @@ function ComponentBar({ label, value, weight }) {
         <span style={{ fontSize: 11, color: C.sub }}>{label}</span>
         <span style={{ fontSize: 11, color, fontWeight: 600 }}>{value}%</span>
       </div>
-      <div style={{ height: 4, background: 'rgba(255,255,255,0.07)', borderRadius: 2, overflow: 'hidden' }}>
+      <div style={{ height: 4, background: '#E8EAED', borderRadius: 2, overflow: 'hidden' }}>
         <div style={{ height: '100%', width: `${value}%`, background: color, borderRadius: 2, transition: 'width 0.5s ease' }} />
       </div>
       <div style={{ fontSize: 10, color: C.muted, marginTop: 2 }}>Weight: {weight}%</div>

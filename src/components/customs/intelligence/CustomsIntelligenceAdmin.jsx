@@ -12,9 +12,9 @@ import AskLunarae          from '../assistant/AskLunarae.jsx'
 import IntelligenceHealth  from './IntelligenceHealth.jsx'
 
 const C = {
-  bg: '#06090f', panel: 'rgba(10,18,32,0.85)', border: 'rgba(30,58,95,0.55)',
-  gold: '#e9ba4c', blue: '#60a5fa', green: '#4ade80', red: '#f87171',
-  muted: '#45607a', text: '#eef2f7', sub: '#8fa3bd',
+  bg: '#F7F8FA', panel: '#FFFFFF', border: '#E8EAED',
+  gold: '#4F46E5', blue: '#3B82F6', green: '#10B981', red: '#EF4444',
+  muted: '#94A3B8', text: '#0F172A', sub: '#64748B',
 }
 
 function authHeaders() {
@@ -45,7 +45,7 @@ const NAV = [
 
 function KpiCard({ label, value, color }) {
   return (
-    <div style={{ background: C.panel, border: `1px solid ${C.border}`, borderRadius: 14, padding: '18px 22px', flex: '1 1 160px', minWidth: 150 }}>
+    <div style={{ background: '#FFFFFF', border: '1px solid #E8EAED', borderRadius: 14, padding: '18px 22px', flex: '1 1 160px', minWidth: 150, boxShadow: '0 2px 8px rgba(15,23,42,0.04)' }}>
       <div style={{ fontSize: 11, color: C.sub, marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.08em' }}>{label}</div>
       <div style={{ fontSize: 28, fontWeight: 800, color: color || C.gold }}>{value ?? '—'}</div>
     </div>
@@ -91,10 +91,9 @@ function OverviewSection() {
 
 export default function CustomsIntelligenceAdmin() {
   const [active, setActive] = useState('overview')
-  const nav = NAV.find(n => n.id === active)
 
   return (
-    <div style={{ display: 'flex', gap: 0, minHeight: '100%', fontFamily: "'DM Sans', -apple-system, sans-serif" }}>
+    <div style={{ display: 'flex', gap: 0, minHeight: '100%', fontFamily: "'Inter', -apple-system, sans-serif" }}>
       {/* Left nav */}
       <aside style={{ width: 200, flexShrink: 0, borderRight: `1px solid ${C.border}`, paddingTop: 4, paddingBottom: 24 }}>
         <div style={{ fontSize: 10, color: C.muted, textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 700, padding: '8px 14px 10px' }}>Intelligence</div>
@@ -103,13 +102,13 @@ export default function CustomsIntelligenceAdmin() {
           return (
             <button key={n.id} onClick={() => setActive(n.id)} style={{
               display: 'flex', alignItems: 'center', gap: 9, width: '100%',
-              background: on ? 'rgba(233,186,76,0.08)' : 'transparent',
-              border: `1px solid ${on ? 'rgba(233,186,76,0.2)' : 'transparent'}`,
+              background: on ? 'rgba(79,70,229,0.07)' : 'transparent',
+              border: `1px solid ${on ? 'rgba(79,70,229,0.2)' : 'transparent'}`,
               borderRadius: 9, padding: '8px 12px', marginBottom: 2, cursor: 'pointer',
               color: on ? C.gold : C.sub, fontSize: 13, fontWeight: on ? 700 : 400,
               textAlign: 'left', transition: 'all 0.12s',
             }}
-              onMouseEnter={e => { if (!on) e.currentTarget.style.background = 'rgba(255,255,255,0.03)' }}
+              onMouseEnter={e => { if (!on) e.currentTarget.style.background = '#F7F8FA' }}
               onMouseLeave={e => { if (!on) e.currentTarget.style.background = 'transparent' }}
             >
               <n.Icon size={14} strokeWidth={on ? 2 : 1.6} style={{ flexShrink: 0 }} />

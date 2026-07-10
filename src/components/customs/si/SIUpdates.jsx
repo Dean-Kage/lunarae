@@ -2,16 +2,16 @@ import { useState, useEffect, useCallback } from 'react'
 import { FileText, Plus, X, CheckCircle, RefreshCw, Trash2, AlertTriangle, TrendingUp, GitMerge } from 'lucide-react'
 
 const C = {
-  bg: '#06090f', panel: 'rgba(10,18,32,0.85)', border: 'rgba(30,58,95,0.55)',
-  gold: '#e9ba4c', blue: '#60a5fa', green: '#4ade80', red: '#f87171',
-  muted: '#45607a', text: '#eef2f7', sub: '#8fa3bd',
+  bg: '#F7F8FA', panel: '#FFFFFF', border: '#E8EAED',
+  gold: '#4F46E5', blue: '#3B82F6', green: '#10B981', red: '#EF4444',
+  muted: '#94A3B8', text: '#0F172A', sub: '#64748B',
 }
-const card    = { background: C.panel, border: `1px solid ${C.border}`, borderRadius: 14, padding: 20 }
-const inp     = { background: 'rgba(6,9,15,0.7)', border: `1px solid ${C.border}`, borderRadius: 9, padding: '9px 13px', fontSize: 13, color: C.text, outline: 'none', width: '100%', boxSizing: 'border-box', fontFamily: 'inherit' }
-const btnGold = { background: 'linear-gradient(135deg,#e9ba4c,#c8921a)', border: 'none', borderRadius: 9, padding: '8px 18px', fontSize: 12, fontWeight: 700, color: '#06090f', cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 6 }
-const btnSec  = { background: C.panel, border: `1px solid ${C.border}`, borderRadius: 9, padding: '7px 14px', fontSize: 12, fontWeight: 600, color: C.sub, cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 5 }
-const btnGreen = { background: 'rgba(74,222,128,0.1)', border: '1px solid rgba(74,222,128,0.3)', borderRadius: 9, padding: '7px 14px', fontSize: 12, fontWeight: 600, color: C.green, cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 5 }
-const btnDanger = { background: 'rgba(248,113,113,0.08)', border: '1px solid rgba(248,113,113,0.25)', borderRadius: 9, padding: '7px 14px', fontSize: 12, fontWeight: 600, color: C.red, cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 5 }
+const card    = { background: '#FFFFFF', border: '1px solid #E8EAED', borderRadius: 14, padding: 20, boxShadow: '0 2px 8px rgba(15,23,42,0.04)' }
+const inp     = { background: '#FFFFFF', border: '1px solid #E8EAED', borderRadius: 9, padding: '9px 13px', fontSize: 13, color: C.text, outline: 'none', width: '100%', boxSizing: 'border-box', fontFamily: 'inherit' }
+const btnGold = { background: 'linear-gradient(135deg,#4F46E5,#7C3AED)', border: 'none', borderRadius: 9, padding: '8px 18px', fontSize: 12, fontWeight: 700, color: '#fff', cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 6 }
+const btnSec  = { background: '#FFFFFF', border: '1px solid #E8EAED', borderRadius: 9, padding: '7px 14px', fontSize: 12, fontWeight: 600, color: C.sub, cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 5 }
+const btnGreen = { background: 'rgba(16,185,129,0.08)', border: '1px solid rgba(16,185,129,0.2)', borderRadius: 9, padding: '7px 14px', fontSize: 12, fontWeight: 600, color: C.green, cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 5 }
+const btnDanger = { background: 'rgba(239,68,68,0.07)', border: '1px solid rgba(239,68,68,0.2)', borderRadius: 9, padding: '7px 14px', fontSize: 12, fontWeight: 600, color: C.red, cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 5 }
 
 const ST_COLOR = { draft: C.blue, published: C.green, expired: C.red, pending_review: C.gold, superseded: C.muted, archived: C.muted }
 
@@ -28,7 +28,7 @@ async function apiFetch(path, opts = {}) {
 
 function Modal({ title, onClose, children }) {
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 900, background: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }} onClick={onClose}>
+    <div style={{ position: 'fixed', inset: 0, zIndex: 900, background: 'rgba(15,23,42,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }} onClick={onClose}>
       <div style={{ ...card, maxWidth: 520, width: '100%', maxHeight: '85vh', overflowY: 'auto' }} onClick={e => e.stopPropagation()}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 }}>
           <div style={{ fontSize: 15, fontWeight: 700, color: C.text }}>{title}</div>
@@ -142,9 +142,9 @@ export default function SIUpdates() {
   }
 
   return (
-    <div style={{ color: C.text, fontFamily: "'DM Sans', sans-serif" }}>
+    <div style={{ color: C.text, fontFamily: "'Inter', sans-serif" }}>
       {toast && (
-        <div style={{ position: 'fixed', top: 20, right: 20, zIndex: 999, background: toast.err ? 'rgba(248,113,113,0.15)' : 'rgba(74,222,128,0.12)', border: `1px solid ${toast.err ? C.red : C.green}`, borderRadius: 10, padding: '10px 18px', fontSize: 13, color: toast.err ? C.red : C.green }}>{toast.msg}</div>
+        <div style={{ position: 'fixed', top: 20, right: 20, zIndex: 999, background: toast.err ? 'rgba(239,68,68,0.07)' : 'rgba(16,185,129,0.08)', border: `1px solid ${toast.err ? C.red : C.green}`, borderRadius: 10, padding: '10px 18px', fontSize: 13, color: toast.err ? C.red : C.green }}>{toast.msg}</div>
       )}
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
@@ -174,8 +174,8 @@ export default function SIUpdates() {
           {sis.map(si => (
             <div key={si.id} onClick={() => selectSI(si)} style={{
               padding: '10px 12px', borderRadius: 9, cursor: 'pointer', marginBottom: 4,
-              background: selected?.id === si.id ? 'rgba(233,186,76,0.08)' : 'transparent',
-              border: `1px solid ${selected?.id === si.id ? 'rgba(233,186,76,0.2)' : 'transparent'}`,
+              background: selected?.id === si.id ? 'rgba(79,70,229,0.06)' : 'transparent',
+              border: `1px solid ${selected?.id === si.id ? 'rgba(79,70,229,0.15)' : 'transparent'}`,
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
                 <span style={{ fontSize: 11, fontWeight: 600, color: ST_COLOR[si.status] || C.sub, background: `${ST_COLOR[si.status] || C.sub}22`, borderRadius: 5, padding: '1px 7px' }}>{si.status}</span>
@@ -230,7 +230,7 @@ export default function SIUpdates() {
                     ['Licence Changes', impact.licence_changes, '#a78bfa'],
                     ['Affected BOEs', impact.affected_boes, C.text],
                   ].map(([l, v, col]) => (
-                    <div key={l} style={{ background: 'rgba(6,9,15,0.5)', border: `1px solid ${C.border}`, borderRadius: 10, padding: '10px 16px', minWidth: 110 }}>
+                    <div key={l} style={{ background: '#F7F8FA', border: `1px solid ${C.border}`, borderRadius: 10, padding: '10px 16px', minWidth: 110 }}>
                       <div style={{ fontSize: 10, color: C.sub, marginBottom: 4, textTransform: 'uppercase', letterSpacing: '0.06em' }}>{l}</div>
                       <div style={{ fontSize: 22, fontWeight: 800, color: col }}>{v ?? 0}</div>
                     </div>
@@ -254,7 +254,7 @@ export default function SIUpdates() {
                 )}
                 <tbody>
                   {changes.map(c => (
-                    <tr key={c.id} style={{ borderBottom: `1px solid rgba(30,58,95,0.2)` }}>
+                    <tr key={c.id} style={{ borderBottom: '1px solid #F1F3F7' }}>
                       <td style={{ padding: '8px 10px' }}><code style={{ color: C.gold }}>{c.hs_code}</code></td>
                       <td style={{ padding: '8px 10px', color: C.red }}>{c.old_duty}%</td>
                       <td style={{ padding: '8px 10px', color: C.green }}>{c.new_duty}%</td>

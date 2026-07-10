@@ -10,7 +10,7 @@ function authHdr() {
 
 export default function ActivityExportButton({ filters = {} }) {
   const [open,    setOpen]    = useState(false)
-  const [loading, setLoading] = useState(null) // 'csv' | 'json' | null
+  const [loading, setLoading] = useState(null)
 
   async function doExport(format) {
     setOpen(false)
@@ -45,17 +45,17 @@ export default function ActivityExportButton({ filters = {} }) {
         disabled={busy}
         style={{
           display: 'inline-flex', alignItems: 'center', gap: 6,
-          background: 'rgba(10,18,32,0.8)',
-          border: '1px solid rgba(30,58,95,0.6)',
+          background: '#FFFFFF',
+          border: '1px solid #E8EAED',
           borderRadius: 10, padding: '8px 14px',
           fontSize: 12, fontWeight: 600,
-          color: busy ? '#2a3d52' : '#8fa3bd',
+          color: busy ? '#CBD5E1' : '#64748B',
           cursor: busy ? 'not-allowed' : 'pointer',
           fontFamily: 'inherit', transition: 'all 0.15s',
           minHeight: 36,
         }}
-        onMouseEnter={e => { if (!busy) e.currentTarget.style.borderColor = 'rgba(233,186,76,0.4)' }}
-        onMouseLeave={e => { e.currentTarget.style.borderColor = 'rgba(30,58,95,0.6)' }}
+        onMouseEnter={e => { if (!busy) { e.currentTarget.style.borderColor = 'rgba(79,70,229,0.3)'; e.currentTarget.style.color = '#4F46E5' } }}
+        onMouseLeave={e => { e.currentTarget.style.borderColor = '#E8EAED'; e.currentTarget.style.color = busy ? '#CBD5E1' : '#64748B' }}
       >
         <Download size={13} strokeWidth={1.8} />
         {loading ? `Exporting ${loading.toUpperCase()}…` : 'Export'}
@@ -70,10 +70,9 @@ export default function ActivityExportButton({ filters = {} }) {
           />
           <div style={{
             position: 'absolute', top: '100%', right: 0, marginTop: 6,
-            background: 'rgba(10,18,32,0.98)', border: '1px solid rgba(30,58,95,0.6)',
+            background: '#FFFFFF', border: '1px solid #E8EAED',
             borderRadius: 12, padding: '6px', minWidth: 148, zIndex: 999,
-            boxShadow: '0 16px 48px rgba(0,0,0,0.55)',
-            backdropFilter: 'blur(12px)',
+            boxShadow: '0 8px 24px rgba(15,23,42,0.1)',
           }}>
             {['csv', 'json'].map(fmt => (
               <button
@@ -84,15 +83,15 @@ export default function ActivityExportButton({ filters = {} }) {
                   width: '100%', padding: '9px 12px',
                   background: 'transparent', border: 'none',
                   borderRadius: 8, cursor: 'pointer',
-                  fontSize: 13, fontWeight: 500, color: '#8fa3bd',
+                  fontSize: 13, fontWeight: 500, color: '#64748B',
                   fontFamily: 'inherit', textAlign: 'left', transition: 'all 0.12s',
                 }}
-                onMouseEnter={e => { e.currentTarget.style.background = 'rgba(233,186,76,0.06)'; e.currentTarget.style.color = '#eef2f7' }}
-                onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = '#8fa3bd' }}
+                onMouseEnter={e => { e.currentTarget.style.background = '#F7F8FA'; e.currentTarget.style.color = '#0F172A' }}
+                onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = '#64748B' }}
               >
                 <Download size={13} strokeWidth={1.8} />
                 {fmt.toUpperCase()}
-                <span style={{ fontSize: 10, color: '#2a3d52', marginLeft: 'auto' }}>
+                <span style={{ fontSize: 10, color: '#94A3B8', marginLeft: 'auto' }}>
                   {fmt === 'csv' ? 'Spreadsheet' : 'Data'}
                 </span>
               </button>

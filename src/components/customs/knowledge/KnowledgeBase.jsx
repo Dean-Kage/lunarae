@@ -2,15 +2,15 @@ import { useState, useEffect, useCallback } from 'react'
 import { BookOpen, Plus, Trash2, RefreshCw, X, Search, Upload, AlertTriangle } from 'lucide-react'
 
 const C = {
-  bg: '#06090f', panel: 'rgba(10,18,32,0.85)', border: 'rgba(30,58,95,0.55)',
-  gold: '#e9ba4c', blue: '#60a5fa', green: '#4ade80', red: '#f87171',
-  muted: '#45607a', text: '#eef2f7', sub: '#8fa3bd',
+  bg: '#F7F8FA', panel: '#FFFFFF', border: '#E8EAED',
+  gold: '#4F46E5', blue: '#3B82F6', green: '#10B981', red: '#EF4444',
+  muted: '#94A3B8', text: '#0F172A', sub: '#64748B',
 }
-const card    = { background: C.panel, border: `1px solid ${C.border}`, borderRadius: 14, padding: 20 }
-const inp     = { background: 'rgba(6,9,15,0.7)', border: `1px solid ${C.border}`, borderRadius: 9, padding: '9px 13px', fontSize: 13, color: C.text, outline: 'none', width: '100%', boxSizing: 'border-box', fontFamily: 'inherit' }
-const btnGold = { background: 'linear-gradient(135deg,#e9ba4c,#c8921a)', border: 'none', borderRadius: 9, padding: '8px 18px', fontSize: 12, fontWeight: 700, color: '#06090f', cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 6 }
-const btnSec  = { background: C.panel, border: `1px solid ${C.border}`, borderRadius: 9, padding: '7px 14px', fontSize: 12, fontWeight: 600, color: C.sub, cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 5 }
-const btnDanger = { background: 'rgba(248,113,113,0.08)', border: '1px solid rgba(248,113,113,0.25)', borderRadius: 9, padding: '7px 14px', fontSize: 12, fontWeight: 600, color: C.red, cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 5 }
+const card    = { background: '#FFFFFF', border: '1px solid #E8EAED', borderRadius: 14, padding: 20, boxShadow: '0 2px 8px rgba(15,23,42,0.04)' }
+const inp     = { background: '#FFFFFF', border: '1px solid #E8EAED', borderRadius: 9, padding: '9px 13px', fontSize: 13, color: C.text, outline: 'none', width: '100%', boxSizing: 'border-box', fontFamily: 'inherit' }
+const btnGold = { background: 'linear-gradient(135deg,#4F46E5,#7C3AED)', border: 'none', borderRadius: 9, padding: '8px 18px', fontSize: 12, fontWeight: 700, color: '#fff', cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 6 }
+const btnSec  = { background: '#FFFFFF', border: '1px solid #E8EAED', borderRadius: 9, padding: '7px 14px', fontSize: 12, fontWeight: 600, color: C.sub, cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 5 }
+const btnDanger = { background: 'rgba(239,68,68,0.07)', border: '1px solid rgba(239,68,68,0.2)', borderRadius: 9, padding: '7px 14px', fontSize: 12, fontWeight: 600, color: C.red, cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 5 }
 
 const DOC_TYPES = ['Tariff Book', 'CBCA List', 'MCAZ List', 'Import Licence List', 'SI Update', 'Trade Agreement', 'Customs Handbook', 'Other']
 const TYPE_COLOR = { 'Tariff Book': C.gold, 'CBCA List': C.blue, 'MCAZ List': C.green, 'SI Update': '#a78bfa', 'Trade Agreement': '#fb923c', 'Other': C.sub }
@@ -36,7 +36,7 @@ function splitIntoChunks(text, size = 500) {
 
 function Modal({ title, onClose, children }) {
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 900, background: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }} onClick={onClose}>
+    <div style={{ position: 'fixed', inset: 0, zIndex: 900, background: 'rgba(15,23,42,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }} onClick={onClose}>
       <div style={{ ...card, maxWidth: 520, width: '100%', maxHeight: '88vh', overflowY: 'auto' }} onClick={e => e.stopPropagation()}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 }}>
           <div style={{ fontSize: 15, fontWeight: 700, color: C.text }}>{title}</div>
@@ -174,9 +174,9 @@ export default function KnowledgeBase() {
   }
 
   return (
-    <div style={{ color: C.text, fontFamily: "'DM Sans', sans-serif" }}>
+    <div style={{ color: C.text, fontFamily: "'Inter', sans-serif" }}>
       {toast && (
-        <div style={{ position: 'fixed', top: 20, right: 20, zIndex: 999, background: toast.err ? 'rgba(248,113,113,0.15)' : 'rgba(74,222,128,0.12)', border: `1px solid ${toast.err ? C.red : C.green}`, borderRadius: 10, padding: '10px 18px', fontSize: 13, color: toast.err ? C.red : C.green }}>{toast.msg}</div>
+        <div style={{ position: 'fixed', top: 20, right: 20, zIndex: 999, background: toast.err ? 'rgba(239,68,68,0.07)' : 'rgba(16,185,129,0.08)', border: `1px solid ${toast.err ? C.red : C.green}`, borderRadius: 10, padding: '10px 18px', fontSize: 13, color: toast.err ? C.red : C.green }}>{toast.msg}</div>
       )}
 
       {/* Header */}
@@ -232,13 +232,13 @@ export default function KnowledgeBase() {
           {docs.map(d => (
             <div key={d.id} onClick={() => selectDoc(d)} style={{
               padding: '10px 12px', borderRadius: 9, cursor: 'pointer', marginBottom: 4,
-              background: selected?.id === d.id ? 'rgba(233,186,76,0.08)' : 'transparent',
-              border: `1px solid ${selected?.id === d.id ? 'rgba(233,186,76,0.2)' : 'transparent'}`,
+              background: selected?.id === d.id ? 'rgba(79,70,229,0.06)' : 'transparent',
+              border: `1px solid ${selected?.id === d.id ? 'rgba(79,70,229,0.15)' : 'transparent'}`,
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 3, flexWrap: 'wrap' }}>
                 <span style={{ fontSize: 10, fontWeight: 600, color: TYPE_COLOR[d.document_type] || C.sub, background: `${TYPE_COLOR[d.document_type] || C.sub}22`, borderRadius: 4, padding: '1px 6px' }}>{d.document_type}</span>
                 {d.version_number > 1 && <span style={{ fontSize: 10, fontWeight: 700, color: C.blue, background: 'rgba(96,165,250,0.15)', borderRadius: 4, padding: '1px 6px' }}>v{d.version_number}</span>}
-                {d.is_current === 0 && <span style={{ fontSize: 10, color: C.muted, background: 'rgba(69,96,122,0.2)', borderRadius: 4, padding: '1px 6px' }}>old</span>}
+                {d.is_current === 0 && <span style={{ fontSize: 10, color: C.muted, background: 'rgba(100,116,139,0.08)', borderRadius: 4, padding: '1px 6px' }}>old</span>}
               </div>
               <div style={{ fontSize: 12, fontWeight: 600, color: d.is_current === 0 ? C.muted : C.text, lineHeight: 1.3 }}>{d.title}</div>
               <div style={{ fontSize: 11, color: C.muted, marginTop: 2 }}>{d.chunk_count || 0} chunks · {new Date(d.created_at).toLocaleDateString()}</div>
@@ -268,7 +268,7 @@ export default function KnowledgeBase() {
             <div style={{ ...card, maxHeight: 400, overflowY: 'auto' }}>
               <div style={{ fontSize: 12, fontWeight: 600, color: C.sub, marginBottom: 10 }}>Content Chunks ({chunks.length})</div>
               {chunks.map((ch, i) => (
-                <div key={ch.id} style={{ borderBottom: i < chunks.length - 1 ? `1px solid rgba(30,58,95,0.2)` : 'none', paddingBottom: 8, marginBottom: 8 }}>
+                <div key={ch.id} style={{ borderBottom: i < chunks.length - 1 ? '1px solid #F1F3F7' : 'none', paddingBottom: 8, marginBottom: 8 }}>
                   <div style={{ fontSize: 10, color: C.muted, marginBottom: 3 }}>Chunk {ch.chunk_index + 1}</div>
                   <div style={{ fontSize: 12, color: C.sub, lineHeight: 1.6 }}>{ch.chunk_text}</div>
                 </div>
@@ -301,10 +301,10 @@ export default function KnowledgeBase() {
                   <input type="file" accept=".pdf,.docx,.xlsx,.csv,.txt" onChange={e => setUploadForm(p => ({ ...p, file: e.target.files[0] }))} style={{ ...inp, cursor: 'pointer' }} required />
                 </div>
                 {uploadState.step && (
-                  <div style={{ background: 'rgba(6,9,15,0.6)', borderRadius: 10, padding: '12px 14px' }}>
+                  <div style={{ background: '#F7F8FA', borderRadius: 10, padding: '12px 14px' }}>
                     <div style={{ fontSize: 12, color: C.gold, marginBottom: 8 }}>{uploadState.step}</div>
-                    <div style={{ background: 'rgba(30,45,71,0.9)', borderRadius: 4, height: 4, overflow: 'hidden' }}>
-                      <div style={{ height: '100%', width: `${uploadState.pct}%`, background: 'linear-gradient(90deg,#e9ba4c,#c8921a)', transition: 'width 0.4s ease', borderRadius: 4 }} />
+                    <div style={{ background: '#E8EAED', borderRadius: 4, height: 4, overflow: 'hidden' }}>
+                      <div style={{ height: '100%', width: `${uploadState.pct}%`, background: 'linear-gradient(90deg,#4F46E5,#7C3AED)', transition: 'width 0.4s ease', borderRadius: 4 }} />
                     </div>
                   </div>
                 )}
@@ -322,21 +322,21 @@ export default function KnowledgeBase() {
             </form>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-              <div style={{ background: 'rgba(74,222,128,0.06)', border: '1px solid rgba(74,222,128,0.2)', borderRadius: 10, padding: '12px 14px' }}>
+              <div style={{ background: 'rgba(16,185,129,0.06)', border: '1px solid rgba(16,185,129,0.2)', borderRadius: 10, padding: '12px 14px' }}>
                 <div style={{ fontSize: 12, fontWeight: 700, color: C.green, marginBottom: 6 }}>Import Preview</div>
                 <div style={{ display: 'flex', gap: 20, fontSize: 12, color: C.sub, marginBottom: 10 }}>
                   <span><span style={{ color: C.text, fontWeight: 600 }}>{preview.chunks.length}</span> chunks will be created</span>
                   <span><span style={{ color: C.text, fontWeight: 600 }}>{preview.text.length.toLocaleString()}</span> characters extracted</span>
                 </div>
-                <div style={{ fontSize: 11, color: C.sub, background: 'rgba(6,9,15,0.5)', borderRadius: 8, padding: 10, maxHeight: 140, overflowY: 'auto', lineHeight: 1.6 }}>
+                <div style={{ fontSize: 11, color: C.sub, background: '#F7F8FA', borderRadius: 8, padding: 10, maxHeight: 140, overflowY: 'auto', lineHeight: 1.6 }}>
                   {preview.text.slice(0, 600)}{preview.text.length > 600 ? '…' : ''}
                 </div>
               </div>
               {uploadState.step && (
-                <div style={{ background: 'rgba(6,9,15,0.6)', borderRadius: 10, padding: '12px 14px' }}>
+                <div style={{ background: '#F7F8FA', borderRadius: 10, padding: '12px 14px' }}>
                   <div style={{ fontSize: 12, color: C.gold, marginBottom: 8 }}>{uploadState.step}</div>
-                  <div style={{ background: 'rgba(30,45,71,0.9)', borderRadius: 4, height: 4, overflow: 'hidden' }}>
-                    <div style={{ height: '100%', width: `${uploadState.pct}%`, background: 'linear-gradient(90deg,#e9ba4c,#c8921a)', transition: 'width 0.4s ease', borderRadius: 4 }} />
+                  <div style={{ background: '#E8EAED', borderRadius: 4, height: 4, overflow: 'hidden' }}>
+                    <div style={{ height: '100%', width: `${uploadState.pct}%`, background: 'linear-gradient(90deg,#4F46E5,#7C3AED)', transition: 'width 0.4s ease', borderRadius: 4 }} />
                   </div>
                 </div>
               )}

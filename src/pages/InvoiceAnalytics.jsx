@@ -3,26 +3,25 @@ import { useAuth } from '../context/AuthContext.jsx'
 import { TrendingUp, Package, Tag, AlertTriangle, CheckCircle, XCircle,
          BarChart2, RefreshCw, ArrowLeft } from 'lucide-react'
 
-// ── Design tokens (match Lunarae dark theme) ──────────────────────────────────
+// ── Design tokens (light enterprise theme) ───────────────────────────────────
 const C = {
-  bg:     '#06090f',
-  surface:'rgba(10,18,32,0.85)',
-  border: 'rgba(30,58,95,0.55)',
-  gold:   '#e9ba4c',
-  blue:   '#60a5fa',
-  green:  '#4ade80',
-  red:    '#f87171',
-  yellow: '#fbbf24',
-  purple: '#a78bfa',
-  teal:   '#2dd4bf',
-  muted:  '#45607a',
-  text:   '#eef2f7',
-  sub:    '#8fa3bd',
+  bg:     '#F7F8FA',
+  surface:'#FFFFFF',
+  border: '#E8EAED',
+  gold:   '#4F46E5',
+  blue:   '#3B82F6',
+  green:  '#10B981',
+  red:    '#EF4444',
+  yellow: '#F59E0B',
+  purple: '#7C3AED',
+  teal:   '#06B6D4',
+  muted:  '#94A3B8',
+  text:   '#0F172A',
+  sub:    '#64748B',
 }
 
-// Categorical palette (fixed order, validated for CVD separation)
-// ΔE checks: blue/gold, blue/green, gold/green — all > 12 in protanopia/deuteranopia
-const CAT = [C.blue, C.gold, C.green, C.purple, C.teal, '#fb923c', '#e879f9']
+// Categorical palette (light theme, fixed order, CVD-safe)
+const CAT = [C.blue, C.gold, C.green, C.purple, C.teal, '#F97316', '#EC4899']
 
 // Status palette for readiness bands
 const STATUS = { READY: C.green, REVIEW: C.yellow, HIGH_RISK: C.red }
@@ -81,7 +80,7 @@ function HBar({ label, value, max, color, rank, tooltip }) {
         <span style={{ fontSize: 12, fontWeight: 600, color, flexShrink: 0 }}>{value}</span>
       </div>
       <div style={{
-        height: 6, background: 'rgba(255,255,255,0.06)', borderRadius: 3,
+        height: 6, background: '#F1F5F9', borderRadius: 3,
         marginLeft: rank != null ? 24 : 0,
       }}>
         <div style={{
@@ -96,7 +95,7 @@ function HBar({ label, value, max, color, rank, tooltip }) {
       {hover && tooltip && (
         <div style={{
           position: 'absolute', right: 0, top: -28, zIndex: 10,
-          background: '#1a2540', border: `1px solid ${C.border}`,
+          background: '#0F172A', border: `1px solid ${C.border}`,
           borderRadius: 6, padding: '4px 8px',
           fontSize: 11, color: C.text, whiteSpace: 'nowrap',
           pointerEvents: 'none',
@@ -110,7 +109,7 @@ function HBar({ label, value, max, color, rank, tooltip }) {
 
 /** Sparkline SVG for daily volume */
 function Sparkline({ data, color, height = 40, width = 200 }) {
-  if (!data?.length) return <div style={{ height, width, background: 'rgba(255,255,255,0.03)', borderRadius: 4 }} />
+  if (!data?.length) return <div style={{ height, width, background: '#F1F5F9', borderRadius: 4 }} />
 
   const vals = data.map(d => d.uploads || 0)
   const max  = Math.max(...vals, 1)
@@ -154,7 +153,7 @@ function ReadinessDonut({ ready, review, highRisk }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} style={{ transform: 'rotate(-90deg)', flexShrink: 0 }}>
-        <circle cx={cx} cy={cy} r={r} fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth={10} />
+        <circle cx={cx} cy={cy} r={r} fill="none" stroke="#E8EAED" strokeWidth={10} />
         {segments.map((s, i) => {
           const dashLen = (s.value / total) * circ
           const el = (
@@ -252,7 +251,7 @@ export default function InvoiceAnalytics({ onNavigate }) {
     <div style={{
       minHeight: '100vh',
       background: C.bg,
-      fontFamily: "'DM Sans', 'Inter', sans-serif",
+      fontFamily: "'Inter', -apple-system, sans-serif",
       color: C.text,
       padding: '20px 24px',
     }}>
@@ -512,7 +511,7 @@ export default function InvoiceAnalytics({ onNavigate }) {
         </summary>
         <pre style={{
           marginTop: 8, padding: '12px 14px',
-          background: 'rgba(0,0,0,0.4)', borderRadius: 8,
+          background: '#F7F8FA', borderRadius: 8,
           fontSize: 10, color: C.sub, overflow: 'auto',
           maxHeight: 300,
         }}>

@@ -1,7 +1,7 @@
 import { TrendingUp, UserCheck, Users, CheckCircle } from 'lucide-react'
 
-const C = { gold:'#e9ba4c', green:'#4ade80', red:'#f87171', blue:'#60a5fa', purple:'#a78bfa', sub:'#8fa3bd', muted:'#45607a', dim:'#2a3d52', text:'#eef2f7', border:'rgba(30,58,95,0.55)' }
-const cardStyle = { background:'rgba(10,18,32,0.85)', border:`1px solid ${C.border}`, borderRadius:16, overflow:'hidden' }
+const C = { gold:'#4F46E5', green:'#10B981', red:'#EF4444', blue:'#3B82F6', purple:'#7C3AED', sub:'#64748B', muted:'#94A3B8', dim:'#94A3B8', text:'#0F172A', border:'#E8EAED' }
+const cardStyle = { background:'#FFFFFF', border:`1px solid ${C.border}`, borderRadius:16, overflow:'hidden', boxShadow:'0 2px 8px rgba(15,23,42,0.04)' }
 
 function fmt(n,dec=0){ return Number(n||0).toLocaleString(undefined,{minimumFractionDigits:dec,maximumFractionDigits:dec}) }
 
@@ -13,7 +13,7 @@ function GaugePct({ pct, color, size=80 }) {
   return (
     <div style={{ position:'relative', width:size, height:size, flexShrink:0 }}>
       <svg width={size} height={size}>
-        <circle cx={size/2} cy={size/2} r={r} fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth={6} />
+        <circle cx={size/2} cy={size/2} r={r} fill="none" stroke="#E8EAED" strokeWidth={6} />
         <circle cx={size/2} cy={size/2} r={r} fill="none" stroke={color} strokeWidth={6}
           strokeDasharray={`${dash} ${circ}`} strokeLinecap="round"
           style={{ transform:'rotate(-90deg)', transformOrigin:`${size/2}px ${size/2}px`, transition:'stroke-dasharray .6s ease' }}
@@ -30,21 +30,21 @@ function FunnelStep({ label, value, pct, color, isLast }) {
   return (
     <div style={{ position:'relative' }}>
       <div style={{ display:'flex', alignItems:'center', gap:12, padding:'10px 0' }}>
-        <div style={{ width:6, height:6, borderRadius:'50%', background:color, flexShrink:0, boxShadow:`0 0 6px ${color}66` }} />
+        <div style={{ width:6, height:6, borderRadius:'50%', background:color, flexShrink:0 }} />
         <div style={{ flex:1, minWidth:0 }}>
           <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:4 }}>
             <span style={{ fontSize:12, color:C.sub }}>{label}</span>
             <div style={{ display:'flex', alignItems:'center', gap:8 }}>
-              {pct != null && <span style={{ fontSize:11, color:C.dim }}>{fmt(pct,1)}%</span>}
+              {pct != null && <span style={{ fontSize:11, color:C.muted }}>{fmt(pct,1)}%</span>}
               <span style={{ fontSize:13, fontWeight:700, color:C.text }}>{fmt(value)}</span>
             </div>
           </div>
-          <div style={{ height:4, borderRadius:2, background:'rgba(255,255,255,0.05)' }}>
+          <div style={{ height:4, borderRadius:2, background:'#E8EAED' }}>
             <div style={{ height:'100%', borderRadius:2, width:pct!=null?`${Math.min(100,pct)}%`:'100%', background:`linear-gradient(to right,${color}66,${color})`, transition:'width .5s' }} />
           </div>
         </div>
       </div>
-      {!isLast && <div style={{ position:'absolute', left:2.5, top:26, width:1, height:14, background:'rgba(30,58,95,0.4)' }} />}
+      {!isLast && <div style={{ position:'absolute', left:2.5, top:26, width:1, height:14, background:'#E8EAED' }} />}
     </div>
   )
 }
@@ -58,13 +58,13 @@ export default function ConversionWidget({ data }) {
   return (
     <div style={cardStyle}>
       {/* Header */}
-      <div style={{ padding:'16px 22px 12px', borderBottom:`1px solid rgba(30,58,95,0.35)`, display:'flex', alignItems:'center', gap:9 }}>
+      <div style={{ padding:'16px 22px 12px', borderBottom:`1px solid ${C.border}`, display:'flex', alignItems:'center', gap:9 }}>
         <TrendingUp size={15} color={C.muted} strokeWidth={1.8} />
         <span style={{ fontSize:14, fontWeight:700, color:C.text }}>Conversions</span>
       </div>
 
       {/* Conversion rate gauges */}
-      <div style={{ padding:'20px', borderBottom:`1px solid rgba(30,58,95,0.25)`, display:'flex', gap:16, alignItems:'center', flexWrap:'wrap' }}>
+      <div style={{ padding:'20px', borderBottom:`1px solid #F1F3F7`, display:'flex', gap:16, alignItems:'center', flexWrap:'wrap' }}>
         <div style={{ display:'flex', flexDirection:'column', alignItems:'center', gap:8 }}>
           <GaugePct pct={conversion_rate} color={conversion_rate>=30?C.green:conversion_rate>=15?C.gold:C.red} size={80} />
           <div style={{ fontSize:10, color:C.muted, textTransform:'uppercase', letterSpacing:'0.07em', textAlign:'center' }}>Conversion<br/>Rate</div>
@@ -86,7 +86,7 @@ export default function ConversionWidget({ data }) {
       </div>
 
       {/* Company funnel */}
-      <div style={{ padding:'16px 20px', borderBottom:`1px solid rgba(30,58,95,0.25)` }}>
+      <div style={{ padding:'16px 20px', borderBottom:`1px solid #F1F3F7` }}>
         <div style={{ fontSize:10, color:C.muted, textTransform:'uppercase', letterSpacing:'0.08em', marginBottom:12, display:'flex', alignItems:'center', gap:6 }}>
           <Users size={10} color={C.muted} strokeWidth={2} />Company Funnel
         </div>
@@ -104,13 +104,13 @@ export default function ConversionWidget({ data }) {
         <FunnelStep label="Completed"           value={completed}     pct={total_started?completed/total_started*100:0} color={C.green} isLast />
 
         <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:10, marginTop:16 }}>
-          <div style={{ padding:'10px 12px', borderRadius:9, background:'rgba(74,222,128,0.06)', border:`1px solid rgba(74,222,128,0.15)` }}>
+          <div style={{ padding:'10px 12px', borderRadius:9, background:'rgba(16,185,129,0.06)', border:`1px solid rgba(16,185,129,0.15)` }}>
             <div style={{ fontSize:10, color:C.muted, marginBottom:3, display:'flex', alignItems:'center', gap:4 }}>
               <CheckCircle size={9} color={C.green} strokeWidth={2} />Completion Rate
             </div>
             <div style={{ fontSize:18, fontWeight:800, color:C.green }}>{fmt(completion_rate,1)}%</div>
           </div>
-          <div style={{ padding:'10px 12px', borderRadius:9, background:'rgba(96,165,250,0.06)', border:`1px solid rgba(96,165,250,0.15)` }}>
+          <div style={{ padding:'10px 12px', borderRadius:9, background:'rgba(59,130,246,0.06)', border:`1px solid rgba(59,130,246,0.15)` }}>
             <div style={{ fontSize:10, color:C.muted, marginBottom:3 }}>Avg to First BOE</div>
             <div style={{ fontSize:18, fontWeight:800, color:C.blue }}>
               {avg_mins_to_first_boe > 0 ? `${Math.round(avg_mins_to_first_boe)}m` : '—'}

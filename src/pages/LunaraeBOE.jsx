@@ -1207,8 +1207,8 @@ export default function LunaraeV2({ onNavigate }) {
         .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
         .g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
         .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-        .tdoc{background:#06090f;border:1px solid #1e2d47;border-radius:10px;color:#cbd5e1;font-family:'JetBrains Mono',monospace;font-size:11.5px;padding:12px 14px;resize:vertical;outline:none;width:100%;min-height:140px;line-height:1.7;transition:border-color .15s}
-        .tdoc:focus{border-color:#eab308}
+        .tdoc{background:#FFFFFF;border:1px solid #E8EAED;border-radius:10px;color:#0F172A;font-family:'JetBrains Mono',monospace;font-size:11.5px;padding:12px 14px;resize:vertical;outline:none;width:100%;min-height:140px;line-height:1.7;transition:border-color .15s}
+        .tdoc:focus{border-color:#4F46E5}
         .dz{border:1.5px dashed #1e2d47;border-radius:12px;padding:24px 16px;text-align:center;cursor:pointer;transition:all .2s}
         .dz:hover,.dz.drag{border-color:#eab308;background:rgba(234,179,8,.04)}
         tr.irow:hover{background:rgba(234,179,8,.04)!important}
@@ -1236,7 +1236,29 @@ export default function LunaraeV2({ onNavigate }) {
       {/* Nav */}
       <nav style={{ background:"#0a0f1e", borderBottom:"1px solid #1e2d47", padding:"0 20px", height:54, display:"flex", alignItems:"center", gap:12, position:"sticky", top:0, zIndex:100 }}>
         <div style={{ display:"flex", alignItems:"center", gap:10 }}>
-          <div style={{ width:30, height:30, borderRadius:8, background:"linear-gradient(135deg,#eab308,#ca8a04)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:16, fontWeight:700, color:"#0a0f1e" }}>L</div>
+          
+          {/* Updated Logo Wrapper with Image */}
+          <div style={{ 
+            width:30, 
+            height:30, 
+            borderRadius:8, 
+            background:"#ffffff", // Swapped from gold gradient to white so your logo pops on the dark theme
+            display:"flex", 
+            alignItems:"center", 
+            justifyContent:"center",
+            overflow:"hidden" // Keeps the logo image cleanly clipped inside the 8px rounded corners
+          }}>
+            <img 
+              src="/media/lunaraeai_logo.png" 
+              alt="Lunarae AI Logo" 
+              style={{ 
+                width: '100%', 
+                height: '100%', 
+                objectFit: 'cover' 
+              }} 
+            />
+          </div>
+
           <div>
             <div style={{ fontSize:15, fontWeight:700, color:"#eab308", letterSpacing:".04em", lineHeight:1 }}>Lunarae</div>
             <div style={{ fontSize:9, color:"#475569", letterSpacing:".12em", textTransform:"uppercase", lineHeight:1.2 }}>BOE Intelligence</div>
@@ -1616,7 +1638,7 @@ export default function LunaraeV2({ onNavigate }) {
                               <td style={{ padding:"8px 10px", whiteSpace:"nowrap" }}>
                                 {(() => {
                                   const conf = item.confidence ?? 70;
-                                  const cc = conf >= 95 ? "#4ade80" : conf >= 80 ? "#e9ba4c" : "#f87171";
+                                  const cc = conf >= 95 ? "#10B981" : conf >= 80 ? "#F59E0B" : "#EF4444";
                                   return (
                                     <span style={{ display:"inline-flex", alignItems:"center", gap:3, padding:"2px 8px", borderRadius:20, fontSize:9, fontWeight:700, background:cc+"18", color:cc, border:`1px solid ${cc}35` }}>
                                       <span style={{ width:4, height:4, borderRadius:"50%", background:cc, flexShrink:0 }} />
