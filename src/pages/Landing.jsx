@@ -144,7 +144,7 @@ function Hero({ onNavigate, isGuest }) {
         <div style={{ position: 'absolute', top: '45%', left: '50%', transform: 'translate(-50%,-50%)', width: 1100, height: 520, borderRadius: '50%', background: 'radial-gradient(ellipse,rgba(99,102,241,0.07) 0%,transparent 65%)' }}/>
         <div style={{ position: 'absolute', inset: 0, backgroundImage: 'linear-gradient(rgba(255,255,255,0.022) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.022) 1px,transparent 1px)', backgroundSize: '64px 64px' }}/>
       </div>
-      <div className="hero-content" style={{ position: 'relative', zIndex: 1, flex: 1, display: 'flex', alignItems: 'center', paddingTop: 'clamp(88px,13vh,128px)', paddingBottom: 'clamp(40px,6vh,72px)' }}>
+      <div className="hero-content" style={{ position: 'relative', zIndex: 1, flex: 1, display: 'flex', alignItems: 'center', paddingTop: 'clamp(88px,13vh,128px)', paddingBottom: 'clamp(40px,6vh,72px)', width: '100%', maxWidth: '1280px', margin: '0 auto', paddingLeft: 'clamp(20px,5vw,48px)', paddingRight: 'clamp(20px,5vw,48px)' }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'clamp(32px,5vw,72px)', alignItems: 'center', width: '100%' }}>
           <div style={{ flex: '1 1 340px', minWidth: 0 }}>
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, marginBottom: 28, background: 'rgba(99,102,241,0.14)', border: '1px solid rgba(99,102,241,0.32)', borderRadius: 9999, padding: '6px 14px 6px 10px' }}>
@@ -158,7 +158,7 @@ function Hero({ onNavigate, isGuest }) {
             <p style={{ fontSize: 'clamp(15px,1.5vw,18px)', color: 'rgba(255,255,255,0.56)', lineHeight: 1.78, marginBottom: 40, maxWidth: 460 }}>
               Upload any invoice. Lunarae AI classifies every line item against the Zimbabwe Tariff Book, checks CBCA &amp; licence compliance, and exports a complete ASYCUDA World XML — automatically.
             </p>
-            <div className="hero-cta-group">
+            <div className="hero-cta-group" style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
               {isGuest ? (
                 <>
                   <button onClick={() => onNavigate('register')} style={primaryBtn}
@@ -203,8 +203,8 @@ function Hero({ onNavigate, isGuest }) {
         </div>
       </div>
       <div style={{ position: 'relative', zIndex: 1, background: 'rgba(255,255,255,0.04)', backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)', borderTop: '1px solid rgba(255,255,255,0.08)', padding: '20px 0' }}>
-        <div className="hero-content">
-          <div className="stats-bar">
+        <div className="hero-content" style={{ width: '100%', maxWidth: '1280px', margin: '0 auto', paddingLeft: 'clamp(20px,5vw,48px)', paddingRight: 'clamp(20px,5vw,48px)' }}>
+          <div className="stats-bar" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-around', gap: '20px 32px' }}>
             {stats.map(({ value, suffix, label }) => (
               <div key={label} className="stat-item" style={{ textAlign: 'center', minWidth: 80 }}>
                 <div style={{ fontSize: 'clamp(22px,2.8vw,32px)', fontWeight: 700, color: '#C4B5FD', lineHeight: 1 }}>
@@ -225,12 +225,12 @@ function TrustStrip() {
   const items = ['ZIMRA ASYCUDA World','Zimbabwe Tariff Book','SI 35/2024 CBCA','SI 122/2017 Licences','Customs & Excise Act','VAT Act 14.5%','549+ HS Codes','27 Ports of Entry']
   return (
     <div style={{ background: '#FFFFFF', borderBottom: '1px solid #E8EAED', padding: '13px 0', overflow: 'hidden' }}>
-      <div className="container">
-        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '8px 28px' }}>
+      <div className="container" style={{ width: '100%', maxWidth: '1280px', margin: '0 auto', paddingLeft: 'clamp(20px,5vw,48px)', paddingRight: 'clamp(20px,5vw,48px)' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '8px 20px' }}>
           {items.map((item, i) => (
             <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
               <div style={{ width: 4, height: 4, borderRadius: '50%', background: '#4F46E5', opacity: 0.35 }}/>
-              <span style={{ fontSize: 11.5, color: '#64748B', fontWeight: 500, whiteSpace: 'nowrap', letterSpacing: '0.01em' }}>{item}</span>
+              <span style={{ fontSize: 'clamp(10px,1.1vw,11.5px)', color: '#64748B', fontWeight: 500, whiteSpace: 'nowrap', letterSpacing: '0.01em' }}>{item}</span>
             </div>
           ))}
         </div>
@@ -243,7 +243,7 @@ function TrustStrip() {
 function FeatureSplit({ onNavigate }) {
   return (
     <section style={{ background: '#060A14', padding: 'clamp(80px,10vw,128px) 0', overflow: 'hidden' }}>
-      <div className="container">
+      <div className="container" style={{ width: '100%', maxWidth: '1280px', margin: '0 auto', paddingLeft: 'clamp(20px,5vw,48px)', paddingRight: 'clamp(20px,5vw,48px)' }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'clamp(40px,6vw,96px)', alignItems: 'center' }}>
 
           {/* Left: copy */}
@@ -333,7 +333,7 @@ function WorkflowSection() {
 
   return (
     <section style={{ background: '#060A14', padding: 'clamp(72px,9vw,112px) 0', overflow: 'hidden' }}>
-      <div className="container">
+      <div className="container" style={{ width: '100%', maxWidth: '1280px', margin: '0 auto', paddingLeft: 'clamp(20px,5vw,48px)', paddingRight: 'clamp(20px,5vw,48px)' }}>
         <SectionReveal>
           <div style={{ textAlign: 'center', marginBottom: 64 }}>
             <div style={{ fontSize: 11, fontWeight: 700, color: '#818CF8', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 14 }}>How It Works</div>
@@ -350,7 +350,7 @@ function WorkflowSection() {
         </SectionReveal>
 
         {/* Steps — horizontal scroll on mobile */}
-        <div style={{ overflowX: 'auto', paddingBottom: 8, marginBottom: 48 }}>
+        <div style={{ overflowX: 'auto', paddingBottom: 8, marginBottom: 48, WebkitOverflowScrolling: 'touch' }}>
           <div style={{ display: 'flex', alignItems: 'flex-start', minWidth: 760, gap: 0 }}>
             {steps.map(({ Icon, label, desc, color }, i) => (
               <div key={i} style={{ display: 'flex', alignItems: 'flex-start', flex: 1 }}>
@@ -387,11 +387,11 @@ function WorkflowSection() {
 
         {/* Active step detail card */}
         <SectionReveal>
-          <div style={{ background: 'rgba(79,70,229,0.08)', border: '1px solid rgba(79,70,229,0.2)', borderRadius: 16, padding: '24px 28px', display: 'flex', alignItems: 'center', gap: 16, transition: 'all 0.35s' }}>
+          <div style={{ background: 'rgba(79,70,229,0.08)', border: '1px solid rgba(79,70,229,0.2)', borderRadius: 16, padding: '24px 28px', display: 'flex', alignItems: 'center', gap: 16, transition: 'all 0.35s', flexWrap: 'wrap' }}>
             <div style={{ width: 44, height: 44, borderRadius: 11, background: 'linear-gradient(135deg,#4F46E5,#7C3AED)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#FFFFFF', flexShrink: 0 }}>
               {(() => { const { Icon } = steps[activeStep]; return <Icon size={18}/> })()}
             </div>
-            <div>
+            <div style={{ flex: 1, minWidth: 120 }}>
               <div style={{ fontSize: 9, fontWeight: 700, color: '#818CF8', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 3 }}>Step 0{activeStep + 1}</div>
               <div style={{ fontSize: 16, fontWeight: 700, color: '#FFFFFF' }}>{steps[activeStep].label}</div>
               <div style={{ fontSize: 13, color: 'rgba(255,255,255,0.45)', marginTop: 2 }}>{steps[activeStep].desc}</div>
@@ -423,7 +423,7 @@ function FeatureGrid() {
   ]
   return (
     <section style={{ background: '#F7F8FA', padding: 'clamp(72px,9vw,112px) 0' }}>
-      <div className="container">
+      <div className="container" style={{ width: '100%', maxWidth: '1280px', margin: '0 auto', paddingLeft: 'clamp(20px,5vw,48px)', paddingRight: 'clamp(20px,5vw,48px)' }}>
         <SectionReveal>
           <div style={{ textAlign: 'center', marginBottom: 56 }}>
             <div style={{ fontSize: 11, fontWeight: 700, color: '#4F46E5', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 14 }}>Everything Included</div>
@@ -466,7 +466,7 @@ function StatsSection() {
     <section style={{ background: 'linear-gradient(135deg,#06080F 0%,#130B2E 50%,#06080F 100%)', padding: 'clamp(72px,9vw,112px) 0', position: 'relative', overflow: 'hidden' }}>
       <div style={{ position: 'absolute', inset: 0, backgroundImage: 'linear-gradient(rgba(255,255,255,0.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.018) 1px,transparent 1px)', backgroundSize: '52px 52px', pointerEvents: 'none' }}/>
       <div style={{ position: 'absolute', top: '-30%', left: '50%', transform: 'translateX(-50%)', width: 900, height: 600, background: 'radial-gradient(ellipse,rgba(79,70,229,0.14) 0%,transparent 65%)', pointerEvents: 'none' }}/>
-      <div className="container" style={{ position: 'relative', zIndex: 1 }}>
+      <div className="container" style={{ position: 'relative', zIndex: 1, width: '100%', maxWidth: '1280px', margin: '0 auto', paddingLeft: 'clamp(20px,5vw,48px)', paddingRight: 'clamp(20px,5vw,48px)' }}>
         <SectionReveal>
           <div style={{ textAlign: 'center', marginBottom: 60 }}>
             <div style={{ fontSize: 11, fontWeight: 700, color: '#818CF8', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 14 }}>By The Numbers</div>
@@ -511,7 +511,7 @@ function CompliancePanel() {
   ]
   return (
     <section style={{ background: '#FFFFFF', padding: 'clamp(72px,9vw,112px) 0' }}>
-      <div className="container">
+      <div className="container" style={{ width: '100%', maxWidth: '1280px', margin: '0 auto', paddingLeft: 'clamp(20px,5vw,48px)', paddingRight: 'clamp(20px,5vw,48px)' }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'clamp(40px,6vw,96px)', alignItems: 'flex-start' }}>
 
           {/* Left */}
@@ -549,7 +549,7 @@ function CompliancePanel() {
                       onMouseEnter={() => setActive(id)}
                       onMouseLeave={() => setActive(null)}
                     >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 9, flexWrap: 'wrap' }}>
                         <div style={{ width: 8, height: 8, borderRadius: '50%', background: dot, boxShadow: isActive ? `0 0 10px ${dot}` : 'none', flexShrink: 0, transition: 'box-shadow 0.25s' }}/>
                         <span style={{ fontSize: 10, fontWeight: 800, color, letterSpacing: '0.07em' }}>{id}</span>
                         <span style={{ fontSize: 13, fontWeight: 700, color: '#0F172A', marginLeft: 4 }}>{title}</span>
@@ -593,7 +593,7 @@ function CoverageSection() {
   return (
     <section style={{ background: '#060A14', padding: 'clamp(72px,9vw,112px) 0', overflow: 'hidden', position: 'relative' }}>
       <div style={{ position: 'absolute', inset: 0, backgroundImage: 'linear-gradient(rgba(255,255,255,0.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.018) 1px,transparent 1px)', backgroundSize: '52px 52px', pointerEvents: 'none' }}/>
-      <div className="container" style={{ position: 'relative', zIndex: 1 }}>
+      <div className="container" style={{ position: 'relative', zIndex: 1, width: '100%', maxWidth: '1280px', margin: '0 auto', paddingLeft: 'clamp(20px,5vw,48px)', paddingRight: 'clamp(20px,5vw,48px)' }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'clamp(40px,6vw,96px)', alignItems: 'center' }}>
 
           {/* Left */}
@@ -607,7 +607,7 @@ function CoverageSection() {
               <p style={{ fontSize: 15, color: 'rgba(255,255,255,0.44)', lineHeight: 1.78, marginBottom: 36, maxWidth: 340 }}>
                 Road, air, rail, and river. From Beitbridge to Victoria Falls, Chirundu to Forbes — every port of entry supported.
               </p>
-              <div style={{ display: 'flex', gap: 32 }}>
+              <div style={{ display: 'flex', gap: 32, flexWrap: 'wrap' }}>
                 {[['27','Ports'],['4','Modes'],['549+','HS Codes']].map(([v, l]) => (
                   <div key={l}>
                     <div style={{ fontSize: 30, fontWeight: 800, color: '#FFFFFF', letterSpacing: '-0.03em', lineHeight: 1 }}>{v}</div>
@@ -701,7 +701,7 @@ function SocialProof() {
 
   return (
     <section style={{ background: '#F7F8FA', padding: 'clamp(72px,9vw,112px) 0' }}>
-      <div className="container">
+      <div className="container" style={{ width: '100%', maxWidth: '1280px', margin: '0 auto', paddingLeft: 'clamp(20px,5vw,48px)', paddingRight: 'clamp(20px,5vw,48px)' }}>
         <SectionReveal>
           <div style={{ textAlign: 'center', marginBottom: 56 }}>
             <div style={{ fontSize: 11, fontWeight: 700, color: '#4F46E5', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 14 }}>Trusted By</div>
@@ -721,7 +721,7 @@ function SocialProof() {
             <p style={{ fontSize: 'clamp(17px,2.2vw,22px)', color: '#0F172A', lineHeight: 1.65, fontStyle: 'italic', fontWeight: 400, marginBottom: 32, maxWidth: 760 }}>
               "{testimonials[active].quote}"
             </p>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
               <div style={{ width: 48, height: 48, borderRadius: '50%', background: 'linear-gradient(135deg,#4F46E5,#7C3AED)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 15, fontWeight: 800, color: '#FFFFFF', flexShrink: 0 }}>
                 {testimonials[active].initials}
               </div>
@@ -791,7 +791,7 @@ function PricingSection({ onNavigate, isGuest }) {
   ]
   return (
     <section style={{ background: '#F7F8FA', padding: 'clamp(72px,9vw,112px) 0' }}>
-      <div className="container">
+      <div className="container" style={{ width: '100%', maxWidth: '1280px', margin: '0 auto', paddingLeft: 'clamp(20px,5vw,48px)', paddingRight: 'clamp(20px,5vw,48px)' }}>
         <SectionReveal>
           <div style={{ textAlign: 'center', marginBottom: 56 }}>
             <div style={{ fontSize: 11, fontWeight: 700, color: '#4F46E5', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 14 }}>Pricing</div>
@@ -866,7 +866,7 @@ function CTASection({ onNavigate, isGuest }) {
     <section style={{ position: 'relative', padding: 'clamp(88px,12vw,140px) 0', overflow: 'hidden', background: 'linear-gradient(135deg,#4338CA 0%,#7C3AED 100%)' }}>
       <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', background: 'radial-gradient(ellipse at 50% 60%,rgba(255,255,255,0.09) 0%,transparent 65%)' }}/>
       <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', backgroundImage: 'linear-gradient(rgba(255,255,255,0.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.035) 1px,transparent 1px)', backgroundSize: '44px 44px' }}/>
-      <div className="container" style={{ textAlign: 'center', position: 'relative', zIndex: 1 }}>
+      <div className="container" style={{ textAlign: 'center', position: 'relative', zIndex: 1, width: '100%', maxWidth: '1280px', margin: '0 auto', paddingLeft: 'clamp(20px,5vw,48px)', paddingRight: 'clamp(20px,5vw,48px)' }}>
         <SectionReveal>
           <h2 style={{ fontSize: 'clamp(30px,5vw,68px)', fontWeight: 800, color: '#FFFFFF', letterSpacing: '-0.03em', lineHeight: 1.05, marginBottom: 20 }}>
             Ready to clear<br/>
@@ -879,7 +879,7 @@ function CTASection({ onNavigate, isGuest }) {
               ? 'Join clearing agents across Zimbabwe who prepare accurate Bills of Entry faster with fewer penalties.'
               : 'Automate ZIMRA customs declarations. Generate your first BOE in under five minutes.'}
           </p>
-          <div className="hero-cta-group" style={{ justifyContent: 'center' }}>
+          <div className="hero-cta-group" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 12 }}>
             {isGuest ? (
               <>
                 <button onClick={() => onNavigate('register')} style={wBtn}
@@ -930,8 +930,8 @@ function DarkFooter({ onNavigate }) {
   const hdr = (t) => <div style={{ fontSize: 10, fontWeight: 700, color: 'rgba(255,255,255,0.2)', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 16 }}>{t}</div>
   return (
     <footer style={{ background: '#06080F', borderTop: '1px solid rgba(255,255,255,0.06)', padding: 'clamp(48px,7vw,72px) 0 clamp(28px,4vw,40px)' }}>
-      <div className="container">
-        <div className="footer-top">
+      <div className="container" style={{ width: '100%', maxWidth: '1280px', margin: '0 auto', paddingLeft: 'clamp(20px,5vw,48px)', paddingRight: 'clamp(20px,5vw,48px)' }}>
+        <div className="footer-top" style={{ display: 'flex', flexWrap: 'wrap', gap: '40px 60px' }}>
           {/* Brand */}
           <div style={{ maxWidth: 300, flexShrink: 0, minWidth: 0 }}>
             <button onClick={() => go('home')} style={{ background: 'none', border: 'none', display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', padding: 0, marginBottom: 16 }}>
@@ -941,12 +941,12 @@ function DarkFooter({ onNavigate }) {
                 width: 34, 
                 height: 34, 
                 borderRadius: 9, 
-                background: '#ffffff', // Changed from purple gradient to white to match your logo
+                background: '#ffffff',
                 display: 'flex', 
                 alignItems: 'center', 
                 justifyContent: 'center', 
-                boxShadow: '0 0 20px rgba(0,0,0,0.05)', // Softened shadow for clean white background
-                overflow: 'hidden' // Masks the square logo asset edges within the 9px rounded corners
+                boxShadow: '0 0 20px rgba(0,0,0,0.05)',
+                overflow: 'hidden'
               }}>
                 <img 
                   src="/media/lunaraeai_logo.png" 
@@ -972,7 +972,7 @@ function DarkFooter({ onNavigate }) {
           </div>
 
           {/* Links */}
-          <div className="footer-links-row">
+          <div className="footer-links-row" style={{ display: 'flex', flexWrap: 'wrap', gap: '40px 60px' }}>
             <div>
               {hdr('Product')}
               {col('BOE Generator','boe')}

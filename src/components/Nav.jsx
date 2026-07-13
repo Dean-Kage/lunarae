@@ -54,7 +54,7 @@ export default function Nav({ page, onNavigate }) {
       ? '1px solid #E8EAED'
       : '1px solid transparent',
     display: 'flex', alignItems: 'center',
-    padding: '0 40px',
+    padding: '0 clamp(16px,4vw,40px)',
     transition: 'background 0.35s ease, backdrop-filter 0.35s ease, border-color 0.35s ease',
   }
 
@@ -102,7 +102,7 @@ export default function Nav({ page, onNavigate }) {
         {/* Logo */}
         <button
           onClick={() => go('home')}
-          style={{ background: 'none', border: 'none', display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', padding: 0 }}
+          style={{ background: 'none', border: 'none', display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', padding: 0, flexShrink: 0 }}
         >
           {/* Updated Logo Wrapper with Image */}
           <div style={{ ...logoMarkStyle, overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#ffffff' }}>
@@ -128,7 +128,7 @@ export default function Nav({ page, onNavigate }) {
         </button>
 
         {/* Centre links — desktop only */}
-        <div className="nav-desktop" style={{ flex: 1, justifyContent: 'center', gap: 2 }}>
+        <div className="nav-desktop" style={{ flex: 1, justifyContent: 'center', gap: 2, display: 'flex', alignItems: 'center' }}>
           {LINKS.map(({ id, label }) => (
             <button
               key={id}
@@ -193,6 +193,7 @@ export default function Nav({ page, onNavigate }) {
                   borderRadius: 9, padding: '9px 18px', fontSize: 13, fontWeight: 600,
                   color: isLight ? '#4F46E5' : '#FFFFFF',
                   cursor: 'pointer', transition: 'all 0.18s ease',
+                  whiteSpace: 'nowrap',
                 }}
                 onMouseEnter={e => {
                   e.currentTarget.style.background = isLight ? 'rgba(79,70,229,0.06)' : 'rgba(255,255,255,0.08)'
@@ -225,8 +226,9 @@ export default function Nav({ page, onNavigate }) {
             style={{
               background: 'none', border: 'none',
               color: isLight ? '#64748B' : 'rgba(255,255,255,0.8)',
-              fontSize: 22, padding: '4px 6px',
+              fontSize: 24, padding: '4px 6px',
               display: 'none',
+              cursor: 'pointer',
             }}
           >
             ☰
@@ -236,9 +238,27 @@ export default function Nav({ page, onNavigate }) {
 
       {/* ── Mobile full-screen menu ── */}
       {menuOpen && (
-        <div className="mobile-menu" role="dialog" aria-modal="true" style={{ background: '#FFFFFF' }}>
+        <div 
+          className="mobile-menu" 
+          role="dialog" 
+          aria-modal="true" 
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            background: '#FFFFFF',
+            zIndex: 2000,
+            padding: 'clamp(24px,5vh,48px) clamp(20px,5vw,40px)',
+            display: 'flex',
+            flexDirection: 'column',
+            overflow: 'auto',
+            animation: 'slideIn 0.3s ease-out',
+          }}
+        >
           {/* Header */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 48 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 32 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               
               {/* Updated Logo Wrapper with Image */}
@@ -259,7 +279,7 @@ export default function Nav({ page, onNavigate }) {
             <button
               onClick={() => setMenuOpen(false)}
               aria-label="Close menu"
-              style={{ background: 'none', border: 'none', color: '#94A3B8', fontSize: 28, lineHeight: 1, padding: 4 }}
+              style={{ background: 'none', border: 'none', color: '#94A3B8', fontSize: 28, lineHeight: 1, padding: 4, cursor: 'pointer' }}
             >
               ✕
             </button>
@@ -273,8 +293,8 @@ export default function Nav({ page, onNavigate }) {
                 onClick={() => go(id)}
                 style={{
                   display: 'block', width: '100%', background: 'none', border: 'none',
-                  textAlign: 'left', padding: '22px 0',
-                  fontSize: 28, fontWeight: 700, letterSpacing: '-0.02em',
+                  textAlign: 'left', padding: '20px 0',
+                  fontSize: 'clamp(24px,5vw,32px)', fontWeight: 700, letterSpacing: '-0.02em',
                   color: page === id ? '#4F46E5' : '#0F172A',
                   borderBottom: '1px solid #E8EAED',
                   cursor: 'pointer',
@@ -328,10 +348,40 @@ export default function Nav({ page, onNavigate }) {
           {/* Disclaimer */}
           <div style={{ marginTop: 20, fontSize: 11, color: '#94A3B8', textAlign: 'center', lineHeight: 1.6 }}>
             Zimbabwe Customs Intelligence Platform<br />
-            SI 35/2024 · SI 122/2017 · ASYCUDA World
+            SI 35/2024 · SI 122/2017 · Lunarae World
           </div>
         </div>
       )}
+
+      {/* ── Mobile styles ── */}
+      <style>{`
+        @media (max-width: 1024px) {
+          .nav-desktop {
+            display: none !important;
+          }
+          .nav-hamburger {
+            display: block !important;
+          }
+        }
+        @media (min-width: 1025px) {
+          .nav-hamburger {
+            display: none !important;
+          }
+        }
+        @keyframes slideIn {
+          from {
+            transform: translateX(100%);
+            opacity: 0;
+          }
+          to {
+            transform: translateX(0);
+            opacity: 1;
+          }
+        }
+        .mobile-menu {
+          animation: slideIn 0.3s ease-out;
+        }
+      `}</style>
     </>
   )
 }
