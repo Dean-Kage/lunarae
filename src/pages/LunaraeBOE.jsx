@@ -810,6 +810,20 @@ export default function LunaraeV2({ onNavigate }) {
     }
   }, []);
 
+  /* ── Fetch live RBZ rate from admin-managed exchange_rates table ── */
+  useEffect(() => {
+    const token = localStorage.getItem("lunarae_auth_token");
+    fetch("/api/intelligence/rbz/USD", {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    })
+      .then(r => r.ok ? r.json() : null)
+      .then(data => {
+        const mid = data?.rate?.mid_rate ?? data?.rate?.sell_rate;
+        if (mid && parseFloat(mid) > 0) setRbzRate(String(parseFloat(mid).toFixed(2)));
+      })
+      .catch(() => {});
+  }, []);
+
   /* ── Fire-and-forget BOE save after generation ─────────────────── */
   function saveBoeAsync(finalResult, rbzRateValue) {
     const token = localStorage.getItem("lunarae_auth_token");
@@ -1307,7 +1321,9 @@ export default function LunaraeV2({ onNavigate }) {
                 </div>
               ))}
               <div>
-                <label style={{ display:"block", fontSize:10, color:"#475569", letterSpacing:".07em", textTransform:"uppercase", marginBottom:5 }}>RBZ Rate (ZWG/USD)</label>
+                <label style={{ display:"block", fontSize:10, color:"#475569", letterSpacing:".07em", textTransform:"uppercase", marginBottom:5 }}>
+                  RBZ Rate (ZWG/USD) <span style={{ fontWeight:400, textTransform:"none", letterSpacing:0, color:"#10B981" }}>· live</span>
+                </label>
                 <input className="ls" type="number" step="0.01" value={rbzRate} onChange={e=>setRbzRate(e.target.value)} placeholder="13.50"/>
               </div>
             </div>

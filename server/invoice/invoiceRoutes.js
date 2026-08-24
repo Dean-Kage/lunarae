@@ -53,10 +53,48 @@ const { checkUploadSecurity }        = require('./securityValidator')
 
 const db = require('../db')
 
+// Ensure uploads directory exists at startup
+const UPLOADS_DIR = path.join(__dirname, '../../uploads/')
+if (!fs.existsSync(UPLOADS_DIR)) {
+  try { fs.mkdirSync(UPLOADS_DIR, { recursive: true }) } catch (_) {}
+}
+
 // Multer — temp upload folder
 const upload = multer({
-  dest:   path.join(__dirname, '../../uploads/'),
+  dest:   UPLOADS_DIR,
   limits: { fileSize: 52428800 },   // 50 MB hard limit at multer level
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// GET /api/invoice/health  — dependency self-check (no auth)
+// Visit https://lunaraeai.inka.co.zw/api/invoice/health to diagnose 503s
+// ─────────────────────────────────────────────────────────────────────────────
+router.get('/health', (req, res) => {
+  const checks = {}
+
+  // uploads dir
+  checks.uploads_dir = fs.existsSync(UPLOADS_DIR) ? 'ok' : 'missing'
+
+  // pdf-parse
+  try { require('pdf-parse'); checks.pdf_parse = 'ok' } catch (e) { checks.pdf_parse = e.message }
+
+  // xlsx
+  try { require('xlsx'); checks.xlsx = 'ok' } catch (e) { checks.xlsx = e.message }
+
+  // adm-zip
+  try { require('adm-zip'); checks.adm_zip = 'ok' } catch (e) { checks.adm_zip = e.message }
+
+  // mammoth
+  try { require('mammoth'); checks.mammoth = 'ok' } catch (e) { checks.mammoth = e.message }
+
+  // tesseract (optional)
+  try { require('tesseract.js'); checks.tesseract = 'ok' } catch (e) { checks.tesseract = 'not installed (optional)' }
+
+  // openrouter key
+  checks.openrouter_key = process.env.OPENROUTER_API_KEY ? 'set' : 'missing'
+
+  const allOk = Object.values(checks).every(v => v === 'ok' || v.startsWith('not installed') || v === 'set')
+  return res.status(allOk ? 200 : 500).json({ status: allOk ? 'ok' : 'degraded', checks })
 })
 
 // ── Helper ────────────────────────────────────────────────────────────────────

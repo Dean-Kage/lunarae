@@ -41,6 +41,17 @@ async function createSubscriptionPayment({ company_id, user_id, plan_id, billing
     amount: Number(amount), billing_cycle,
   });
 
+  const [userRows] = await db.query(
+    'SELECT email, full_name FROM users WHERE id = ? LIMIT 1',
+    [user_id]
+  );
+  const customer = userRows[0];
+  if (!customer?.email || !customer?.full_name) {
+    const err = new Error('Missing customer details for payment');
+    err.statusCode = 400;
+    throw err;
+  }
+
   const baseUrl   = req
     ? `${req.protocol}://${req.get('host')}`
     : (process.env.APP_URL || 'http://localhost:4000');
@@ -59,6 +70,8 @@ async function createSubscriptionPayment({ company_id, user_id, plan_id, billing
   const result = await paynow.createPayment({
     amount:      Number(amount),
     reference:   invoice.invoice_number,
+    email:       customer.email,
+    name:        customer.full_name,
     description: `Lunarae ${plan.name} — ${billing_cycle}`,
     returnUrl,
     resultUrl,

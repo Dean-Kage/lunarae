@@ -6,7 +6,7 @@ const audit           = require('../middleware/audit')
 const generateInvoiceNumber = require('../utils/invoiceNumber')
 const gateway         = require('../services/paymentGateway')
 
-const PLAN_PRICES = { free: 0, starter: 49, professional: 149, enterprise: 499 }
+const PLAN_PRICES = { free: 0, starter: 0.10, professional: 149, enterprise: 499 }
 const PLAN_LABELS = { free: 'Free', starter: 'Starter', professional: 'Professional', enterprise: 'Enterprise' }
 
 /* ── Activate subscription after successful payment ─────── */
@@ -129,7 +129,7 @@ router.get('/invoices/:id', verify, async (req, res) => {
 
 /* ══ POST /api/payments/initiate — start payment ══════════ */
 router.post('/initiate', verify, audit('PAYMENT_CREATED', 'payment'), async (req, res) => {
-  const { invoice_id, payment_method, phone } = req.body
+  const { invoice_id, payment_method, phone, email, name } = req.body
   const { company_id, id: user_id } = req.user
   const valid = ['ecocash', 'zipit', 'visa', 'mastercard']
 
@@ -137,6 +137,12 @@ router.post('/initiate', verify, audit('PAYMENT_CREATED', 'payment'), async (req
     return res.status(400).json({ error: 'Invalid payment method' })
   if (['ecocash', 'zipit'].includes(payment_method) && !phone)
     return res.status(400).json({ error: 'Phone number required for ' + payment_method.toUpperCase() })
+  if (phone && !/^\+?[0-9\s-]{8,20}$/.test(String(phone)))
+    return res.status(400).json({ error: 'Invalid customer phone number' })
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || '').trim()))
+    return res.status(400).json({ error: 'Missing or invalid customer email' })
+  if (String(name || '').trim().length < 2)
+    return res.status(400).json({ error: 'Missing customer name' })
 
   try {
     const [invRows] = await db.query(
@@ -161,10 +167,12 @@ router.post('/initiate', verify, audit('PAYMENT_CREATED', 'payment'), async (req
       payment_method,
       amount:      invoice.amount,
       phone:       phone || '',
+      email:       String(email).trim().toLowerCase(),
+      name:        String(name).trim(),
       reference:   invoice.invoice_number,
       description: `Lunarae ${PLAN_LABELS[invoice.plan] || invoice.plan} Plan`,
-      return_url:  `${req.protocol}://${req.get('host')}/api/payments/callback/${payment_id}`,
-      result_url:  `${req.protocol}://${req.get('host')}/api/payments/webhook`,
+      return_url:  process.env.PAYNOW_RETURN_URL  || `https://${req.get('host')}/payment/success`,
+      result_url:  process.env.PAYNOW_RESULT_URL  || `https://${req.get('host')}/api/payments/webhook`,
     })
 
     const newStatus = result.success ? 'processing' : 'failed'
@@ -172,7 +180,7 @@ router.post('/initiate', verify, audit('PAYMENT_CREATED', 'payment'), async (req
       `UPDATE payments SET status = ?, gateway_reference = ?, gateway_response = ?,
               failure_reason = ?
        WHERE id = ?`,
-      [newStatus, result.reference || null, JSON.stringify(result), result.error || null, payment_id]
+      [newStatus, result.poll_url || result.reference || null, JSON.stringify(result), result.error || null, payment_id]
     )
 
     if (!result.success) {
@@ -252,6 +260,10 @@ router.get('/status/:id', verify, async (req, res) => {
 router.post('/webhook', async (req, res) => {
   const { reference, status, paynowreference } = req.body
   try {
+    if (!gateway.verifyWebhook(req.body)) {
+      console.warn('[PAY] webhook rejected: invalid Paynow hash')
+      return res.status(200).send('OK')
+    }
     const ref = paynowreference || reference
     if (!ref) return res.status(200).send('OK')
 
@@ -299,10 +311,12 @@ router.post('/retry/:id', verify, async (req, res) => {
       payment_method: payment.payment_method,
       amount:       payment.amount,
       phone:        retryPhone || '',
+      email:        req.user.email,
+      name:         req.user.full_name,
       reference:    `${payment.invoice_number}-R${payment.retry_count + 1}`,
       description:  `Lunarae ${PLAN_LABELS[payment.plan] || payment.plan} Plan (Retry)`,
-      return_url:   `${req.protocol}://${req.get('host')}/api/payments/callback/${payment.id}`,
-      result_url:   `${req.protocol}://${req.get('host')}/api/payments/webhook`,
+      return_url:   process.env.PAYNOW_RETURN_URL  || `https://${req.get('host')}/payment/success`,
+      result_url:   process.env.PAYNOW_RESULT_URL  || `https://${req.get('host')}/api/payments/webhook`,
     })
 
     await db.query(
@@ -310,7 +324,7 @@ router.post('/retry/:id', verify, async (req, res) => {
               last_retry_at = NOW(), gateway_reference = ?, gateway_response = ?,
               failure_reason = NULL, phone_number = COALESCE(?, phone_number)
        WHERE id = ?`,
-      [result.reference || null, JSON.stringify(result), retryPhone || null, payment.id]
+      [result.poll_url || result.reference || null, JSON.stringify(result), retryPhone || null, payment.id]
     )
 
     // Re-open invoice if closed

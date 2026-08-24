@@ -8,6 +8,11 @@ const INTEGRATION_ID  = process.env.PAYNOW_INTEGRATION_ID;
 const INTEGRATION_KEY = process.env.PAYNOW_INTEGRATION_KEY;
 
 const PAYNOW_URL = 'https://www.paynow.co.zw/interface/initiatetransaction';
+const INITIATE_FIELD_ORDER = [
+  'id', 'reference', 'amount', 'additionalinfo', 'returnurl', 'resulturl',
+  'authemail', 'authname', 'authphone', 'status',
+];
+const STATUS_UPDATE_FIELD_ORDER = ['reference', 'amount', 'paynowreference', 'pollurl', 'status'];
 
 // In-memory sandbox state: invoice_reference → { createdAt, amount, paid }
 const _state = new Map();
@@ -25,6 +30,12 @@ class PaynowProvider extends BasePaymentProvider {
     return crypto.createHash('sha512').update(str).digest('hex').toUpperCase();
   }
 
+  _hashFields(fields, order) {
+    return this._hash(order
+      .filter((field) => Object.prototype.hasOwnProperty.call(fields, field))
+      .map((field) => String(fields[field] ?? '')));
+  }
+
   _parse(text) {
     const map = {};
     String(text).split('&').forEach(pair => {
@@ -35,8 +46,18 @@ class PaynowProvider extends BasePaymentProvider {
     return map;
   }
 
-  async createPayment({ amount, reference, description, returnUrl, resultUrl }) {
-    if (this.sandboxMode) return this._sandboxCreate({ amount, reference });
+  async createPayment({ amount, reference, description, email, name, phone, returnUrl, resultUrl }) {
+    const numericAmount = Number(amount);
+    if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
+      return { success: false, error: 'Invalid amount' };
+    }
+    if (!String(reference || '').trim()) return { success: false, error: 'Missing payment reference' };
+    if (!String(description || '').trim()) return { success: false, error: 'Missing payment description' };
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || '').trim())) {
+      return { success: false, error: 'Missing or invalid customer email' };
+    }
+
+    if (this.sandboxMode) return this._sandboxCreate({ amount: numericAmount, reference });
 
     const fields = {
       id:             INTEGRATION_ID,
@@ -45,9 +66,12 @@ class PaynowProvider extends BasePaymentProvider {
       additionalinfo: description || 'Lunarae Subscription',
       returnurl:      returnUrl,
       resulturl:      resultUrl,
+      authemail:      String(email).trim().toLowerCase(),
       status:         'Message',
     };
-    fields.hash = this._hash(Object.values(fields));
+    if (String(name || '').trim()) fields.authname = String(name).trim().slice(0, 255);
+    if (String(phone || '').trim()) fields.authphone = String(phone).replace(/\s+/g, '');
+    fields.hash = this._hashFields(fields, INITIATE_FIELD_ORDER);
 
     try {
       const resp = await axios.post(PAYNOW_URL, new URLSearchParams(fields).toString(), {
@@ -57,8 +81,19 @@ class PaynowProvider extends BasePaymentProvider {
       const data = this._parse(resp.data);
 
       if (data.status?.toLowerCase() !== 'ok') {
+        console.warn('[PaynowProvider] gateway rejected payment', {
+          reference, status: data.status, error: data.error || 'Gateway rejected payment',
+        });
         return { success: false, error: data.error || 'Gateway rejected payment' };
       }
+      if (!this.verifyResponse(resp.data)) {
+        console.error('[PaynowProvider] Paynow response hash verification failed', { reference });
+        return { success: false, error: 'Hash verification failed' };
+      }
+      console.info('[PaynowProvider] payment initiated', {
+        reference, amount: fields.amount, hasEmail: true, status: data.status,
+        hasBrowserUrl: Boolean(data.browserurl), hasPollUrl: Boolean(data.pollurl),
+      });
       return {
         success:    true,
         browserUrl: data.browserurl || null,
@@ -66,9 +101,31 @@ class PaynowProvider extends BasePaymentProvider {
         reference:  data.paynowreference || reference,
       };
     } catch (err) {
-      console.error('[PaynowProvider] createPayment:', err.message);
-      return { success: false, error: 'Payment gateway unreachable' };
+      const error = err.code === 'ECONNABORTED'
+        ? 'Payment gateway timeout'
+        : err.response?.status === 401 || err.response?.status === 403
+          ? 'Invalid integration credentials'
+          : 'Payment gateway unreachable';
+      console.error('[PaynowProvider] createPayment failed', {
+        reference, error, gatewayStatus: err.response?.status,
+        gatewayResponse: err.response?.data || null,
+      });
+      return { success: false, error };
     }
+  }
+
+  verifyResponse(rawResponse) {
+    if (this.sandboxMode) return true;
+    const pairs = String(rawResponse).split('&').map((pair) => {
+      const index = pair.indexOf('=');
+      return index < 0 ? null : [
+        decodeURIComponent(pair.slice(0, index)).toLowerCase(),
+        decodeURIComponent(pair.slice(index + 1)),
+      ];
+    }).filter(Boolean);
+    const hash = pairs.find(([key]) => key === 'hash')?.[1];
+    if (!hash) return false;
+    return this._hash(pairs.filter(([key]) => key !== 'hash').map(([, value]) => value)) === String(hash).toUpperCase();
   }
 
   async pollStatus({ pollUrl, gatewayReference }) {
@@ -96,9 +153,15 @@ class PaynowProvider extends BasePaymentProvider {
 
   verifyWebhook({ body }) {
     if (this.sandboxMode) return { valid: true }; // skip hash check in sandbox
-    const { hash, ...rest } = body;
+    const normalized = Object.fromEntries(
+      Object.entries(body || {}).map(([key, value]) => [key.toLowerCase(), value])
+    );
+    const hash = normalized.hash;
     if (!hash || !INTEGRATION_KEY) return { valid: false };
-    const computed = this._hash(Object.values(rest));
+    if (STATUS_UPDATE_FIELD_ORDER.some((field) => !Object.prototype.hasOwnProperty.call(normalized, field))) {
+      return { valid: false };
+    }
+    const computed = this._hash(STATUS_UPDATE_FIELD_ORDER.map((field) => String(normalized[field] ?? '')));
     return { valid: computed === String(hash).toUpperCase() };
   }
 

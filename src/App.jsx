@@ -14,6 +14,9 @@ import CustomsIntelligence  from './pages/CustomsIntelligence.jsx'
 import ImportCostSimulator  from './pages/ImportCostSimulator.jsx'
 import Checkout           from './pages/Checkout.jsx'
 import PaymentHistory     from './pages/PaymentHistory.jsx'
+import PaymentSuccess     from './pages/PaymentSuccess.jsx'
+import PaymentFailed      from './pages/PaymentFailed.jsx'
+import PaymentPending     from './pages/PaymentPending.jsx'
 import ActivityCenter    from './pages/ActivityCenter.jsx'
 import SubscriptionGate    from './components/SubscriptionGate.jsx'
 import OnboardingWizard   from './components/OnboardingWizard.jsx'
@@ -64,10 +67,19 @@ function getInviteCode() {
   return params.get('invite') || null
 }
 
+/* ── Detect payment status landing page from URL path ───── */
+function getPaymentStatusPage() {
+  const p = window.location.pathname
+  if (p.includes('/payment/success')) return 'payment-success'
+  if (p.includes('/payment/failed'))  return 'payment-failed'
+  if (p.includes('/payment/pending')) return 'payment-pending'
+  return null
+}
+
 /* ── Inner app — rendered inside AuthProvider ───────────── */
 function AppInner() {
   const { user, loading } = useAuth()
-  const [page,         setPage]         = useState('home')
+  const [page,         setPage]         = useState(() => getPaymentStatusPage() || 'home')
   const [checkoutPlan, setCheckoutPlan] = useState(null)
   const [authPage,     setAuthPage]     = useState(null) // null = show landing, 'login'|'register'|'forgot'
 
@@ -206,6 +218,11 @@ function AppInner() {
       <ActivityCenter onNavigate={navigate} />
     </AppShell>
   )
+
+  /* ── Payment status pages (no shell — full-screen standalone) ── */
+  if (page === 'payment-success') return <PaymentSuccess onNavigate={navigate} />
+  if (page === 'payment-failed')  return <PaymentFailed  onNavigate={navigate} />
+  if (page === 'payment-pending') return <PaymentPending onNavigate={navigate} />
 
   /* ── Default: home dashboard ── */
   return (

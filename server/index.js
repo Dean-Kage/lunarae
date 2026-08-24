@@ -23,6 +23,7 @@ const adminRoutes        = require('./routes/admin')
 const subscriptionRoutes = require('./routes/subscription')
 const paymentRoutes      = require('./routes/payments')
 const billingRoutes      = require('./payments/billingRoutes')
+const paynowRoutes       = require('./payments/paynowRoutes')
 const customsRoutes      = require('./customs-engine/routes/customs')
 const reviewRoutes       = require('./customs/review/reviewRoutes')
 const evaluateRoutes     = require('./customs/evaluateRoutes')
@@ -32,6 +33,7 @@ const auditRoutes        = require('./audit/auditRoutes')
 const reportingRoutes    = require('./reporting/reportingRoutes')
 const processingRoutes      = require('./processing/processingRoutes')
 const intelligenceRoutes    = require('./customs/intelligence/intelligenceRoutes')
+const rbzRoutes             = require('./intelligence/rbz/rbzRoutes')
 const { cleanupFile }       = require('./utils/cleanupFile')
 
 const app  = express()
@@ -67,6 +69,7 @@ app.use('/api/invite',  inviteRoutes)
 app.use('/api/boes',    boesRoutes)
 app.use('/api/admin',        adminRoutes)
 app.use('/api/subscription', subscriptionRoutes)
+app.use('/api/payments/paynow', paynowRoutes)  // General-purpose Paynow: /initiate, /result, /status/:ref
 app.use('/api/payments',    billingRoutes)   // Stage 5B: /create, /verify, /paynow/*
 app.use('/api/payments',    paymentRoutes)   // existing: /invoice, /initiate, /status/:id, /webhook, /history
 app.use('/api/customs/evaluate', evaluateRoutes)
@@ -79,6 +82,7 @@ app.use('/api/reporting',       reportingRoutes)
 app.use('/api/process',              processingRoutes)
 app.use('/api/customs/intelligence', intelligenceRoutes)
 app.use('/api/invoice',              require('./invoice/invoiceRoutes'))
+app.use('/api/intelligence/rbz',     rbzRoutes)
 
 
 app.get('/api/onboarding/test', (req, res) => {
@@ -232,11 +236,15 @@ if (process.env.NODE_ENV === 'production') {
 // ── Auto-create tables ────────────────────────────────────────────────────────
 const db = require('./db')
 const { runSqlFile, runIntelligenceInstall, verifySelfHeal } = require('./customs/intelligence/installer')
+const { init: initFinancialIntelligence } = require('./intelligence/syncEngine')
+const { ensureTable: initPaynow }         = require('./payments/paynowController')
 
 ;(async () => {
   await runSqlFile(path.join(__dirname, 'processing/schema.sql'), 'Processing')
   await runIntelligenceInstall()
   await verifySelfHeal()
+  await initFinancialIntelligence()
+  await initPaynow()
 })()
 
 // ── Start ─────────────────────────────────────────────────────────────────

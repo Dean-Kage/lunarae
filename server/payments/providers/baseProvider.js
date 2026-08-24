@@ -15,7 +15,7 @@ class BasePaymentProvider {
 
   /**
    * Create a hosted payment and return the redirect URL.
-   * @param {{ amount: number, reference: string, description: string, returnUrl: string, resultUrl: string }} params
+   * @param {{ amount: number, reference: string, description: string, email: string, name?: string, phone?: string, returnUrl: string, resultUrl: string }} params
    * @returns {Promise<{ success: boolean, browserUrl?: string, pollUrl?: string, reference?: string, error?: string }>}
    */
   async createPayment(params) {

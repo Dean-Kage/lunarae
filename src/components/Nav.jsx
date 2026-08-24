@@ -59,11 +59,7 @@ export default function Nav({ page, onNavigate }) {
   }
 
   const logoMarkStyle = {
-    width: 34, height: 34, borderRadius: 9,
-    background: 'linear-gradient(135deg, #4F46E5, #7C3AED)',
-    display: 'flex', alignItems: 'center', justifyContent: 'center',
-    fontSize: 17, fontWeight: 800, color: '#FFFFFF',
-    boxShadow: '0 0 20px rgba(79,70,229,0.22)',
+    width: 34, height: 34,
     flexShrink: 0,
     userSelect: 'none',
   }
@@ -112,7 +108,7 @@ export default function Nav({ page, onNavigate }) {
               style={{ 
                 width: '100%', 
                 height: '100%', 
-                objectFit: 'cover' 
+                objectFit: 'contain'
               }} 
             />
           </div>
@@ -269,7 +265,7 @@ export default function Nav({ page, onNavigate }) {
                   style={{ 
                     width: '100%', 
                     height: '100%', 
-                    objectFit: 'cover' 
+                    objectFit: 'contain'
                   }} 
                 />
               </div>

@@ -6,7 +6,7 @@ import {
   Search, Menu, X, ChevronLeft, TrendingUp, TrendingDown,
   Activity, AlertTriangle, CheckCircle, XCircle,
   LogOut, Database, Zap, Globe, Home, ExternalLink,
-  RefreshCw, Copy, ArrowRight, Brain,
+  RefreshCw, Copy, ArrowRight, Brain, DollarSign, AlertCircle, Clock,
 } from 'lucide-react'
 import RecentActivityWidget, { AuditKpiWidgets, MostActiveUsersWidget } from '../components/activity/RecentActivityWidget.jsx'
 import ActivityCenter from './ActivityCenter.jsx'
@@ -983,6 +983,10 @@ function SectionSubscriptions() {
    PAYMENTS
    ══════════════════════════════════════════════════════════ */
 function SectionPayments() {
+  const [tab, setTab] = useState('billing')
+  if (tab === 'paynow') return <SectionPaynowTransactions onBack={() => setTab('billing')} />
+
+  /* ── Billing / subscription payments ──────────────────── */
   const [stats,    setStats]    = useState(null)
   const [pays,     setPays]     = useState([])
   const [total,    setTotal]    = useState(0)
@@ -1020,9 +1024,18 @@ function SectionPayments() {
 
   return (
     <div>
-      <div style={{ marginBottom: 22 }}>
-        <h1 style={sH2}>Payments</h1>
-        <p style={{ fontSize: 13, color: '#64748B', margin: 0 }}>Transaction history and payment analytics</p>
+      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 22, flexWrap: 'wrap', gap: 12 }}>
+        <div>
+          <h1 style={sH2}>Payments</h1>
+          <p style={{ fontSize: 13, color: '#64748B', margin: 0 }}>Transaction history and payment analytics</p>
+        </div>
+        <div style={{ display: 'flex', gap: 6, background: '#F1F5F9', borderRadius: 10, padding: 4 }}>
+          {[{ id: 'billing', label: 'Subscription Billing' }, { id: 'paynow', label: 'Paynow Transactions' }].map(t => (
+            <button key={t.id} onClick={() => setTab(t.id)} style={{ padding: '7px 14px', borderRadius: 7, border: 'none', fontSize: 12, fontWeight: 700, cursor: 'pointer', background: tab === t.id ? '#FFFFFF' : 'transparent', color: tab === t.id ? '#4F46E5' : '#64748B', boxShadow: tab === t.id ? '0 1px 4px rgba(15,23,42,0.08)' : 'none', transition: 'all 0.15s' }}>
+              {t.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {sLoading ? <Spinner /> : stats && (
@@ -1119,6 +1132,158 @@ function SectionPayments() {
                     <td style={td}><StatusBadge label={p.status} color={PAY_STATUS_COLOR[p.status] || '#94A3B8'} /></td>
                     <td style={{ ...td, fontSize: 11, fontFamily: 'monospace', color: '#64748B' }}>{p.gateway_reference || '—'}</td>
                     <td style={{ ...td, fontSize: 11, whiteSpace: 'nowrap' }}>{fmtDate(p.created_at)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {totalPages > 1 && <Pagination page={page} total={totalPages} onChange={setPage} />}
+        </>
+      )}
+    </div>
+  )
+}
+
+/* ══════════════════════════════════════════════════════════
+   PAYNOW TRANSACTIONS (general-purpose payment module)
+   ══════════════════════════════════════════════════════════ */
+const PNS_COLOR = { completed: '#10B981', processing: '#3B82F6', pending: '#F59E0B', failed: '#EF4444', cancelled: '#94A3B8' }
+
+function SectionPaynowTransactions({ onBack }) {
+  const [stats,   setStats]   = useState(null)
+  const [txns,    setTxns]    = useState([])
+  const [total,   setTotal]   = useState(0)
+  const [page,    setPage]    = useState(1)
+  const [status,  setStatus]  = useState('')
+  const [email,   setEmail]   = useState('')
+  const [loading, setLoading] = useState(true)
+  const [sLoad,   setSLoad]   = useState(true)
+  const [err,     setErr]     = useState(null)
+  const LIMIT = 20
+
+  const loadStats = useCallback(async () => {
+    setSLoad(true)
+    try { setStats(await apiFetch('/api/payments/paynow/admin/stats')) } catch {}
+    finally { setSLoad(false) }
+  }, [])
+
+  const loadTxns = useCallback(async () => {
+    setLoading(true); setErr(null)
+    try {
+      const p = new URLSearchParams({ page, limit: LIMIT })
+      if (status) p.set('status', status)
+      if (email)  p.set('email',  email)
+      const d = await apiFetch(`/api/payments/paynow/admin/all?${p}`)
+      setTxns(d.transactions || []); setTotal(d.total || 0)
+    } catch (e) { setErr(e.message) }
+    finally { setLoading(false) }
+  }, [page, status, email])
+
+  useEffect(() => { loadStats() }, [loadStats])
+  useEffect(() => { loadTxns()  }, [loadTxns])
+
+  const totalPages = Math.ceil(total / LIMIT) || 1
+
+  const exportCsv = () => {
+    if (!txns.length) return
+    const cols = ['reference','amount','currency','customer_name','customer_email','status','payment_method','gateway_reference','created_at']
+    const rows = [cols.join(','), ...txns.map(r => cols.map(c => JSON.stringify(r[c] ?? '')).join(','))]
+    const blob = new Blob([rows.join('\n')], { type: 'text/csv' })
+    const url  = URL.createObjectURL(blob)
+    const a    = document.createElement('a'); a.href = url; a.download = 'paynow-transactions.csv'; a.click()
+    URL.revokeObjectURL(url)
+  }
+
+  return (
+    <div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 22, flexWrap: 'wrap' }}>
+        <button onClick={onBack} style={{ ...btnSecondary, padding: '6px 12px', fontSize: 12 }}>← Back</button>
+        <div>
+          <h2 style={{ ...sH2, margin: 0 }}>Paynow Transactions</h2>
+          <p style={{ fontSize: 13, color: '#64748B', margin: 0 }}>General-purpose payment records — all channels</p>
+        </div>
+      </div>
+
+      {/* KPI cards */}
+      {sLoad ? <Spinner /> : stats && (
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(140px,1fr))', gap: 12, marginBottom: 24 }}>
+          <KpiCard Icon={Wallet}      label="Total Revenue"   value={fmtMoney(stats.totals?.total_revenue)} accent="#4F46E5" />
+          <KpiCard Icon={TrendingUp}  label="Today Revenue"   value={fmtMoney(stats.totals?.today_revenue)} accent="#10B981" />
+          <KpiCard Icon={CheckCircle} label="Successful"      value={fmt(stats.totals?.successful)}         accent="#10B981" />
+          <KpiCard Icon={Clock}       label="Pending"         value={fmt(stats.totals?.pending)}            accent="#F59E0B" />
+          <KpiCard Icon={XCircle}     label="Failed"          value={fmt(stats.totals?.failed)}             accent="#EF4444" />
+          <KpiCard Icon={CreditCard}  label="Total"           value={fmt(stats.totals?.total)}              accent="#64748B" />
+        </div>
+      )}
+
+      {/* Recent top-10 quick list */}
+      {stats?.recent?.length > 0 && (
+        <div style={{ ...cardStyle, marginBottom: 20 }}>
+          <div style={{ padding: '12px 18px', borderBottom: '1px solid #E8EAED', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <span style={{ fontSize: 13, fontWeight: 700, color: '#0F172A' }}>Recent Transactions</span>
+            <span style={{ fontSize: 11, color: '#94A3B8' }}>Last 10</span>
+          </div>
+          <div style={{ overflowX: 'auto' }}>
+            <table style={tbl}>
+              <thead><tr>
+                <th style={th}>Reference</th><th style={th}>Customer</th><th style={th}>Amount</th>
+                <th style={th}>Status</th><th style={th}>Date</th>
+              </tr></thead>
+              <tbody>
+                {stats.recent.map(r => (
+                  <tr key={r.id} onMouseEnter={e => e.currentTarget.style.background='#F7F8FA'} onMouseLeave={e => e.currentTarget.style.background=''}>
+                    <td style={{ ...td, fontFamily: 'monospace', fontSize: 11, color: '#4F46E5' }}>{r.reference}</td>
+                    <td style={{ ...td, fontSize: 12 }}><div style={{ fontWeight: 600, color: '#0F172A' }}>{r.customer_name}</div><div style={{ color: '#94A3B8', fontSize: 11 }}>{r.customer_email}</div></td>
+                    <td style={{ ...td, fontWeight: 700, color: '#0F172A' }}>{fmtMoney(r.amount)}</td>
+                    <td style={td}><StatusBadge label={r.status} color={PNS_COLOR[r.status] || '#94A3B8'} /></td>
+                    <td style={{ ...td, fontSize: 11, whiteSpace: 'nowrap' }}>{fmtDateTime(r.created_at)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* Full paginated list */}
+      <div style={filterRow}>
+        <select value={status} onChange={e => { setStatus(e.target.value); setPage(1) }} style={inputSm}>
+          <option value="">All statuses</option>
+          <option value="completed">Completed</option>
+          <option value="processing">Processing</option>
+          <option value="pending">Pending</option>
+          <option value="failed">Failed</option>
+          <option value="cancelled">Cancelled</option>
+        </select>
+        <input placeholder="Filter by email…" value={email} onChange={e => { setEmail(e.target.value); setPage(1) }} style={{ ...inputSm, flex: '1 1 160px' }} />
+        <button onClick={() => { loadTxns(); loadStats() }} style={btnSecondary}><RefreshCw size={13} />Refresh</button>
+        <button onClick={exportCsv} style={btnSecondary}>Export CSV</button>
+      </div>
+
+      {err && <ErrBox msg={err} />}
+      {loading ? <Spinner /> : (
+        <>
+          <div style={{ ...cardStyle, overflowX: 'auto' }}>
+            <table style={tbl}>
+              <thead><tr>
+                <th style={th}>Reference</th><th style={th}>Customer</th><th style={th}>Amount</th>
+                <th style={th}>Status</th><th style={th}>Method</th><th style={th}>Gateway Ref</th><th style={th}>Date</th>
+              </tr></thead>
+              <tbody>
+                {txns.length === 0 ? (
+                  <tr><td colSpan={7} style={{ ...td, textAlign: 'center', padding: 36, color: '#94A3B8' }}>No transactions found</td></tr>
+                ) : txns.map(r => (
+                  <tr key={r.id} onMouseEnter={e => e.currentTarget.style.background='#F7F8FA'} onMouseLeave={e => e.currentTarget.style.background=''}>
+                    <td style={{ ...td, fontFamily: 'monospace', fontSize: 11, color: '#4F46E5' }}>{r.reference}</td>
+                    <td style={{ ...td, fontSize: 12 }}>
+                      <div style={{ fontWeight: 600, color: '#0F172A' }}>{r.customer_name}</div>
+                      <div style={{ color: '#94A3B8', fontSize: 11 }}>{r.customer_email}</div>
+                    </td>
+                    <td style={{ ...td, fontWeight: 700, color: '#4F46E5' }}>{fmtMoney(r.amount)}</td>
+                    <td style={td}><StatusBadge label={r.status} color={PNS_COLOR[r.status] || '#94A3B8'} /></td>
+                    <td style={{ ...td, fontSize: 12 }}>{r.payment_method || 'paynow'}</td>
+                    <td style={{ ...td, fontSize: 11, fontFamily: 'monospace', color: '#64748B', maxWidth: 160, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.gateway_reference || '—'}</td>
+                    <td style={{ ...td, fontSize: 11, whiteSpace: 'nowrap' }}>{fmtDateTime(r.created_at)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -1261,6 +1426,415 @@ function SectionInvoiceAnalytics() {
   return <InvoiceAnalytics />
 }
 
+/* ══════════════════════════════════════════════════════════
+   FINANCIAL INTELLIGENCE — RBZ Exchange Rate Engine
+   ══════════════════════════════════════════════════════════ */
+
+const FI_API = '/api/intelligence/rbz'
+
+const CURRENCY_META = {
+  USD: { label: 'US Dollar',        flag: '🇺🇸', accent: '#10B981' },
+  ZAR: { label: 'SA Rand',          flag: '🇿🇦', accent: '#3B82F6' },
+  GBP: { label: 'British Pound',    flag: '🇬🇧', accent: '#8B5CF6' },
+  EUR: { label: 'Euro',             flag: '🇪🇺', accent: '#F59E0B' },
+  BWP: { label: 'Botswana Pula',    flag: '🇧🇼', accent: '#EF4444' },
+  JPY: { label: 'Japanese Yen',     flag: '🇯🇵', accent: '#64748B' },
+  CNY: { label: 'Chinese Yuan',     flag: '🇨🇳', accent: '#EF4444' },
+  AUD: { label: 'Australian Dollar',flag: '🇦🇺', accent: '#F97316' },
+}
+
+const PRIMARY_CURRENCIES = ['USD', 'ZAR', 'GBP', 'EUR', 'BWP']
+
+function RateCard({ rate, loading }) {
+  const meta   = CURRENCY_META[rate?.currency] || { label: rate?.currency, flag: '💱', accent: '#64748B' }
+  const accent = meta.accent
+  const mid    = rate ? Number(rate.mid_rate).toFixed(4)  : '—'
+  const buy    = rate ? Number(rate.buy_rate).toFixed(4)  : '—'
+  const sell   = rate ? Number(rate.sell_rate).toFixed(4) : '—'
+  const date   = rate?.effective_date ? new Date(rate.effective_date).toLocaleDateString() : '—'
+
+  return (
+    <div style={{
+      background: '#FFFFFF',
+      border: `1px solid #E8EAED`,
+      borderRadius: 20,
+      padding: '22px 24px',
+      position: 'relative',
+      overflow: 'hidden',
+      transition: 'border-color 0.2s, transform 0.15s, box-shadow 0.15s',
+      cursor: 'default',
+    }}
+      onMouseEnter={e => {
+        e.currentTarget.style.borderColor = accent + '55'
+        e.currentTarget.style.transform   = 'translateY(-2px)'
+        e.currentTarget.style.boxShadow   = `0 8px 32px ${accent}18`
+      }}
+      onMouseLeave={e => {
+        e.currentTarget.style.borderColor = '#E8EAED'
+        e.currentTarget.style.transform   = 'translateY(0)'
+        e.currentTarget.style.boxShadow   = 'none'
+      }}
+    >
+      {/* Glow orb */}
+      <div style={{ position: 'absolute', top: -32, right: -32, width: 96, height: 96, borderRadius: '50%', background: accent + '14', filter: 'blur(24px)', pointerEvents: 'none' }} />
+
+      {/* Header */}
+      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 18 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <span style={{ fontSize: 24, lineHeight: 1 }}>{meta.flag}</span>
+          <div>
+            <div style={{ fontSize: 18, fontWeight: 800, color: '#0F172A', letterSpacing: '-0.02em' }}>
+              {rate?.currency || '—'}
+            </div>
+            <div style={{ fontSize: 11, color: '#94A3B8', marginTop: 1 }}>{meta.label}</div>
+          </div>
+        </div>
+        <div style={{
+          background: accent + '12', border: `1px solid ${accent}28`,
+          borderRadius: 8, padding: '3px 9px',
+          fontSize: 10, fontWeight: 700, color: accent, letterSpacing: '0.04em',
+        }}>
+          ZWG
+        </div>
+      </div>
+
+      {/* Mid-rate hero */}
+      <div style={{ marginBottom: 16 }}>
+        <div style={{ fontSize: 11, color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 4 }}>
+          Mid Rate
+        </div>
+        {loading ? (
+          <div style={{ height: 36, background: '#F1F5F9', borderRadius: 8, animation: 'sa-pulse 1.4s ease-in-out infinite' }} />
+        ) : (
+          <div style={{ fontSize: 30, fontWeight: 800, color: accent, letterSpacing: '-0.03em', lineHeight: 1 }}>
+            {mid}
+          </div>
+        )}
+      </div>
+
+      {/* Buy / Sell row */}
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 14 }}>
+        {[['Buy', buy, '#10B981'], ['Sell', sell, '#EF4444']].map(([label, val, col]) => (
+          <div key={label} style={{ background: col + '08', borderRadius: 10, padding: '8px 10px', border: `1px solid ${col}18` }}>
+            <div style={{ fontSize: 10, color: col, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 2 }}>{label}</div>
+            <div style={{ fontSize: 14, fontWeight: 700, color: '#0F172A' }}>{val}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Date */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, color: '#94A3B8' }}>
+        <Clock size={11} />
+        Effective {date}
+      </div>
+    </div>
+  )
+}
+
+function SyncStatusBadge({ status }) {
+  const map = {
+    success: { color: '#10B981', bg: 'rgba(16,185,129,0.08)', border: 'rgba(16,185,129,0.2)', label: 'Synced' },
+    skipped: { color: '#3B82F6', bg: 'rgba(59,130,246,0.08)', border: 'rgba(59,130,246,0.2)', label: 'Up to date' },
+    warning: { color: '#F59E0B', bg: 'rgba(245,158,11,0.08)',  border: 'rgba(245,158,11,0.2)',  label: 'Warning' },
+    error:   { color: '#EF4444', bg: 'rgba(239,68,68,0.08)',   border: 'rgba(239,68,68,0.2)',   label: 'Error' },
+    running: { color: '#8B5CF6', bg: 'rgba(139,92,246,0.08)',  border: 'rgba(139,92,246,0.2)',  label: 'Syncing…' },
+    pending: { color: '#94A3B8', bg: 'rgba(148,163,184,0.08)', border: 'rgba(148,163,184,0.2)', label: 'Pending' },
+    partial: { color: '#F59E0B', bg: 'rgba(245,158,11,0.08)',  border: 'rgba(245,158,11,0.2)',  label: 'Partial' },
+  }
+  const s = map[status] || map.pending
+  return (
+    <span style={{
+      display: 'inline-flex', alignItems: 'center', gap: 5,
+      background: s.bg, border: `1px solid ${s.border}`,
+      borderRadius: 20, padding: '4px 10px',
+      fontSize: 11, fontWeight: 700, color: s.color,
+    }}>
+      <span style={{ width: 6, height: 6, borderRadius: '50%', background: s.color }} />
+      {s.label}
+    </span>
+  )
+}
+
+function SectionFinancialIntelligence() {
+  const [rates,     setRates]     = useState([])
+  const [status,    setStatus]    = useState(null)
+  const [loading,   setLoading]   = useState(true)
+  const [syncing,   setSyncing]   = useState(false)
+  const [syncMsg,   setSyncMsg]   = useState(null)
+  const [error,     setError]     = useState(null)
+  const [viewAll,   setViewAll]   = useState(false)
+  const [histCcy,   setHistCcy]   = useState('USD')
+  const [history,   setHistory]   = useState([])
+  const [histLoading, setHistLoading] = useState(false)
+
+  const load = useCallback(async () => {
+    setLoading(true)
+    setError(null)
+    try {
+      const [rData, sData] = await Promise.all([
+        apiFetch(`${FI_API}/latest`),
+        apiFetch(`${FI_API}/status`),
+      ])
+      setRates(rData.rates  || [])
+      setStatus(sData)
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
+  useEffect(() => { load() }, [load])
+
+  const loadHistory = useCallback(async (ccy) => {
+    setHistLoading(true)
+    try {
+      const d = await apiFetch(`${FI_API}/history?currency=${ccy}&limit=30`)
+      setHistory(d.rates || [])
+    } catch (_) { setHistory([]) }
+    finally { setHistLoading(false) }
+  }, [])
+
+  useEffect(() => {
+    if (viewAll) loadHistory(histCcy)
+  }, [viewAll, histCcy, loadHistory])
+
+  async function handleSync() {
+    setSyncing(true)
+    setSyncMsg(null)
+    try {
+      const r = await apiFetch(`${FI_API}/sync`, { method: 'POST' })
+      setSyncMsg({ ok: true, text: r.message })
+      await load()
+    } catch (err) {
+      setSyncMsg({ ok: false, text: err.message })
+    } finally {
+      setSyncing(false)
+    }
+  }
+
+  const primaryRates = PRIMARY_CURRENCIES.map(c => rates.find(r => r.currency === c) || null)
+  const otherRates   = rates.filter(r => !PRIMARY_CURRENCIES.includes(r.currency))
+
+  return (
+    <div style={{ padding: '28px 32px', maxWidth: 1200, fontFamily: "'Inter', -apple-system, sans-serif" }}>
+
+      {/* ── Page header ─────────────────────────────────── */}
+      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 28, gap: 16, flexWrap: 'wrap' }}>
+        <div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
+            <div style={{ width: 40, height: 40, borderRadius: 12, background: 'rgba(79,70,229,0.08)', border: '1px solid rgba(79,70,229,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <DollarSign size={20} color="#4F46E5" strokeWidth={1.8} />
+            </div>
+            <div>
+              <h1 style={{ margin: 0, fontSize: 22, fontWeight: 800, color: '#0F172A', letterSpacing: '-0.02em' }}>
+                Financial Intelligence
+              </h1>
+              <p style={{ margin: 0, fontSize: 13, color: '#64748B' }}>
+                Reserve Bank of Zimbabwe · Live Exchange Rates
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+          {status && <SyncStatusBadge status={status.sync_status} />}
+          <button
+            onClick={handleSync}
+            disabled={syncing}
+            style={{
+              display: 'inline-flex', alignItems: 'center', gap: 6,
+              background: syncing ? '#F1F5F9' : 'linear-gradient(135deg,#4F46E5,#7C3AED)',
+              border: 'none', borderRadius: 10, padding: '9px 18px',
+              fontSize: 13, fontWeight: 700,
+              color: syncing ? '#94A3B8' : '#FFFFFF',
+              cursor: syncing ? 'not-allowed' : 'pointer',
+              transition: 'all 0.18s',
+            }}
+            onMouseEnter={e => { if (!syncing) e.currentTarget.style.filter = 'brightness(1.08)' }}
+            onMouseLeave={e => { e.currentTarget.style.filter = 'brightness(1)' }}
+          >
+            <RefreshCw size={13} style={{ animation: syncing ? 'sa-spin 0.8s linear infinite' : 'none' }} />
+            {syncing ? 'Syncing…' : 'Sync Now'}
+          </button>
+          <button onClick={load} style={btnSecondary} title="Refresh">
+            <RefreshCw size={13} />
+          </button>
+        </div>
+      </div>
+
+      {/* ── Sync message ────────────────────────────────── */}
+      {syncMsg && (
+        <div style={{
+          display: 'flex', alignItems: 'center', gap: 10,
+          padding: '12px 16px', borderRadius: 12, marginBottom: 20,
+          background:    syncMsg.ok ? 'rgba(16,185,129,0.06)'  : 'rgba(239,68,68,0.06)',
+          border: `1px solid ${syncMsg.ok ? 'rgba(16,185,129,0.2)' : 'rgba(239,68,68,0.2)'}`,
+          color: syncMsg.ok ? '#10B981' : '#EF4444',
+          fontSize: 13, fontWeight: 600,
+        }}>
+          {syncMsg.ok ? <CheckCircle size={14} /> : <AlertCircle size={14} />}
+          {syncMsg.text}
+        </div>
+      )}
+
+      {/* ── Error ───────────────────────────────────────── */}
+      {error && <ErrBox msg={error} />}
+
+      {/* ── Engine status bar ───────────────────────────── */}
+      {status && (
+        <div style={{
+          display: 'flex', flexWrap: 'wrap', gap: 8,
+          background: '#F7F8FA', border: '1px solid #E8EAED',
+          borderRadius: 14, padding: '12px 18px', marginBottom: 28,
+          fontSize: 12, color: '#64748B',
+        }}>
+          {[
+            ['Rows in DB',       status.total_rows],
+            ['Latest Date',      status.latest_date || '—'],
+            ['Last Sync',        status.last_sync ? new Date(status.last_sync).toLocaleString() : 'Never'],
+            ['Next Run',         status.next_run_at ? new Date(status.next_run_at).toLocaleTimeString() : '—'],
+            ['Today',            status.current_date],
+          ].map(([k, v]) => (
+            <div key={k} style={{ display: 'flex', gap: 6, alignItems: 'center', padding: '3px 10px', background: '#FFFFFF', borderRadius: 8, border: '1px solid #E8EAED' }}>
+              <span style={{ color: '#94A3B8' }}>{k}:</span>
+              <span style={{ fontWeight: 600, color: '#0F172A' }}>{String(v)}</span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* ── Primary currency cards ───────────────────────── */}
+      <div style={{ marginBottom: 10 }}>
+        <div style={{ fontSize: 11, fontWeight: 700, color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 14 }}>
+          Primary Currencies · ZWG
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 16 }}>
+          {primaryRates.map((rate, i) => (
+            <RateCard
+              key={PRIMARY_CURRENCIES[i]}
+              rate={rate}
+              loading={loading}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* ── Other currencies ────────────────────────────── */}
+      {otherRates.length > 0 && (
+        <div style={{ marginTop: 24, marginBottom: 10 }}>
+          <div style={{ fontSize: 11, fontWeight: 700, color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 14 }}>
+            Additional Currencies
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 16 }}>
+            {otherRates.map(rate => (
+              <RateCard key={rate.currency} rate={rate} loading={false} />
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* ── No data state ────────────────────────────────── */}
+      {!loading && rates.length === 0 && !error && (
+        <div style={{ textAlign: 'center', padding: '56px 24px' }}>
+          <DollarSign size={40} color="#CBD5E1" style={{ margin: '0 auto 16px', display: 'block' }} />
+          <div style={{ fontSize: 16, fontWeight: 700, color: '#64748B', marginBottom: 8 }}>
+            No rates in database yet
+          </div>
+          <div style={{ fontSize: 13, color: '#94A3B8', marginBottom: 24 }}>
+            Click "Sync Now" to fetch today's rates from the Reserve Bank of Zimbabwe.
+          </div>
+          <button onClick={handleSync} disabled={syncing} style={{
+            background: 'linear-gradient(135deg,#4F46E5,#7C3AED)', border: 'none',
+            borderRadius: 10, padding: '10px 22px',
+            fontSize: 13, fontWeight: 700, color: '#FFFFFF',
+            cursor: syncing ? 'not-allowed' : 'pointer',
+            display: 'inline-flex', alignItems: 'center', gap: 6,
+          }}>
+            <RefreshCw size={13} />
+            {syncing ? 'Syncing…' : 'Fetch Rates Now'}
+          </button>
+        </div>
+      )}
+
+      {/* ── Historical rates panel ───────────────────────── */}
+      <div style={{ marginTop: 32 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
+          <div style={{ fontSize: 11, fontWeight: 700, color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+            Historical Rates (Last 30 Days)
+          </div>
+          <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+            {PRIMARY_CURRENCIES.map(c => (
+              <button key={c} onClick={() => { setHistCcy(c); setViewAll(true) }}
+                style={{
+                  padding: '4px 10px', borderRadius: 7, border: '1px solid',
+                  fontSize: 11, fontWeight: 600, cursor: 'pointer', transition: 'all 0.15s',
+                  background:   histCcy === c && viewAll ? 'rgba(79,70,229,0.08)' : '#FFFFFF',
+                  borderColor:  histCcy === c && viewAll ? 'rgba(79,70,229,0.3)'  : '#E8EAED',
+                  color:        histCcy === c && viewAll ? '#4F46E5'               : '#64748B',
+                }}>
+                {c}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {viewAll && (
+          <div style={{ background: '#FFFFFF', border: '1px solid #E8EAED', borderRadius: 16, overflow: 'hidden' }}>
+            {histLoading ? <Spinner /> : (
+              <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                <thead>
+                  <tr style={{ background: '#F7F8FA', borderBottom: '1px solid #E8EAED' }}>
+                    {['Date', 'Currency', 'Buy (ZWG)', 'Mid (ZWG)', 'Sell (ZWG)', 'Source'].map(h => (
+                      <th key={h} style={{ textAlign: 'left', padding: '10px 16px', fontSize: 11, fontWeight: 700, color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {history.map((r, i) => (
+                    <tr key={r.id} style={{ borderBottom: '1px solid #F1F5F9', background: i % 2 === 0 ? '#FFFFFF' : '#FAFAFF' }}>
+                      <td style={{ padding: '10px 16px', fontSize: 13, color: '#0F172A', fontWeight: 600 }}>{new Date(r.effective_date).toLocaleDateString()}</td>
+                      <td style={{ padding: '10px 16px' }}>
+                        <span style={{ ...CURRENCY_META[r.currency] ? { color: CURRENCY_META[r.currency].accent, fontWeight: 700, fontSize: 12 } : { fontSize: 12, color: '#64748B' } }}>
+                          {CURRENCY_META[r.currency]?.flag} {r.currency}
+                        </span>
+                      </td>
+                      <td style={{ padding: '10px 16px', fontSize: 13, color: '#10B981', fontFamily: 'monospace' }}>{Number(r.buy_rate).toFixed(4)}</td>
+                      <td style={{ padding: '10px 16px', fontSize: 13, color: '#4F46E5', fontFamily: 'monospace', fontWeight: 700 }}>{Number(r.mid_rate).toFixed(4)}</td>
+                      <td style={{ padding: '10px 16px', fontSize: 13, color: '#EF4444', fontFamily: 'monospace' }}>{Number(r.sell_rate).toFixed(4)}</td>
+                      <td style={{ padding: '10px 16px', fontSize: 11, color: '#94A3B8', maxWidth: 160, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.source || '—'}</td>
+                    </tr>
+                  ))}
+                  {history.length === 0 && (
+                    <tr><td colSpan={6} style={{ padding: 32, textAlign: 'center', color: '#94A3B8', fontSize: 13 }}>No history for {histCcy} yet</td></tr>
+                  )}
+                </tbody>
+              </table>
+            )}
+          </div>
+        )}
+
+        {!viewAll && (
+          <button onClick={() => setViewAll(true)} style={{ ...btnSecondary, fontSize: 12 }}>
+            Show historical rates
+          </button>
+        )}
+      </div>
+
+      {/* ── Integration note ─────────────────────────────── */}
+      <div style={{ marginTop: 32, padding: '16px 20px', background: 'rgba(79,70,229,0.04)', border: '1px solid rgba(79,70,229,0.12)', borderRadius: 14 }}>
+        <div style={{ fontSize: 12, fontWeight: 700, color: '#4F46E5', marginBottom: 4 }}>
+          Future Integration Points
+        </div>
+        <div style={{ fontSize: 12, color: '#64748B', lineHeight: 1.7 }}>
+          These rates are available to BOE calculations, customs valuation, duty estimation, VAT computation,
+          and audit reports via <code style={{ background: '#F1F5F9', padding: '1px 5px', borderRadius: 4, fontSize: 11 }}>rbzService.getLatestRate('USD')</code> or the REST API at <code style={{ background: '#F1F5F9', padding: '1px 5px', borderRadius: 4, fontSize: 11 }}>/api/intelligence/rbz/USD</code>.
+        </div>
+      </div>
+    </div>
+  )
+}
+
 const SECTIONS = [
   { id: 'dashboard',       label: 'Dashboard',        Icon: LayoutDashboard },
   { id: 'analytics',       label: 'Analytics',         Icon: BarChart2       },
@@ -1274,10 +1848,11 @@ const SECTIONS = [
   { id: 'reviews',          label: 'HS Reviews',        Icon: CheckCircle     },
   { id: 'shadow',           label: 'Shadow Analytics',  Icon: Database        },
   { id: 'invoice_analytics', label: 'Invoice Analytics', Icon: TrendingUp      },
-  { id: 'audit_logs',         label: 'Audit Logs',             Icon: Shield          },
-  { id: 'customs_intelligence', label: 'Customs Intelligence',  Icon: Brain           },
-  { id: 'settings',           label: 'System Settings',        Icon: Settings        },
-  { id: 'support',             label: 'Support',                Icon: HelpCircle      },
+  { id: 'audit_logs',           label: 'Audit Logs',           Icon: Shield        },
+  { id: 'customs_intelligence', label: 'Customs Intelligence', Icon: Brain         },
+  { id: 'financial_intel',      label: 'Financial Intel',      Icon: DollarSign    },
+  { id: 'settings',             label: 'System Settings',      Icon: Settings      },
+  { id: 'support',              label: 'Support',              Icon: HelpCircle    },
 ]
 
 /* ══════════════════════════════════════════════════════════
@@ -1550,6 +2125,7 @@ export default function SuperAdmin({ onNavigate }) {
             {section === 'invoice_analytics' && <SectionInvoiceAnalytics />}
             {section === 'audit_logs'            && <SectionLogs />}
             {section === 'customs_intelligence'  && <CustomsIntelligenceAdmin />}
+            {section === 'financial_intel'       && <SectionFinancialIntelligence />}
             {section === 'settings'              && <SectionSettings />}
             {section === 'support'               && <SectionSupport />}
           </main>
