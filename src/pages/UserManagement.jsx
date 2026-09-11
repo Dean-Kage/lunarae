@@ -38,14 +38,14 @@ export default function UserManagement({ onNavigate }) {
   const [msg, setMsg] = useState('')
   const [err, setErr] = useState('')
 
-  const authHeader = () => ({ Authorization: `Bearer ${localStorage.getItem('lunarae_auth_token')}` })
+  const authHeader = () => ({})
 
   const load = useCallback(async () => {
     setLoading(true)
     try {
       const [uRes, iRes] = await Promise.all([
-        fetch(`${API}/api/company/users`,   { headers: authHeader() }),
-        isOwner ? fetch(`${API}/api/company/invites`, { headers: authHeader() }) : Promise.resolve(null),
+        fetch(`${API}/api/company/users`,   { credentials: 'include', headers: authHeader() }),
+        isOwner ? fetch(`${API}/api/company/invites`, { credentials: 'include', headers: authHeader() }) : Promise.resolve(null),
       ])
       const uData = await uRes.json()
       setUsers(uData.users || [])
@@ -63,7 +63,7 @@ export default function UserManagement({ onNavigate }) {
     setMsg(''); setErr('')
     try {
       const res  = await fetch(`${API}/api/company/users/${userId}/role`, {
-        method: 'PUT', headers: { ...authHeader(), 'Content-Type': 'application/json' },
+        method: 'PUT', credentials: 'include', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ role }),
       })
       const data = await res.json()
@@ -78,7 +78,7 @@ export default function UserManagement({ onNavigate }) {
     setMsg(''); setErr('')
     try {
       const res  = await fetch(`${API}/api/company/users/${userId}/status`, {
-        method: 'PUT', headers: { ...authHeader(), 'Content-Type': 'application/json' },
+        method: 'PUT', credentials: 'include', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: newStatus }),
       })
       const data = await res.json()
@@ -106,7 +106,7 @@ export default function UserManagement({ onNavigate }) {
     setInviting(true); setInviteErr(''); setInviteResult(null)
     try {
       const res  = await fetch(`${API}/api/company/invites`, {
-        method: 'POST', headers: { ...authHeader(), 'Content-Type': 'application/json' },
+        method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: invEmail, role: invRole }),
       })
       const data = await res.json()

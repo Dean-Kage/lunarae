@@ -86,7 +86,7 @@ export default function BoeHistory({ onNavigate }) {
   const [detailLoading, setDetailLoading] = useState(false)
 
   const searchTimer = useRef(null)
-  const authH = () => ({ Authorization: `Bearer ${localStorage.getItem('lunarae_auth_token')}` })
+  const authH = () => ({})
 
   const load = useCallback(async (p = 1) => {
     setLoading(true); setError('')
@@ -98,7 +98,7 @@ export default function BoeHistory({ onNavigate }) {
       if (fromDate) params.set('from_date', fromDate)
       if (toDate)   params.set('to_date',   toDate)
 
-      const res  = await fetch(`${API}/api/boes?${params}`, { headers: authH() })
+      const res  = await fetch(`${API}/api/boes?${params}`, { credentials: 'include', headers: authH() })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error)
       setBoes(data.boes)
@@ -123,7 +123,7 @@ export default function BoeHistory({ onNavigate }) {
     if (selected?.id === boe.id) { setSelected(null); return }
     setDetailLoading(true)
     try {
-      const res  = await fetch(`${API}/api/boes/${boe.id}`, { headers: authH() })
+      const res  = await fetch(`${API}/api/boes/${boe.id}`, { credentials: 'include', headers: authH() })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error)
       setSelected(data.boe)
@@ -299,7 +299,7 @@ export default function BoeHistory({ onNavigate }) {
                       onReopen={() => reopenBoe(boe)}
                       onDownload={async () => {
                         if (!boe.xml_data) {
-                          const res  = await fetch(`${API}/api/boes/${boe.id}`, { headers: authH() })
+                          const res  = await fetch(`${API}/api/boes/${boe.id}`, { credentials: 'include', headers: authH() })
                           const data = await res.json()
                           if (res.ok) downloadXml(data.boe)
                         } else {

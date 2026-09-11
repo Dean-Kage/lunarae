@@ -11,7 +11,7 @@ const richMap = new Map(richCodes.map(c => [c.hs_code, c]));
  * Look up full tariff data for a given HS code.
  *
  * duty rates are expressed as percentages (0–100).
- * vat.rate is expressed as a percentage (e.g. 14.5).
+ * vat.rate is expressed as a percentage (e.g. 15.5).
  *
  * @param {string} hsCode  8-digit HS code
  * @returns {object}
@@ -65,6 +65,9 @@ function lookupTariff(hsCode) {
       comesa:   dutyComesa,
       type:     r.duty_type || (dutyGeneral === 0 ? 'free' : 'ad_valorem'),
       original: r.duty_original || null,
+      // Convenience: which agreements have lower-than-MFN preferential rates
+      sadc_preferential:   dutySadc   !== null && dutySadc   < dutyGeneral,
+      comesa_preferential: dutyComesa !== null && dutyComesa < dutyGeneral,
     },
 
     vat: {

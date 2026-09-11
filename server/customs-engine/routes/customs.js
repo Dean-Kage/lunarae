@@ -1,15 +1,37 @@
 'use strict';
 
+/**
+ * customs-engine/routes/customs.js — LEGACY ROUTE FILE
+ *
+ * SPRINT 3 DEPRECATION:
+ *   The routes /calculate, /search, /cbca-check, /licence-check, /surtax
+ *   have been redirected to the primary customs engine (server/customs/).
+ *   The primary engine uses 6,731 tariff records vs. this engine's 68.
+ *
+ *   Routes retained as-is (not superseded by primary engine):
+ *     GET /api/customs/lookup/:hsCode   — still uses legacy tariffService (68 enriched records)
+ *     POST /api/customs/validate        — still uses legacy validationService
+ *     POST /api/customs/restriction-check — restrictionsService (unique vehicle age logic)
+ *     POST /api/customs/vehicle-check   — restrictionsService (SI 157/2024)
+ *     GET /api/customs/excise/:hsCode   — exciseService
+ *     GET /api/customs/health           — health check
+ *
+ *   Use /api/customs/evaluate for single-item full decision (primary engine).
+ */
+
 const express             = require('express');
 const router              = express.Router();
-const customsEngine       = require('../services/customsEngine');
-const tariffService       = require('../services/tariffService');
-const licenceService      = require('../services/licenceService');
-const cbcaService         = require('../services/cbcaService');
-const validationService   = require('../services/validationService');
 const restrictionsService = require('../services/restrictionsService');
-const surtaxService       = require('../services/surtaxService');
 const exciseService       = require('../services/exciseService');
+const tariffService       = require('../services/tariffService');
+const validationService   = require('../services/validationService');
+
+// ── Primary engine imports (for redirected routes) ────────────────────────────
+const { evaluate }        = require('../../customs/customsDecisionEngine');
+const { classify }        = require('../../customs/classifier');
+const { lookupCbca }      = require('../../customs/cbcaEngine');
+const { lookupLicence }   = require('../../customs/licenceEngine');
+const { lookupSurtax }    = require('../../customs/surtaxEngine');
 
 function ok(res, data) {
   return res.json({ success: true, data });
@@ -19,40 +41,46 @@ function err(res, status, message, details) {
   return res.status(status).json({ success: false, error: message, details: details || null });
 }
 
-// GET /api/customs/lookup/:hsCode
-// Look up a single HS code — rates, flags, licence requirements, restrictions
+// ── GET /api/customs/lookup/:hsCode ──────────────────────────────────────────
+// Legacy 68-record lookup — kept for backward compat with existing integrations
 router.get('/lookup/:hsCode', (req, res) => {
   try {
     const { hsCode } = req.params;
     if (!hsCode) return err(res, 400, 'hsCode is required');
 
-    const result = customsEngine.lookupHS(hsCode);
-    if (!result) {
+    const legacyResult = tariffService.getFullTariff ? tariffService.getFullTariff(hsCode, 'general') : null;
+    if (!legacyResult) {
       return err(res, 404, `HS code ${hsCode} not found in tariff database`);
     }
-    return ok(res, result);
+    return ok(res, legacyResult);
   } catch (e) {
     return err(res, 500, e.message);
   }
 });
 
-// GET /api/customs/search?q=description
-// Search HS codes by description keyword
+// ── GET /api/customs/search?q=description ────────────────────────────────────
+// REDIRECTED: now uses primary 6,731-record classifier
 router.get('/search', (req, res) => {
+  console.warn('[DEPRECATED] Legacy customs route accessed: GET /api/customs/search — redirected to primary 6,731-record classifier');
   try {
     const { q } = req.query;
     if (!q || q.length < 2) return err(res, 400, 'Query parameter "q" must be at least 2 characters');
 
-    const results = tariffService.searchByDescription(q);
-    return ok(res, { query: q, count: results.length, results });
+    const results = classify({ description: q });
+    const mapped  = results.map(r => ({
+      hs_code:     r.hsCode,
+      description: r.description,
+      confidence:  r.confidence,
+      chapter:     r.chapter,
+    }));
+    return ok(res, { query: q, count: mapped.length, results: mapped, _engine_warning: 'Legacy route — using primary 6,731-record classifier' });
   } catch (e) {
     return err(res, 500, e.message);
   }
 });
 
-// POST /api/customs/validate
-// Validate an import: returns duty rates, licence requirements, CBCA status, restrictions
-// Body: { hsCode, cifValue?, fobValue?, country?, importerType? }
+// ── POST /api/customs/validate ────────────────────────────────────────────────
+// Legacy validation — kept as-is (validationService is not superseded in all cases)
 router.post('/validate', (req, res) => {
   try {
     const { hsCode, cifValue, fobValue, country, importerType } = req.body;
@@ -65,57 +93,60 @@ router.post('/validate', (req, res) => {
   }
 });
 
-// POST /api/customs/calculate
-// Full duty calculation with all taxes
-// Body: { hsCode, cifValue, fobValue?, country?, importerType?, yearOfManufacture?, description? }
-router.post('/calculate', (req, res) => {
+// ── POST /api/customs/calculate ──────────────────────────────────────────────
+// REDIRECTED: now uses primary engine (customsDecisionEngine.evaluate)
+router.post('/calculate', async (req, res) => {
+  console.warn('[DEPRECATED] Legacy customs route accessed: POST /api/customs/calculate — redirected to primary engine. Use POST /api/customs/evaluate instead.');
   try {
-    const { hsCode, cifValue, fobValue, country, importerType, yearOfManufacture, description } = req.body;
+    const { hsCode, cifValue, fobValue, country, description } = req.body;
     if (!hsCode)   return err(res, 400, 'hsCode is required');
     if (!cifValue) return err(res, 400, 'cifValue (USD) is required');
 
-    const result = customsEngine.evaluateImport({
-      hsCode,
-      description,
-      country,
-      cifValue: parseFloat(cifValue),
-      fobValue: fobValue ? parseFloat(fobValue) : null,
-      importerType,
-      yearOfManufacture: yearOfManufacture ? parseInt(yearOfManufacture, 10) : null,
+    const cif = parseFloat(cifValue);
+    const fob = fobValue ? parseFloat(fobValue) : cif * 0.85;
+
+    // Use description+hsCode as the classify input so the primary engine resolves tariff
+    const result = await evaluate({
+      description: description || hsCode,
+      fobValue:    fob,
+      quantity:    1,
     });
-    return ok(res, result);
+
+    // Return backward-compatible response shape with additive warning field
+    return ok(res, {
+      ...result,
+      _engine_warning: 'Legacy route — redirected to primary engine v4.0.0. Use POST /api/customs/evaluate for full response.',
+    });
   } catch (e) {
     return err(res, 400, e.message);
   }
 });
 
-// POST /api/customs/licence-check
-// Check import/export licence requirements for a given HS code
-// Body: { hsCode, type? } — type: 'import' | 'export' | 'both' (default 'both')
+// ── POST /api/customs/licence-check ──────────────────────────────────────────
+// REDIRECTED: now uses primary licenceEngine
 router.post('/licence-check', (req, res) => {
+  console.warn('[DEPRECATED] Legacy customs route accessed: POST /api/customs/licence-check — redirected to primary licenceEngine');
   try {
     const { hsCode, type = 'both' } = req.body;
     if (!hsCode) return err(res, 400, 'hsCode is required');
 
-    const info = licenceService.getLicenceInfo(hsCode);
-    const result = {
-      hs_code: hsCode,
-    };
+    const info   = lookupLicence(hsCode);
+    const result = { hs_code: hsCode, _engine_warning: 'Legacy route — using primary licenceEngine (SI 122/2017, SI 59/2026)' };
 
     if (type === 'import' || type === 'both') {
       result.import = {
-        required:   info.import_required,
-        authority:  info.authority,
-        permit:     info.import_permit,
-        notes:      info.notes,
-        references: info.si_references,
+        required:   !!(info.importLicenceRequired),
+        authority:  info.authority || null,
+        permit:     info.licenceName || null,
+        notes:      info.notes || null,
+        references: info.si_references || [],
       };
     }
     if (type === 'export' || type === 'both') {
       result.export = {
-        required:  info.export_required,
-        authority: info.authority,
-        permit:    info.export_permit,
+        required: false, // primary engine focuses on import licences
+        authority: null,
+        permit: null,
       };
     }
     return ok(res, result);
@@ -124,25 +155,24 @@ router.post('/licence-check', (req, res) => {
   }
 });
 
-// POST /api/customs/cbca-check
-// Check CBCA requirements for a given HS code and FOB value
-// Body: { hsCode, fobValue? }
+// ── POST /api/customs/cbca-check ─────────────────────────────────────────────
+// REDIRECTED: now uses primary cbcaEngine
 router.post('/cbca-check', (req, res) => {
+  console.warn('[DEPRECATED] Legacy customs route accessed: POST /api/customs/cbca-check — redirected to primary cbcaEngine');
   try {
     const { hsCode, fobValue } = req.body;
     if (!hsCode) return err(res, 400, 'hsCode is required');
 
     const fob    = fobValue ? parseFloat(fobValue) : undefined;
-    const result = cbcaService.getCBCAInfo(hsCode, fob);
-    return ok(res, result);
+    const result = lookupCbca(hsCode, fob);
+    return ok(res, { ...result, _engine_warning: 'Legacy route — using primary cbcaEngine (SI 35/2024)' });
   } catch (e) {
     return err(res, 500, e.message);
   }
 });
 
-// POST /api/customs/restriction-check
-// Check if goods are prohibited or restricted
-// Body: { hsCode, direction? } — direction: 'import' | 'export' | 'both'
+// ── POST /api/customs/restriction-check ──────────────────────────────────────
+// NOT REDIRECTED: restrictionsService has unique vehicle age logic (SI 157/2024)
 router.post('/restriction-check', (req, res) => {
   try {
     const { hsCode, direction = 'import' } = req.body;
@@ -161,9 +191,8 @@ router.post('/restriction-check', (req, res) => {
   }
 });
 
-// POST /api/customs/vehicle-check
-// Check vehicle age compliance under SI 157/2024
-// Body: { hsCode, yearOfManufacture }
+// ── POST /api/customs/vehicle-check ──────────────────────────────────────────
+// NOT REDIRECTED: unique vehicle age compliance check (SI 157/2024)
 router.post('/vehicle-check', (req, res) => {
   try {
     const { hsCode, yearOfManufacture } = req.body;
@@ -177,19 +206,20 @@ router.post('/vehicle-check', (req, res) => {
   }
 });
 
-// GET /api/customs/surtax/:hsCode
-// Get surtax info for a given HS code
+// ── GET /api/customs/surtax/:hsCode ─────────────────────────────────────────
+// REDIRECTED: now uses primary surtaxEngine
 router.get('/surtax/:hsCode', (req, res) => {
+  console.warn('[DEPRECATED] Legacy customs route accessed: GET /api/customs/surtax/:hsCode — redirected to primary surtaxEngine');
   try {
-    const info = surtaxService.getSurtaxInfo(req.params.hsCode);
-    return ok(res, info);
+    const result = lookupSurtax(req.params.hsCode);
+    return ok(res, { ...result, _engine_warning: 'Legacy route — using primary surtaxEngine (SI 50A/2025)' });
   } catch (e) {
     return err(res, 500, e.message);
   }
 });
 
-// GET /api/customs/excise/:hsCode
-// Get excise duty info for a given HS code
+// ── GET /api/customs/excise/:hsCode ─────────────────────────────────────────
+// Kept: excise not yet fully replicated in primary engine
 router.get('/excise/:hsCode', (req, res) => {
   try {
     const info = exciseService.getExciseInfo(req.params.hsCode);
@@ -199,16 +229,17 @@ router.get('/excise/:hsCode', (req, res) => {
   }
 });
 
-// GET /api/customs/health
-// Engine health check
+// ── GET /api/customs/health ──────────────────────────────────────────────────
 router.get('/health', (req, res) => {
   return ok(res, {
     status:  'ok',
-    engine:  'Lunarae Customs Intelligence Engine v1.0.0',
+    engine:  'Lunarae Customs Intelligence Engine — Legacy Routes (Sprint 3 partial deprecation)',
+    primary: 'POST /api/customs/evaluate (primary engine v4.0.0)',
     country: 'Zimbabwe',
-    vat:     '14.5%',
+    vat:     '15.5%',
     si:      ['SI 35/2024','SI 50A/2025','SI 54/2024','SI 59/2026','SI 5/2023','SI 157/2024','SI 122/2017'],
     timestamp: new Date().toISOString(),
+    _deprecation_notice: 'Routes /calculate, /search, /cbca-check, /licence-check, /surtax have been redirected to the primary 6,731-record engine. This endpoint will be fully removed in Sprint 4.',
   });
 });
 

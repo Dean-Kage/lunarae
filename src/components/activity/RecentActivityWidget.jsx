@@ -7,8 +7,7 @@ import {
 import { API } from '../../config/api.js'
 
 function authHdr() {
-  const t = localStorage.getItem('lunarae_auth_token')
-  return t ? { Authorization: `Bearer ${t}` } : {}
+  return {}
 }
 
 function timeAgo(d) {
@@ -54,7 +53,7 @@ export function AuditKpiWidgets({ onNavigate }) {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    fetch(`${API}/api/audit/admin/metrics`, { headers: authHdr() })
+    fetch(`${API}/api/audit/admin/metrics`, { credentials: 'include', headers: authHdr() })
       .then(r => r.ok ? r.json() : null)
       .then(d => setMetrics(d))
       .catch(() => {})
@@ -101,7 +100,7 @@ export function MostActiveUsersWidget({ onNavigate }) {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    fetch(`${API}/api/audit/admin/metrics`, { headers: authHdr() })
+    fetch(`${API}/api/audit/admin/metrics`, { credentials: 'include', headers: authHdr() })
       .then(r => r.ok ? r.json() : null)
       .then(d => setMetrics(d))
       .catch(() => {})
@@ -185,7 +184,7 @@ export default function RecentActivityWidget({ limit = 10, onNavigate }) {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    fetch(`${API}/api/audit?limit=${limit}`, { headers: authHdr() })
+    fetch(`${API}/api/audit?limit=${limit}`, { credentials: 'include', headers: authHdr() })
       .then(r => r.ok ? r.json() : null)
       .then(d => setLogs(d?.logs || []))
       .catch(() => {})

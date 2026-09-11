@@ -1,0 +1,180 @@
+{
+  "version": "2022",
+  "source": "Zimbabwe Tariff Schedule (ZIMRA) based on HS 2022",
+  "chapters": [
+    {
+      "chapter": "01",
+      "title": "Live animals",
+      "sections": [{ "code": "0101", "desc": "Live horses, asses, mules and hinnies" }, { "code": "0102", "desc": "Live bovine animals" }, { "code": "0103", "desc": "Live swine" }, { "code": "0104", "desc": "Live sheep and goats" }, { "code": "0105", "desc": "Live poultry" }]
+    },
+    {
+      "chapter": "04",
+      "title": "Dairy produce; birds' eggs; natural honey",
+      "sections": [{ "code": "0401", "desc": "Milk and cream, not concentrated nor sweetened" }, { "code": "0402", "desc": "Milk and cream, concentrated or sweetened" }, { "code": "0403", "desc": "Buttermilk, curdled milk and cream, yogurt, kephir" }, { "code": "0406", "desc": "Cheese and curd" }, { "code": "0407", "desc": "Birds' eggs, in shell, fresh, preserved or cooked" }]
+    },
+    {
+      "chapter": "07",
+      "title": "Edible vegetables and roots",
+      "sections": [{ "code": "0701", "desc": "Potatoes, fresh or chilled" }, { "code": "0702", "desc": "Tomatoes, fresh or chilled" }, { "code": "0703", "desc": "Onions, shallots, garlic, leeks" }, { "code": "0706", "desc": "Carrots, turnips, salad beetroot" }, { "code": "0709", "desc": "Other vegetables, fresh or chilled" }]
+    },
+    {
+      "chapter": "08",
+      "title": "Edible fruit and nuts",
+      "sections": [{ "code": "0804", "desc": "Dates, figs, pineapples, avocados, guavas, mangoes" }, { "code": "0805", "desc": "Citrus fruit, fresh or dried" }, { "code": "0806", "desc": "Grapes, fresh or dried" }, { "code": "0808", "desc": "Apples, pears and quinces, fresh" }, { "code": "0901", "desc": "Coffee, roasted or not, decaffeinated or not" }]
+    },
+    {
+      "chapter": "10",
+      "title": "Cereals",
+      "sections": [{ "code": "1001", "desc": "Wheat and meslin" }, { "code": "1002", "desc": "Rye" }, { "code": "1003", "desc": "Barley" }, { "code": "1005", "desc": "Maize (corn)" }, { "code": "1006", "desc": "Rice" }, { "code": "1007", "desc": "Grain sorghum" }]
+    },
+    {
+      "chapter": "11",
+      "title": "Products of the milling industry; malt; starches",
+      "sections": [{ "code": "1101", "desc": "Wheat or meslin flour" }, { "code": "1102", "desc": "Cereal flours other than wheat or meslin" }, { "code": "1104", "desc": "Cereal grains otherwise worked (rolled, flaked, pearled)" }, { "code": "1108", "desc": "Starches; inulin" }]
+    },
+    {
+      "chapter": "15",
+      "title": "Animal or vegetable fats and oils",
+      "sections": [{ "code": "1507", "desc": "Soya-bean oil and its fractions" }, { "code": "1509", "desc": "Olive oil and its fractions" }, { "code": "1511", "desc": "Palm oil and its fractions" }, { "code": "1512", "desc": "Sunflower-seed, safflower or cotton-seed oil" }, { "code": "1516", "desc": "Animal or vegetable fats and oils, hydrogenated" }]
+    },
+    {
+      "chapter": "17",
+      "title": "Sugars and sugar confectionery",
+      "sections": [{ "code": "1701", "desc": "Cane or beet sugar and chemically pure sucrose" }, { "code": "1702", "desc": "Other sugars — lactose, maltose, glucose, fructose" }, { "code": "1704", "desc": "Sugar confectionery (not cocoa)" }]
+    },
+    {
+      "chapter": "22",
+      "title": "Beverages, spirits and vinegar",
+      "sections": [{ "code": "2201", "desc": "Waters — mineral, aerated; plain" }, { "code": "2202", "desc": "Waters with added sugar, flavoured, or other beverages" }, { "code": "2203", "desc": "Beer made from malt" }, { "code": "2204", "desc": "Wine of fresh grapes" }, { "code": "2205", "desc": "Vermouth and other wine" }, { "code": "2206", "desc": "Other fermented beverages (cider, perry, mead)" }, { "code": "2207", "desc": "Undenatured ethyl alcohol ≥80% vol" }, { "code": "2208", "desc": "Undenatured ethyl alcohol <80%; spirits, liqueurs" }, { "code": "2209", "desc": "Vinegar and substitutes for vinegar" }]
+    },
+    {
+      "chapter": "24",
+      "title": "Tobacco and manufactured tobacco substitutes",
+      "sections": [{ "code": "2401", "desc": "Unmanufactured tobacco; tobacco refuse" }, { "code": "2402", "desc": "Cigars, cigarillos, cigarettes" }, { "code": "2403", "desc": "Other manufactured tobacco" }]
+    },
+    {
+      "chapter": "27",
+      "title": "Mineral fuels, mineral oils",
+      "sections": [{ "code": "2701", "desc": "Coal; briquettes, ovoids from coal" }, { "code": "2710", "desc": "Petroleum oils and oils from bituminous minerals" }, { "code": "2711", "desc": "Petroleum gases and other gaseous hydrocarbons" }, { "code": "2712", "desc": "Petroleum jelly; paraffin wax" }]
+    },
+    {
+      "chapter": "30",
+      "title": "Pharmaceutical products",
+      "sections": [{ "code": "3001", "desc": "Glands and other organs, dried; heparin; vaccines" }, { "code": "3002", "desc": "Human blood; animal blood for medical use; vaccines" }, { "code": "3003", "desc": "Medicaments (not measured doses / retail packs)" }, { "code": "3004", "desc": "Medicaments in measured doses or in retail packs" }, { "code": "3005", "desc": "Wadding, gauze, bandages for medical use" }, { "code": "3006", "desc": "Pharmaceutical goods" }]
+    },
+    {
+      "chapter": "33",
+      "title": "Essential oils, perfumery, cosmetics",
+      "sections": [{ "code": "3301", "desc": "Essential oils (diterpenless or not)" }, { "code": "3303", "desc": "Perfumes and toilet waters" }, { "code": "3304", "desc": "Beauty/make-up preparations; sunscreen" }, { "code": "3305", "desc": "Preparations for use on the hair" }, { "code": "3306", "desc": "Oral/dental hygiene preparations" }, { "code": "3307", "desc": "Shaving, bathing, deodorant preparations" }]
+    },
+    {
+      "chapter": "39",
+      "title": "Plastics and articles thereof",
+      "sections": [{ "code": "3901", "desc": "Polymers of ethylene, in primary forms" }, { "code": "3902", "desc": "Polymers of propylene, in primary forms" }, { "code": "3903", "desc": "Polymers of styrene, in primary forms" }, { "code": "3920", "desc": "Other plates, sheets, film of plastics" }, { "code": "3923", "desc": "Articles for the conveyance or packing of goods" }, { "code": "3926", "desc": "Other articles of plastics" }]
+    },
+    {
+      "chapter": "44",
+      "title": "Wood and articles of wood; wood charcoal",
+      "sections": [{ "code": "4401", "desc": "Fuel wood; wood chips, sawdust" }, { "code": "4403", "desc": "Wood in the rough, not stripped of bark" }, { "code": "4407", "desc": "Wood sawn or chipped lengthwise, ≥6mm thick" }, { "code": "4408", "desc": "Sheets for veneering, plywood" }, { "code": "4412", "desc": "Plywood, veneered panels, similar laminated wood" }, { "code": "4418", "desc": "Builders' joinery and carpentry of wood" }]
+    },
+    {
+      "chapter": "52",
+      "title": "Cotton",
+      "sections": [{ "code": "5201", "desc": "Cotton, not carded or combed" }, { "code": "5205", "desc": "Cotton yarn (not sewing) ≥85% cotton, not retail" }, { "code": "5208", "desc": "Woven fabrics of cotton ≥85%, ≤200 g/m²" }, { "code": "5209", "desc": "Woven fabrics of cotton ≥85%, >200 g/m²" }]
+    },
+    {
+      "chapter": "61",
+      "title": "Articles of apparel, knitted or crocheted",
+      "sections": [{ "code": "6101", "desc": "Men's overcoats, car-coats, capes, knitted" }, { "code": "6104", "desc": "Women's suits, jackets, dresses, knitted" }, { "code": "6105", "desc": "Men's shirts, knitted or crocheted" }, { "code": "6109", "desc": "T-shirts, singlets, other vests, knitted" }, { "code": "6110", "desc": "Jerseys, pullovers, sweatshirts, knitted" }, { "code": "6115", "desc": "Panty hose, tights, stockings, knitted" }]
+    },
+    {
+      "chapter": "62",
+      "title": "Articles of apparel, not knitted/crocheted",
+      "sections": [{ "code": "6201", "desc": "Men's overcoats, capes, not knitted" }, { "code": "6203", "desc": "Men's suits, jackets, trousers, not knitted" }, { "code": "6204", "desc": "Women's suits, jackets, dresses, not knitted" }, { "code": "6205", "desc": "Men's shirts, not knitted" }, { "code": "6206", "desc": "Women's blouses, shirts, not knitted" }]
+    },
+    {
+      "chapter": "64",
+      "title": "Footwear, gaiters and the like",
+      "sections": [{ "code": "6401", "desc": "Waterproof footwear with outer soles and uppers of rubber" }, { "code": "6402", "desc": "Other footwear with rubber or plastics uppers" }, { "code": "6403", "desc": "Footwear with leather uppers" }, { "code": "6404", "desc": "Footwear with textile uppers" }, { "code": "6405", "desc": "Other footwear" }]
+    },
+    {
+      "chapter": "72",
+      "title": "Iron and steel",
+      "sections": [{ "code": "7201", "desc": "Pig iron and spiegeleisen in pigs, blocks" }, { "code": "7204", "desc": "Ferrous waste and scrap; remelting scrap ingots" }, { "code": "7207", "desc": "Semi-finished products of iron or non-alloy steel" }, { "code": "7213", "desc": "Bars and rods, hot-rolled, irregularly wound coils" }, { "code": "7214", "desc": "Other bars and rods of iron or non-alloy steel" }, { "code": "7217", "desc": "Wire of iron or non-alloy steel" }]
+    },
+    {
+      "chapter": "84",
+      "title": "Nuclear reactors, boilers, machinery, mechanical appliances",
+      "sections": [{ "code": "8401", "desc": "Nuclear reactors; fuel elements (cartridges)" }, { "code": "8413", "desc": "Pumps for liquids; liquid elevators" }, { "code": "8415", "desc": "Air conditioning machines" }, { "code": "8418", "desc": "Refrigerators, freezers, heat pumps" }, { "code": "8421", "desc": "Centrifuges; filtering/purifying machinery for liquids or gases" }, { "code": "8422", "desc": "Dish washing machines; packing/wrapping machinery" }, { "code": "8423", "desc": "Weighing machinery" }, { "code": "8443", "desc": "Printing machinery; machines for printing by inkjet" }, { "code": "8450", "desc": "Household-type washing machines" }, { "code": "8471", "desc": "Automatic data processing machines; computers" }, { "code": "8473", "desc": "Parts and accessories for machines of 84.69–84.72" }, { "code": "8481", "desc": "Taps, cocks, valves for pipes" }, { "code": "8483", "desc": "Transmission shafts, gearing, gear boxes" }]
+    },
+    {
+      "chapter": "85",
+      "title": "Electrical machinery and equipment",
+      "sections": [{ "code": "8501", "desc": "Electric motors and generators (excl. generating sets)" }, { "code": "8502", "desc": "Electric generating sets and rotary converters" }, { "code": "8504", "desc": "Electrical transformers; static converters (UPS, rectifiers)" }, { "code": "8507", "desc": "Electric accumulators (lead-acid, lithium-ion batteries)" }, { "code": "8517", "desc": "Telephone sets; smartphones; base stations" }, { "code": "8518", "desc": "Microphones; loudspeakers; headphones; amplifiers" }, { "code": "8519", "desc": "Sound recording or reproducing apparatus" }, { "code": "8525", "desc": "Transmission apparatus for radio-broadcasting/TV" }, { "code": "8528", "desc": "Monitors and projectors; TV reception apparatus" }, { "code": "8536", "desc": "Electrical apparatus for switching ≤1000V" }, { "code": "8541", "desc": "Semiconductor devices; LEDs; solar cells" }, { "code": "8544", "desc": "Insulated wire, cable; optical fibre cables" }]
+    },
+    {
+      "chapter": "87",
+      "title": "Vehicles other than railway",
+      "sections": [{ "code": "8701", "desc": "Tractors (excl. 8709)" }, { "code": "8702", "desc": "Motor vehicles for transport of ≥10 persons (buses)" }, { "code": "8703", "desc": "Motor cars and vehicles for transport of persons" }, { "code": "8704", "desc": "Motor vehicles for transport of goods (trucks)" }, { "code": "8705", "desc": "Special purpose motor vehicles" }, { "code": "8706", "desc": "Chassis fitted with engines for motor vehicles" }, { "code": "8707", "desc": "Bodies (coachwork) for motor vehicles" }, { "code": "8708", "desc": "Parts and accessories for motor vehicles" }, { "code": "8711", "desc": "Motorcycles; mopeds; cycles with auxiliary motor" }, { "code": "8714", "desc": "Parts for cycles, motorcycles" }, { "code": "8716", "desc": "Trailers, semi-trailers; other non-motorised vehicles" }]
+    },
+    {
+      "chapter": "90",
+      "title": "Optical, photographic, measuring instruments",
+      "sections": [{ "code": "9001", "desc": "Optical fibres; polarising material; lenses" }, { "code": "9006", "desc": "Photographic cameras; photo-flash apparatus" }, { "code": "9018", "desc": "Instruments for medical/surgical/dental use" }, { "code": "9021", "desc": "Orthopaedic appliances; hearing aids; pacemakers" }, { "code": "9026", "desc": "Instruments for measuring flow, level, pressure" }, { "code": "9032", "desc": "Automatic regulating/controlling instruments" }]
+    },
+    {
+      "chapter": "94",
+      "title": "Furniture; bedding, mattresses; lamps",
+      "sections": [{ "code": "9401", "desc": "Seats (other than 9402) — chairs, stools" }, { "code": "9402", "desc": "Medical/surgical/dental/veterinary furniture" }, { "code": "9403", "desc": "Other furniture and parts thereof" }, { "code": "9404", "desc": "Mattress supports; bedding articles" }, { "code": "9405", "desc": "Lamps and lighting fittings; illuminated signs" }]
+    }
+  ],
+  "searchHints": [
+    { "keyword": "phone", "codes": ["8517"] },
+    { "keyword": "smartphone", "codes": ["8517"] },
+    { "keyword": "laptop", "codes": ["8471"] },
+    { "keyword": "computer", "codes": ["8471"] },
+    { "keyword": "tv", "codes": ["8528"] },
+    { "keyword": "television", "codes": ["8528"] },
+    { "keyword": "fridge", "codes": ["8418"] },
+    { "keyword": "refrigerator", "codes": ["8418"] },
+    { "keyword": "car", "codes": ["8703"] },
+    { "keyword": "vehicle", "codes": ["8703", "8704"] },
+    { "keyword": "truck", "codes": ["8704"] },
+    { "keyword": "tractor", "codes": ["8701"] },
+    { "keyword": "battery", "codes": ["8507"] },
+    { "keyword": "solar", "codes": ["8541"] },
+    { "keyword": "inverter", "codes": ["8504"] },
+    { "keyword": "clothing", "codes": ["6101","6104","6105","6109","6110","6201","6203","6204","6205","6206"] },
+    { "keyword": "shoes", "codes": ["6401","6402","6403","6404"] },
+    { "keyword": "footwear", "codes": ["6401","6402","6403","6404"] },
+    { "keyword": "medicine", "codes": ["3004"] },
+    { "keyword": "pharmaceutical", "codes": ["3003","3004"] },
+    { "keyword": "rice", "codes": ["1006"] },
+    { "keyword": "maize", "codes": ["1005"] },
+    { "keyword": "wheat", "codes": ["1001"] },
+    { "keyword": "flour", "codes": ["1101","1102"] },
+    { "keyword": "sugar", "codes": ["1701"] },
+    { "keyword": "cooking oil", "codes": ["1507","1511","1512"] },
+    { "keyword": "beer", "codes": ["2203"] },
+    { "keyword": "wine", "codes": ["2204"] },
+    { "keyword": "spirits", "codes": ["2208"] },
+    { "keyword": "tobacco", "codes": ["2401","2402","2403"] },
+    { "keyword": "cigarette", "codes": ["2402"] },
+    { "keyword": "fuel", "codes": ["2710"] },
+    { "keyword": "petrol", "codes": ["2710"] },
+    { "keyword": "diesel", "codes": ["2710"] },
+    { "keyword": "steel", "codes": ["7213","7214"] },
+    { "keyword": "iron", "codes": ["7201","7204"] },
+    { "keyword": "cable", "codes": ["8544"] },
+    { "keyword": "wire", "codes": ["8544","7217"] },
+    { "keyword": "transformer", "codes": ["8504"] },
+    { "keyword": "pump", "codes": ["8413"] },
+    { "keyword": "cotton", "codes": ["5201","5208","5209"] },
+    { "keyword": "furniture", "codes": ["9401","9403"] },
+    { "keyword": "mattress", "codes": ["9404"] },
+    { "keyword": "perfume", "codes": ["3303"] },
+    { "keyword": "cosmetics", "codes": ["3304"] },
+    { "keyword": "plastic", "codes": ["3923","3926"] },
+    { "keyword": "wood", "codes": ["4403","4407","4412"] }
+  ]
+}

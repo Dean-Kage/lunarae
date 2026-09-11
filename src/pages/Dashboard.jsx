@@ -30,8 +30,7 @@ const C = {
 
 /* ── Helpers ─────────────────────────────────────────────── */
 function authHdr() {
-  const t = localStorage.getItem('lunarae_auth_token')
-  return { Authorization: `Bearer ${t}`, 'Content-Type': 'application/json' }
+  return { 'Content-Type': 'application/json' }
 }
 
 function getGreeting() {
@@ -185,7 +184,7 @@ export default function Dashboard({ onNavigate }) {
     setLoading(true)
     try {
       const [dashRes, healthRes] = await Promise.allSettled([
-        fetch(`${API}/api/company/dashboard`, { headers: authHdr() }).then(r => r.json()),
+        fetch(`${API}/api/company/dashboard`, { credentials: 'include', headers: authHdr() }).then(r => r.json()),
         fetch(`${API}/api/health`).then(r => r.json()),
       ])
       if (dashRes.status === 'fulfilled' && dashRes.value?.stats) {

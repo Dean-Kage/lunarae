@@ -88,9 +88,9 @@ test('DUTY-13: Electric vehicle duty is 25% MFN (lower than petrol)', () => {
   assert.ok(ev_rate < ice_rate, `EV duty ${ev_rate}% should be less than ICE duty ${ice_rate}%`);
 });
 
-test('DUTY-14: Standard VAT rate is 14.5%', () => {
+test('DUTY-14: Standard VAT rate is 15.5%', () => {
   const vat = tariffService.getVATRate('61091000');
-  assert.strictEqual(vat, 14.5, `Standard VAT should be 14.5%, got ${vat}`);
+  assert.strictEqual(vat, 15.5, `Standard VAT should be 15.5%, got ${vat}`);
 });
 
 test('DUTY-15: Search by description returns results', () => {
@@ -115,10 +115,10 @@ test('DUTY-17: evaluateImport basic duty calculation', () => {
   assert.strictEqual(result.duty.amount, 400); // 40% of 1000
 });
 
-test('DUTY-18: evaluateImport VAT calculates on duty-inclusive base', () => {
-  // CIF=1000, duty=400, surtax=300 (30%), excise=0 → VAT base = 1700
+test('DUTY-18: evaluateImport VAT base = CIF + duty + excise (authoritative rule — no surtax)', () => {
+  // CIF=1000, duty=400, excise=0, surtax=300 (parallel tax, not in VAT base) → VAT base = 1400
   const result = customsEngine.evaluateImport({ hsCode: '61091000', cifValue: 1000 });
-  const expectedVATBase = result.duty.cif_value + result.duty.amount + result.surtax.amount + result.excise.amount;
+  const expectedVATBase = result.duty.cif_value + result.duty.amount + result.excise.amount;
   assert.strictEqual(result.vat.base, expectedVATBase, `VAT base mismatch: expected ${expectedVATBase}, got ${result.vat.base}`);
 });
 

@@ -1,6 +1,8 @@
 'use strict';
 
 const router       = require('express').Router();
+const verifyToken  = require('../middleware/auth');
+const { aiLimiter } = require('../middleware/rateLimiter');
 const { evaluate } = require('./customsDecisionEngine');
 
 function ok(res, data)          { return res.json({ success: true, data }); }
@@ -8,7 +10,8 @@ function fail(res, status, msg) { return res.status(status).json({ success: fals
 
 // POST /api/customs/evaluate
 // Body: { description, quantity, unitPrice, cifValue, fobValue, country, importerType }
-router.post('/', async (req, res) => {
+// Requires: authenticated user (HttpOnly JWT cookie or Bearer token)
+router.post('/', verifyToken, aiLimiter, async (req, res) => {
   try {
     const { description, quantity, unitPrice, cifValue, fobValue, country, importerType } = req.body;
 
@@ -24,6 +27,7 @@ router.post('/', async (req, res) => {
       fobValue:     fobValue    != null ? Number(fobValue)    : undefined,
       country:      country     || undefined,
       importerType: importerType || undefined,
+      companyId:    req.user.company_id || null,
     });
 
     return ok(res, result);

@@ -5,10 +5,92 @@ const verify            = require('../middleware/auth');
 const { classifyChunk } = require('./hybridClassifier');
 const { getCacheStats } = require('./classificationCache');
 const { createJob, updateJob, getJob, listJobs } = require('./jobQueue');
+const { getExcise, calculateExcise } = require('../customs-engine/services/exciseService');
+const { ZW_VAT_RATE }   = require('../constants');
 
 const CHUNK_SIZE    = 50;
 const MAX_WORKERS   = 5;
 const QUEUE_THRESHOLD = 1000;
+
+// ── Shared per-item calculation ───────────────────────────────────────────────
+// Single authoritative formula used by both the synchronous and background paths.
+// Any change to customs calculation logic must be made here only.
+function buildLineItem(item, cl, { freightShare, insuranceShare }) {
+  const duty_rate   = cl.duty_rate ?? 0;
+  const fob         = Number(item.value) || 0;
+  const cif         = fob * (1 + freightShare + insuranceShare);
+  const duty        = cif * duty_rate;
+
+  // Zimbabwe VAT: use tariff-provided rate when available; fall back to ZW_VAT_RATE
+  const vatRate     = cl.tariff?.vat?.applicable ? (cl.tariff.vat.rate ?? ZW_VAT_RATE) / 100 : 0;
+  const hsCode      = cl.hs_code || item.hs || '00000000';
+
+  // Excise duty (on CIF + duty base)
+  const excise_rate = getExcise(hsCode) / 100;
+  const excise_usd  = excise_rate > 0 ? calculateExcise(hsCode, cif, duty) : 0;
+
+  // VAT base includes excise (Zimbabwe formula: CIF + duty + excise)
+  const vat         = (cif + duty + excise_usd) * vatRate;
+  const surtaxRate  = cl.surtax?.surtaxApplicable ? (cl.surtax.surtaxRate || 0) / 100 : 0;
+  const surtax      = cif * surtaxRate;
+
+  const cbca_req = cl.cbca_required    || false;
+  const lic_req  = cl.licence_required || false;
+  const compliance_status = cbca_req && lic_req ? 'CBCA+LICENCE'
+                          : cbca_req            ? 'CBCA_REQUIRED'
+                          : lic_req             ? 'LICENCE_REQUIRED'
+                          : 'CLEAR';
+
+  return {
+    line_no:               item.no,
+    description:           item.desc,
+    hs_code:               hsCode,
+    hs_description:        cl.hs_description
+                             || cl.tariff?.description
+                             || cl.tariff?.heading?.description
+                             || '',
+    quantity:              item.qty || 1,
+    unit_value_usd:        item.qty ? +(fob / item.qty).toFixed(4) : 0,
+    fob_value_usd:         +fob.toFixed(2),
+    cif_value_usd:         +cif.toFixed(2),
+    duty_rate,
+    customs_duty_usd:      +duty.toFixed(2),
+    excise_rate:           +excise_rate.toFixed(4),
+    excise_usd:            +excise_usd.toFixed(2),
+    vat_base_usd:          +(cif + duty + excise_usd).toFixed(2),
+    vat_usd:               +vat.toFixed(2),
+    surtax_usd:            +surtax.toFixed(2),
+    total_duty_usd:        +(duty + excise_usd + vat + surtax).toFixed(2),
+    cbca_required:         cbca_req,
+    import_licence_required: lic_req,
+    compliance_status,
+    confidence:            cl.confidence    || 0,
+    review_required:       cl.reviewRequired || false,
+    permit_notes:          '',
+    // AI enrichment fields (present when AI was called)
+    ai_hs_code:            cl.ai_hs_code            || null,
+    ai_reasoning:          cl.ai_reasoning           || null,
+    ai_confidence:         cl.ai_confidence          ?? null,
+    composite_confidence:  cl.composite_confidence   ?? null,
+    classification_reasoning: cl.reasoning           || null,
+    classification_reasons:   cl.reasons             || [],
+    classification_evidence:  cl.evidence            || {},
+    alternatives:             cl.alternatives        || [],
+    static_candidates:        cl.static_candidates   || [],
+    ai_source:                cl.ai_source           || null,
+    ai_matches_static:        cl.ai_matches_static   ?? null,
+    regulatory_flags:         cl.regulatory_flags    || {},
+    original_ai_hs:           cl.ai_hs_code          || cl.hs_code || null,
+    approved_hs:              item.approved_hs       || null,
+    review_status:            item.review_status     || (cl.reviewRequired ? 'pending_review' : 'unreviewed'),
+    reviewer:                 item.reviewer          || null,
+    reviewed_at:              item.reviewed_at       || null,
+    // P2-B: link back to the classification_reviews row so the apply-review
+    // endpoint can propagate approved HS codes to this specific line item.
+    classification_review_id: cl.classification_review_id || null,
+    _source:               cl.fromCache ? 'cache' : (cl.source || 'engine'),
+  };
+}
 
 // ── POST /api/process/classify-items ─────────────────────────────────────────
 // Hybrid classification for a single chunk (≤50 items).
@@ -29,47 +111,9 @@ router.post('/classify-items', verify, async (req, res) => {
     const freightShare   = Number(context.freightShare   ?? 0.005);
     const insuranceShare = Number(context.insuranceShare ?? 0.001);
 
-    const line_items = items.map((item, i) => {
-      const cl          = classified[i] || {};
-      const duty_rate   = cl.duty_rate ?? 0;
-      const fob         = Number(item.value) || 0;
-      const cif         = fob * (1 + freightShare + insuranceShare);
-      const duty        = cif * duty_rate;
-      const vatRate     = cl.tariff?.vat?.applicable ? (cl.tariff.vat.rate || 15) / 100 : 0;
-      const vat         = (cif + duty) * vatRate;
-      const surtaxRate  = cl.surtax?.surtaxApplicable ? (cl.surtax.surtaxRate || 0) / 100 : 0;
-      const surtax      = cif * surtaxRate;
-
-      const cbca_req = cl.cbca_required    || false;
-      const lic_req  = cl.licence_required || false;
-      const compliance_status = cbca_req && lic_req ? 'CBCA+LICENCE'
-                              : cbca_req            ? 'CBCA_REQUIRED'
-                              : lic_req             ? 'LICENCE_REQUIRED'
-                              : 'CLEAR';
-
-      return {
-        line_no:               item.no,
-        description:           item.desc,
-        hs_code:               cl.hs_code || item.hs || '00000000',
-        quantity:              item.qty || 1,
-        unit_value_usd:        item.qty ? +(fob / item.qty).toFixed(4) : 0,
-        fob_value_usd:         +fob.toFixed(2),
-        cif_value_usd:         +cif.toFixed(2),
-        duty_rate,
-        customs_duty_usd:      +duty.toFixed(2),
-        vat_base_usd:          +(cif + duty).toFixed(2),
-        vat_usd:               +vat.toFixed(2),
-        surtax_usd:            +surtax.toFixed(2),
-        total_duty_usd:        +(duty + vat + surtax).toFixed(2),
-        cbca_required:         cbca_req,
-        import_licence_required: lic_req,
-        compliance_status,
-        confidence:            cl.confidence    || 0,
-        review_required:       cl.reviewRequired || false,
-        permit_notes:          '',
-        _source:               cl.fromCache ? 'cache' : (cl.needsAI ? 'ai_pending' : 'engine'),
-      };
-    });
+    const line_items = items.map((item, i) =>
+      buildLineItem(item, classified[i] || {}, { freightShare, insuranceShare })
+    );
 
     return res.json({ line_items });
 
@@ -171,33 +215,7 @@ async function processJobAsync(jobId, items, context) {
 
       if (r.status === 'fulfilled') {
         r.value.forEach((cl, ii) => {
-          const item      = chunk[ii];
-          const fob       = Number(item.value) || 0;
-          const cif       = fob * (1 + freightShare + insuranceShare);
-          const duty_rate = cl.duty_rate ?? 0;
-          const duty      = cif * duty_rate;
-
-          const cbca_r = cl.cbca_required    || false;
-          const lic_r  = cl.licence_required || false;
-          allItems.push({
-            line_no:           item.no,
-            description:       item.desc,
-            hs_code:           cl.hs_code || item.hs || '00000000',
-            quantity:          item.qty  || 1,
-            fob_value_usd:     +fob.toFixed(2),
-            cif_value_usd:     +cif.toFixed(2),
-            duty_rate,
-            customs_duty_usd:  +duty.toFixed(2),
-            vat_base_usd:      +cif.toFixed(2),
-            vat_usd:           0,
-            total_duty_usd:    +duty.toFixed(2),
-            cbca_required:     cbca_r,
-            import_licence_required: lic_r,
-            compliance_status: cbca_r && lic_r ? 'CBCA+LICENCE' : cbca_r ? 'CBCA_REQUIRED' : lic_r ? 'LICENCE_REQUIRED' : 'CLEAR',
-            confidence:        cl.confidence    || 0,
-            review_required:   cl.reviewRequired || false,
-            permit_notes:      '',
-          });
+          allItems.push(buildLineItem(chunk[ii], cl, { freightShare, insuranceShare }));
         });
         processed += chunk.length;
       } else {

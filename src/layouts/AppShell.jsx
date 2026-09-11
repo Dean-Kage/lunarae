@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
+import { useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import OnboardingWizard from '../components/OnboardingWizard.jsx'
 import {
@@ -7,7 +8,7 @@ import {
   ShieldCheck, Users, LogOut, Plus, Bell, Menu, X,
   ChevronLeft, ChevronRight, Activity, Layers,
   Sparkles, ClipboardCheck, BarChart2, FileBarChart,
-  Settings, Search, ChevronDown,
+  Settings, Search, ChevronDown, FileSpreadsheet,
 } from 'lucide-react'
 
 /* ── Page titles ────────────────────────────────────────── */
@@ -25,6 +26,7 @@ const PAGE_TITLES = {
   simulator: 'Cost Simulator',
   activity:  'Activity',
   analytics: 'Analytics',
+  worksheet: 'Worksheets',
   admin:     'Administration',
 }
 
@@ -41,6 +43,7 @@ const WORKSPACE_NAV = [
   { id: 'boe',       label: 'Bills of Entry', Icon: FilePlus     },
   { id: 'viewer',    label: 'SAD Viewer',  Icon: FileSearch      },
   { id: 'history',   label: 'History',     Icon: Clock           },
+  { id: 'worksheet', label: 'Worksheets',  Icon: FileSpreadsheet },
 ]
 const INTELLIGENCE_NAV = [
   { id: 'analytics', label: 'Invoice Intelligence', Icon: Layers       },
@@ -76,8 +79,30 @@ const C = {
 const W_EXP = 260
 const W_COL = 72
 
-export default function AppShell({ children, onNavigate, page }) {
+/* Map URL pathname to nav id so the sidebar highlights correctly */
+const PATH_TO_PAGE = {
+  '/dashboard': 'home',
+  '/boe':       'boe',
+  '/viewer':    'viewer',
+  '/history':   'history',
+  '/analytics': 'analytics',
+  '/customs':   'customs',
+  '/simulator': 'simulator',
+  '/activity':   'activity',
+  '/worksheet':  'worksheet',
+  '/company':    'company',
+  '/users':     'users',
+  '/payments':  'payments',
+  '/admin':     'admin',
+  '/profile':   'profile',
+  '/checkout':  'checkout',
+}
+
+export default function AppShell({ children, onNavigate, page: pageProp }) {
   const { user, logout } = useAuth()
+  const location = useLocation()
+  /* Derive active page from URL; fall back to prop for pages not in map */
+  const page = PATH_TO_PAGE[location.pathname] || pageProp || 'home'
 
   const [isMobile,   setIsMobile]   = useState(() => window.innerWidth < 1024)
   const [mobileOpen, setMobileOpen] = useState(false)

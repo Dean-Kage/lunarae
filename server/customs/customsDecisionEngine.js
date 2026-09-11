@@ -243,6 +243,7 @@ async function evaluate({
   fobValue,
   country,
   importerType,
+  companyId,
 } = {}) {
 
   if (!description || !String(description).trim()) {
@@ -264,7 +265,7 @@ async function evaluate({
   // reviews, routes to the correct tier, and persists the result to the DB.
   let reviewResult;
   try {
-    reviewResult = await reviewClassification(desc);
+    reviewResult = await reviewClassification(desc, { companyId: companyId || null });
   } catch (dbErr) {
     // DB unavailable — fall back to plain classify() with no persistence
     console.warn('[decisionEngine] Review workflow DB unavailable:', dbErr.message);

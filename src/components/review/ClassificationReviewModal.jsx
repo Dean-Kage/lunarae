@@ -14,8 +14,7 @@ function confMeta(pct) {
 }
 
 function authHdr() {
-  const t = localStorage.getItem('lunarae_auth_token')
-  return { 'Content-Type':'application/json', ...(t?{Authorization:`Bearer ${t}`}:{}) }
+  return { 'Content-Type':'application/json' }
 }
 
 function Spinner() {
@@ -54,7 +53,7 @@ function PredRow({ pred, selected, onSelect }) {
 }
 
 /* ── Main Modal ──────────────────────────────────────────────── */
-export default function ClassificationReviewModal({ item, userFullName, onClose }) {
+export default function ClassificationReviewModal({ item, userFullName, onClose, onApproved }) {
   const [loading,    setLoading]    = useState(true)
   const [result,     setResult]     = useState(null)
   const [err,        setErr]        = useState(null)
@@ -67,7 +66,7 @@ export default function ClassificationReviewModal({ item, userFullName, onClose 
 
   useEffect(() => {
     fetch('/api/customs/review/classify', {
-      method:'POST', headers:authHdr(),
+      method:'POST', credentials:'include', headers:authHdr(),
       body:JSON.stringify({ description: item.description }),
     })
       .then(r => r.json())
@@ -88,23 +87,34 @@ export default function ClassificationReviewModal({ item, userFullName, onClose 
     if (!id) { setErr('Classification record not saved — close this dialog and try again'); return }
     const approvedHs = useCustom ? customHs.trim() : (selected || result?.suggested_hs || item.hs_code)
     if (action === 'approve' && !approvedHs) { setErr('Select or enter an HS code'); return }
+    if (action === 'approve' && approvedHs.replace(/\D/g, '') !== String(suggestedHs || '').replace(/\D/g, '') && !notes.trim()) {
+      setErr('Provide a reason when changing the recommended HS code'); return
+    }
+    if (action === 'reject' && !notes.trim()) { setErr('Provide a reason for rejection'); return }
     setSubmitting(action)
     try {
       const endpoint = action === 'approve' ? '/api/customs/review/approve' : '/api/customs/review/reject'
       const body = action === 'approve'
-        ? { id, approvedHs, reviewedBy: userFullName || 'User', notes }
-        : { id, reviewedBy: userFullName || 'User', notes }
-      const res = await fetch(endpoint, { method:'POST', headers:authHdr(), body:JSON.stringify(body) })
+        ? { id, approvedHs, notes }
+        : { id, notes }
+      const res = await fetch(endpoint, { method:'POST', credentials:'include', headers:authHdr(), body:JSON.stringify(body) })
       const d = await res.json()
-      if (d.success) setDone({ action, hs: approvedHs })
-      else setErr(d.error || 'Request failed')
+      if (d.success) {
+        // Notify parent component so it can update the live invoice line_items
+        if (action === 'approve' && approvedHs && typeof onApproved === 'function') {
+          onApproved(approvedHs)
+        }
+        setDone({ action, hs: approvedHs })
+      } else {
+        setErr(d.error || 'Request failed')
+      }
     } catch(e) { setErr(e.message) }
     finally { setSubmitting(null) }
   }
 
   const conf       = item.confidence ?? (result ? Number(result.confidence || 0) : 0)
   const meta       = confMeta(conf)
-  const predictions = result?.all_predictions || result?.allPredictions || []
+  const predictions = result?.predictions || result?.all_predictions || result?.allPredictions || []
   const suggestedHs = result?.suggested_hs || result?.suggestedHs || item.hs_code
 
   const inp = { width:'100%', background:'#FFFFFF', border:`1px solid #E8EAED`, borderRadius:10, padding:'9px 13px', fontSize:13, color:C.text, outline:'none', boxSizing:'border-box', fontFamily:'inherit' }
@@ -168,7 +178,7 @@ export default function ClassificationReviewModal({ item, userFullName, onClose 
                 </div>
                 {done.hs && <div style={{ fontSize:13, color:C.sub, marginBottom:8 }}>Approved HS: <span style={{ fontFamily:'monospace', color:C.gold }}>{done.hs}</span></div>}
                 <div style={{ fontSize:12, color:C.green, marginBottom:24, padding:'10px 16px', borderRadius:10, background:'rgba(16,185,129,0.06)', border:`1px solid rgba(16,185,129,0.15)` }}>
-                  ✦ This correction will improve future classifications.
+                  This decision is recorded as controlled feedback for future evaluation; it does not automatically change production classification.
                 </div>
                 <button onClick={onClose} style={btnPrimary}>Close</button>
               </div>

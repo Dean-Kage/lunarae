@@ -11,11 +11,10 @@ const STATUS_COLOR = {
 }
 
 function authHeaders() {
-  const t = localStorage.getItem('lunarae_auth_token')
-  return { 'Content-Type': 'application/json', ...(t ? { Authorization: `Bearer ${t}` } : {}) }
+  return { 'Content-Type': 'application/json' }
 }
 async function api(path, opts = {}) {
-  const res  = await fetch(path, { ...opts, headers: { ...authHeaders(), ...(opts.headers || {}) } })
+  const res  = await fetch(path, { ...opts, credentials: 'include', headers: { ...authHeaders(), ...(opts.headers || {}) } })
   const data = await res.json()
   if (!res.ok) throw new Error(data.error || 'Request failed')
   return data

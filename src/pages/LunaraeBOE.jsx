@@ -576,6 +576,23 @@ function generateASYCUDAXml(boe, rbzRate) {
   const officeCode = portCodes[boe.port_of_entry] || "ZWBB";
   const officeName = `${(boe.port_of_entry || "BEITBRIDGE").toUpperCase()} CUSTOM HOUSE`;
   const modeCode = { Road:"30", Air:"40", Sea:"10", Rail:"20" }[boe.mode_of_transport] || "30";
+  const COUNTRY_CODES = {
+    "Afghanistan":"AF","Albania":"AL","Algeria":"DZ","Angola":"AO","Argentina":"AR",
+    "Australia":"AU","Austria":"AT","Belgium":"BE","Botswana":"BW","Brazil":"BR",
+    "Canada":"CA","China":"CN","Congo (DRC)":"CD","Cote d'Ivoire":"CI","Denmark":"DK",
+    "Egypt":"EG","Ethiopia":"ET","Finland":"FI","France":"FR","Germany":"DE",
+    "Ghana":"GH","Greece":"GR","Hong Kong":"HK","India":"IN","Indonesia":"ID",
+    "Ireland":"IE","Israel":"IL","Italy":"IT","Japan":"JP","Kenya":"KE",
+    "Lesotho":"LS","Malawi":"MW","Malaysia":"MY","Mauritius":"MU","Mexico":"MX",
+    "Mozambique":"MZ","Namibia":"NA","Netherlands":"NL","New Zealand":"NZ","Nigeria":"NG",
+    "Norway":"NO","Pakistan":"PK","Portugal":"PT","Russian Federation":"RU","Rwanda":"RW",
+    "Saudi Arabia":"SA","Singapore":"SG","South Africa":"ZA","South Korea":"KR","Spain":"ES",
+    "Sri Lanka":"LK","Sudan":"SD","Eswatini":"SZ","Sweden":"SE","Switzerland":"CH",
+    "Taiwan":"TW","Tanzania":"TZ","Thailand":"TH","Uganda":"UG",
+    "United Arab Emirates":"AE","United Kingdom":"GB","United States":"US",
+    "Zambia":"ZM","Zimbabwe":"ZW",
+  };
+  const originCode = COUNTRY_CODES[boe.country_of_origin] || "ZW";
   const totalFob = boe.totals?.total_fob_usd || 1;
   const freightUsd = boe.freight_usd || 0;
   const insuranceUsd = boe.insurance_usd || 0;
@@ -607,7 +624,7 @@ function generateASYCUDAXml(boe, rbzRate) {
       <Item_price>${n(fob * rbz)}</Item_price>
     </Tarification>
     <Goods_description>
-      <Country_of_origin_code>ZA</Country_of_origin_code>
+      <Country_of_origin_code>${originCode}</Country_of_origin_code>
       <Description_of_goods>${String(item.description||"").slice(0,70)}</Description_of_goods>
       <Commercial_Description>${String(item.description||"").slice(0,70)}</Commercial_Description>
     </Goods_description>
@@ -625,7 +642,7 @@ function generateASYCUDAXml(boe, rbzRate) {
       <Taxation_line>
         <Duty_tax_code>102</Duty_tax_code>
         <Duty_tax_Base>${n((cif + nn(item.customs_duty_usd)) * rbz)}</Duty_tax_Base>
-        <Duty_tax_rate>14.5</Duty_tax_rate>
+        <Duty_tax_rate>15.5</Duty_tax_rate>
         <Duty_tax_amount>${n(vatAmt)}</Duty_tax_amount>
         <Duty_tax_MP>1</Duty_tax_MP>
       </Taxation_line>
@@ -685,14 +702,14 @@ function generateASYCUDAXml(boe, rbzRate) {
   </Declarant>
   <General_information>
     <Country>
-      <Export><Export_country_code>ZA</Export_country_code><Export_country_name>${boe.country_of_origin||"South Africa"}</Export_country_name></Export>
+      <Export><Export_country_code>${originCode}</Export_country_code><Export_country_name>${boe.country_of_origin||"South Africa"}</Export_country_name></Export>
       <Destination><Destination_country_code>ZW</Destination_country_code><Destination_country_name>Zimbabwe</Destination_country_name></Destination>
     </Country>
     <Value_details>${n(totalFob*rbz)}</Value_details>
   </General_information>
   <Transport>
     <Means_of_transport>
-      <Border_information><Identity>ADD</Identity><Nationality>ZA</Nationality><Mode>${modeCode}</Mode></Border_information>
+      <Border_information><Identity>ADD</Identity><Nationality>${originCode}</Nationality><Mode>${modeCode}</Mode></Border_information>
     </Means_of_transport>
     <Delivery_terms><Code>CIF</Code><Place>${(boe.port_of_entry||"BEITBRIDGE").toUpperCase()}</Place></Delivery_terms>
     <Location_of_goods>LOC07</Location_of_goods>
@@ -781,8 +798,12 @@ export default function LunaraeV2({ onNavigate }) {
   const [error, setError]         = useState(null);
   const [pdfLoading, setPdfLoading] = useState(false);
   const [xmlLoading, setXmlLoading] = useState(false);
-  const [reviewItem, setReviewItem] = useState(null);
+  const [reviewItem, setReviewItem] = useState(null); // { item, index }
   const [dragging, setDragging]   = useState(false);
+  const [showWsModal, setShowWsModal] = useState(false);
+  const [wsForm, setWsForm]         = useState({ importer: '', exporter: '', invoice_number: '', transport_mode: '' });
+  const [wsSaving, setWsSaving]     = useState(false);
+  const [wsSuccess, setWsSuccess]   = useState(null); // { worksheet_id, redirect }
   const [view, setView]           = useState("input");
   const [fileLoading, setFileLoading] = useState(false);
   const [fileWarning, setFileWarning] = useState("");
@@ -812,10 +833,7 @@ export default function LunaraeV2({ onNavigate }) {
 
   /* ── Fetch live RBZ rate from admin-managed exchange_rates table ── */
   useEffect(() => {
-    const token = localStorage.getItem("lunarae_auth_token");
-    fetch("/api/intelligence/rbz/USD", {
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
-    })
+    fetch("/api/intelligence/rbz/USD", { credentials: 'include' })
       .then(r => r.ok ? r.json() : null)
       .then(data => {
         const mid = data?.rate?.mid_rate ?? data?.rate?.sell_rate;
@@ -826,13 +844,13 @@ export default function LunaraeV2({ onNavigate }) {
 
   /* ── Fire-and-forget BOE save after generation ─────────────────── */
   function saveBoeAsync(finalResult, rbzRateValue) {
-    const token = localStorage.getItem("lunarae_auth_token");
-    if (!token || !user?.company_id) return;
+    if (!user?.company_id) return;
     try {
       const xml = generateASYCUDAXml(finalResult, rbzRateValue);
       fetch("/api/boes", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        credentials: 'include',
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           importer:      finalResult.importer      || "",
           exporter:      finalResult.exporter      || "",
@@ -903,10 +921,10 @@ export default function LunaraeV2({ onNavigate }) {
       // ── Parse to structured rows — always go through Review ───────────
       if (parsePayload) {
         try {
-          const token = localStorage.getItem("lunarae_auth_token");
           const pr = await fetch("/api/invoice/parse", {
             method: "POST",
-            headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+            credentials: 'include',
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify(parsePayload),
           });
           if (pr.ok) {
@@ -916,12 +934,11 @@ export default function LunaraeV2({ onNavigate }) {
               setReviewData({ ...pd, filename: f.name });
               setView("review");
               // Fire intelligence enrichment (non-blocking; shows readiness + repair suggestions)
-              const tok = localStorage.getItem('lunarae_auth_token')
               const fd2 = new FormData()
               fd2.append('file', f)
               fetch('/api/invoice/ingest', {
                 method: 'POST',
-                headers: tok ? { Authorization: `Bearer ${tok}` } : {},
+                credentials: 'include',
                 body: fd2,
               })
                 .then(r => r.ok ? r.json() : null)
@@ -957,7 +974,6 @@ export default function LunaraeV2({ onNavigate }) {
     let queueModeActive = false;
 
     try {
-      const token = localStorage.getItem("lunarae_auth_token");
       let   parsedLines;
 
       if (rowsOverride) {
@@ -967,7 +983,8 @@ export default function LunaraeV2({ onNavigate }) {
         // Text-paste workflow: send to server for parsing
         const parseRes = await fetch("/api/invoice/parse", {
           method:  "POST",
-          headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+          credentials: 'include',
+          headers: { "Content-Type": "application/json" },
           body:    JSON.stringify({ text: docText, tables: [], method: "plaintext", filename: "" }),
         });
         if (!parseRes.ok) throw new Error("Server failed to parse invoice text");
@@ -992,7 +1009,8 @@ export default function LunaraeV2({ onNavigate }) {
 
         const queueData = await fetchWithRetry('/api/process/queue', {
           method:  'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
           body:    JSON.stringify({ items: parsedLines, context: { entryType, transport, portEntry, rbzRate } }),
         });
 
@@ -1001,9 +1019,8 @@ export default function LunaraeV2({ onNavigate }) {
 
         const pollTimer = setInterval(async () => {
           try {
-            const t       = localStorage.getItem("lunarae_auth_token");
             const jobData = await fetchWithRetry(`/api/process/jobs/${queueData.jobId}`, {
-              headers: { Authorization: `Bearer ${t}` },
+              credentials: 'include',
             });
             const job = jobData.job;
             const pct = job.total_items > 0 ? Math.round((job.processed_items / job.total_items) * 100) : 0;
@@ -1072,7 +1089,8 @@ export default function LunaraeV2({ onNavigate }) {
                 try {
                   const data = await fetchWithRetry('/api/process/classify-items', {
                     method:  'POST',
-                    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+                    credentials: 'include',
+                    headers: { 'Content-Type': 'application/json' },
                     body:    JSON.stringify({ items: chunk, context: { freightShare, insuranceShare, rbzRate } }),
                   }, 1);
                   return data.line_items || [];
@@ -1125,7 +1143,8 @@ export default function LunaraeV2({ onNavigate }) {
 
         const data = await fetchWithRetry('/api/process/classify-items', {
           method:  'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
           body:    JSON.stringify({
             items:   parsedLines,
             context: { freightShare: 0.005, insuranceShare: 0.001, rbzRate },
@@ -1182,6 +1201,53 @@ export default function LunaraeV2({ onNavigate }) {
       }
     }
   }, [docText, entryType, transport, portEntry, rbzRate]);
+
+  /* ── Handle approved HS propagation back to live session ─────────────────── */
+  function handleClassificationApproved(index, approvedHs) {
+    if (index == null || !approvedHs) return;
+    setResult(prev => {
+      if (!prev?.line_items) return prev;
+      const updated = prev.line_items.map((item, idx) =>
+        idx === index ? { ...item, hs_code: approvedHs, _hs_approved: true } : item
+      );
+      return { ...prev, line_items: updated };
+    });
+  }
+
+  /* ── Save as Worksheet ────────────────────────────────────────────────────── */
+  async function saveAsWorksheet() {
+    if (!result?.line_items?.length) return;
+    setWsSaving(true);
+    setWsSuccess(null);
+    try {
+      const r = await fetch('/api/worksheets/from-classification', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          line_items: result.line_items,
+          shipment: {
+            importer:       wsForm.importer    || result.importer,
+            exporter:       wsForm.exporter    || result.exporter,
+            invoice_number: wsForm.invoice_number,
+            transport_mode: wsForm.transport_mode || transport.toLowerCase(),
+            currency: 'USD',
+          },
+        }),
+      });
+      const d = await r.json();
+      if (r.ok) {
+        setWsSuccess({ worksheet_id: d.worksheet_id, redirect: d.redirect });
+        setShowWsModal(false);
+      } else {
+        alert('Could not save worksheet: ' + (d.error || 'Unknown error'));
+      }
+    } catch (e) {
+      alert('Could not save worksheet: ' + e.message);
+    } finally {
+      setWsSaving(false);
+    }
+  }
 
   const readyColor = result?.ready_to_register ? "#22c55e" : "#f59e0b";
 
@@ -1279,6 +1345,11 @@ export default function LunaraeV2({ onNavigate }) {
           </div>
         </div>
         <div style={{ flex:1 }}/>
+        {onNavigate && (
+          <button className="lb lg2" onClick={() => onNavigate("home")} style={{ fontSize:11, padding:"7px 13px" }}>
+            ← Dashboard
+          </button>
+        )}
         {result && (
           <>
             <button className="lb lx hm" onClick={()=>{setXmlLoading(true);try{downloadXml(result,rbzRate)}finally{setXmlLoading(false)}}} disabled={xmlLoading} style={{ fontSize:11, padding:"7px 13px" }}>
@@ -1437,7 +1508,7 @@ export default function LunaraeV2({ onNavigate }) {
                 <ReadinessScore readiness={ingestData.readiness} />
               )}
               {ingestData?.uploadId && (
-                <DocumentTimeline uploadId={ingestData.uploadId} token={localStorage.getItem('lunarae_auth_token')} />
+                <DocumentTimeline uploadId={ingestData.uploadId} />
               )}
               {ingestData && (ingestData.rows || reviewData?.rows || []).some(r => r.repairSuggestions?.length) && (
                 <RepairSuggestions
@@ -1445,7 +1516,6 @@ export default function LunaraeV2({ onNavigate }) {
                   uploadId={ingestData.uploadId}
                   supplierName={reviewData?.supplier}
                   onRepaired={rows => setReviewData(prev => ({ ...prev, rows }))}
-                  token={localStorage.getItem('lunarae_auth_token')}
                 />
               )}
               {(user?.role === 'admin' || user?.role === 'super_admin') && ingestData && (
@@ -1505,19 +1575,34 @@ export default function LunaraeV2({ onNavigate }) {
             <div className="fadeup" style={{ display:"flex", flexDirection:"column", gap:16 }}>
 
               {ingestData?.uploadId && (
-                <DocumentTimeline uploadId={ingestData.uploadId} token={localStorage.getItem('lunarae_auth_token')} />
+                <DocumentTimeline uploadId={ingestData.uploadId} />
               )}
 
               {/* Summary header */}
               <div className="lcard">
                 <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:16, flexWrap:"wrap" }}>
                   <div style={{ fontSize:13, fontWeight:600, color:"#eab308" }}>Bill of Entry — {result.entry_type}</div>
-                  <div style={{ marginLeft:"auto", display:"flex", gap:8 }}>
+                  <div style={{ marginLeft:"auto", display:"flex", gap:8, flexWrap:"wrap" }}>
+                    <button
+                      onClick={() => { setWsForm({ importer: result.importer || '', exporter: result.exporter || '', invoice_number: '', transport_mode: transport.toLowerCase() }); setShowWsModal(true); }}
+                      disabled={!result?.line_items?.length}
+                      style={{ background:'linear-gradient(135deg,#10B981,#059669)', border:'none', borderRadius:10, padding:'6px 12px', fontSize:11, fontWeight:700, color:'#fff', cursor:'pointer', display:'inline-flex', alignItems:'center', gap:6, opacity:result?.line_items?.length?1:0.5 }}
+                    >
+                      💾 Save as Worksheet
+                    </button>
                     <button className="lb lx" onClick={()=>{setXmlLoading(true);try{downloadXml(result,rbzRate)}finally{setXmlLoading(false)}}} disabled={xmlLoading} style={{ fontSize:11, padding:"6px 12px" }}>
                       {xmlLoading?"…":"↓"} ASYCUDA XML
                     </button>
                   </div>
                 </div>
+
+                {/* Worksheet saved success banner */}
+                {wsSuccess && (
+                  <div style={{ marginBottom:12, padding:'10px 14px', background:'rgba(16,185,129,0.08)', border:'1px solid rgba(16,185,129,0.25)', borderRadius:10, fontSize:12, color:'#10B981', display:'flex', alignItems:'center', gap:10 }}>
+                    ✓ Worksheet #{wsSuccess.worksheet_id} saved successfully.
+                    <span style={{ color:'#94a3b8', fontSize:11 }}>Go to Worksheets to export as Excel.</span>
+                  </div>
+                )}
                 <div className="g4">
                   {[["Importer",result.importer],["Exporter",result.exporter],["Origin",result.country_of_origin],["Port",result.port_of_entry]].map(([k,v])=>(
                     <div key={k}>
@@ -1665,7 +1750,7 @@ export default function LunaraeV2({ onNavigate }) {
                               </td>
                               <td style={{ padding:"8px 10px" }}>
                                 <button
-                                  onClick={() => setReviewItem(item)}
+                                  onClick={() => setReviewItem({ item, index: i })}
                                   style={{ background:"rgba(96,165,250,0.1)", border:"1px solid rgba(96,165,250,0.3)", borderRadius:6, padding:"3px 8px", fontSize:9, fontWeight:600, color:"#60a5fa", cursor:"pointer", whiteSpace:"nowrap" }}
                                   onMouseEnter={e=>{ e.currentTarget.style.background="rgba(96,165,250,0.2)"; e.currentTarget.style.borderColor="rgba(96,165,250,0.5)" }}
                                   onMouseLeave={e=>{ e.currentTarget.style.background="rgba(96,165,250,0.1)"; e.currentTarget.style.borderColor="rgba(96,165,250,0.3)" }}
@@ -1710,10 +1795,60 @@ export default function LunaraeV2({ onNavigate }) {
 
     {reviewItem && (
       <ClassificationReviewModal
-        item={reviewItem}
+        item={reviewItem.item}
         userFullName={user?.full_name || ""}
         onClose={() => setReviewItem(null)}
+        onApproved={(approvedHs) => handleClassificationApproved(reviewItem.index, approvedHs)}
       />
+    )}
+
+    {/* ── Save as Worksheet form modal ──────────────────────────── */}
+    {showWsModal && (
+      <div
+        style={{ position:'fixed', inset:0, zIndex:9100, background:'rgba(15,23,42,0.45)', display:'flex', alignItems:'center', justifyContent:'center', padding:16 }}
+        onClick={() => setShowWsModal(false)}
+      >
+        <div
+          style={{ background:'#1e293b', border:'1px solid rgba(255,255,255,0.08)', borderRadius:20, padding:28, width:'100%', maxWidth:480, boxShadow:'0 24px 64px rgba(0,0,0,0.4)' }}
+          onClick={e => e.stopPropagation()}
+        >
+          <div style={{ fontSize:15, fontWeight:800, color:'#f1f5f9', marginBottom:4 }}>Save as Worksheet</div>
+          <div style={{ fontSize:12, color:'#64748b', marginBottom:22 }}>Shipment details are optional — defaults are pulled from the invoice.</div>
+
+          {[
+            { key:'importer',       label:'Importer / Consignee', placeholder:'e.g. Acme Ltd' },
+            { key:'exporter',       label:'Exporter / Shipper',   placeholder:'e.g. Shenzhen Co.' },
+            { key:'invoice_number', label:'Invoice Number',       placeholder:'e.g. INV-2025-001' },
+            { key:'transport_mode', label:'Transport Mode',        placeholder:'e.g. air, sea, road' },
+          ].map(({ key, label, placeholder }) => (
+            <div key={key} style={{ marginBottom:14 }}>
+              <div style={{ fontSize:11, color:'#94a3b8', marginBottom:5, fontWeight:600, textTransform:'uppercase', letterSpacing:'0.06em' }}>{label}</div>
+              <input
+                value={wsForm[key]}
+                onChange={e => setWsForm(f => ({ ...f, [key]: e.target.value }))}
+                placeholder={placeholder}
+                style={{ width:'100%', background:'rgba(255,255,255,0.06)', border:'1px solid rgba(255,255,255,0.1)', borderRadius:10, padding:'9px 13px', fontSize:13, color:'#f1f5f9', outline:'none', boxSizing:'border-box', fontFamily:'inherit' }}
+              />
+            </div>
+          ))}
+
+          <div style={{ display:'flex', justifyContent:'flex-end', gap:10, marginTop:24 }}>
+            <button
+              onClick={() => setShowWsModal(false)}
+              style={{ background:'none', border:'1px solid rgba(255,255,255,0.12)', borderRadius:10, padding:'9px 18px', fontSize:13, color:'#94a3b8', cursor:'pointer' }}
+            >
+              Cancel
+            </button>
+            <button
+              onClick={saveAsWorksheet}
+              disabled={wsSaving}
+              style={{ background:'linear-gradient(135deg,#10B981,#059669)', border:'none', borderRadius:10, padding:'9px 20px', fontSize:13, fontWeight:700, color:'#fff', cursor:'pointer', opacity:wsSaving ? 0.6 : 1, display:'inline-flex', alignItems:'center', gap:6 }}
+            >
+              {wsSaving ? '⟳ Saving…' : '💾 Save Worksheet'}
+            </button>
+          </div>
+        </div>
+      </div>
     )}
     </>
   );

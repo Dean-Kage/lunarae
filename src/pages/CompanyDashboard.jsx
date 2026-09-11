@@ -40,8 +40,7 @@ export default function CompanyDashboard({ onNavigate }) {
   async function load() {
     setLoading(true); setError('')
     try {
-      const token = localStorage.getItem('lunarae_auth_token')
-      const res   = await fetch(`${API}/api/company/dashboard`, { headers: { Authorization: `Bearer ${token}` } })
+      const res   = await fetch(`${API}/api/company/dashboard`, { credentials: 'include' })
       const json  = await res.json()
       if (!res.ok) throw new Error(json.error)
       setData(json)

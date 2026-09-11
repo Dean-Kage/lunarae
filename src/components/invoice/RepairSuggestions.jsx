@@ -168,7 +168,7 @@ function SuggestionCard({ suggestion, onAccept, onReject, accepted, rejected }) 
  *   onRepaired  — callback(updatedRows) when user accepts a suggestion
  *   token
  */
-export default function RepairSuggestions({ rows, uploadId, supplierName, onRepaired, token }) {
+export default function RepairSuggestions({ rows, uploadId, supplierName, onRepaired }) {
   const [accepted, setAccepted] = useState({})   // { suggestionId: true }
   const [rejected, setRejected] = useState({})   // { suggestionId: true }
   const [expanded, setExpanded] = useState(true)
@@ -193,7 +193,8 @@ export default function RepairSuggestions({ rows, uploadId, supplierName, onRepa
     try {
       await fetch('/api/invoice/repair/accept', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ suggestion, supplierName, uploadId }),
       })
     } catch (_) {}

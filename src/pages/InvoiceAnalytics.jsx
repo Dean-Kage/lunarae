@@ -207,19 +207,19 @@ function ChartPanel({ title, icon: Icon, color, children, style }) {
 
 // ── Main Page ─────────────────────────────────────────────────────────────────
 export default function InvoiceAnalytics({ onNavigate }) {
-  const { token } = useAuth()
+  const { user } = useAuth()
   const [data,    setData]    = useState(null)
   const [loading, setLoading] = useState(false)
   const [days,    setDays]    = useState(30)
   const [error,   setError]   = useState(null)
 
   const load = useCallback(async () => {
-    if (!token) return
+    if (!user) return
     setLoading(true)
     setError(null)
     try {
       const r = await fetch(`/api/invoice/analytics?days=${days}`, {
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'include',
       })
       if (!r.ok) throw new Error(`${r.status} ${r.statusText}`)
       const json = await r.json()
@@ -229,7 +229,7 @@ export default function InvoiceAnalytics({ onNavigate }) {
     } finally {
       setLoading(false)
     }
-  }, [token, days])
+  }, [user, days])
 
   useEffect(() => { load() }, [load])
 

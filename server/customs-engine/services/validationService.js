@@ -1,5 +1,6 @@
 'use strict';
 
+const { ZW_VAT_RATE } = require('../../constants');
 const tariffService      = require('./tariffService');
 const licenceService     = require('./licenceService');
 const cbcaService        = require('./cbcaService');
@@ -26,7 +27,7 @@ function validateImport({ hsCode, cifValue, fobValue, country, importerType }) {
   const isKnown      = tariff !== null;
 
   const dutyRate     = isKnown ? tariff.duty_rate     : null;
-  const vatRate      = isKnown ? tariff.vat_rate       : 14.5;
+  const vatRate      = isKnown ? tariff.vat_rate       : ZW_VAT_RATE;
   const surtaxRate   = isKnown ? tariff.surtax_rate    : surtaxService.getSurtax(hsCode);
   const exciseRate   = isKnown ? tariff.excise_rate    : exciseService.getExcise(hsCode);
 

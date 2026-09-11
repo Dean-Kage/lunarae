@@ -16,11 +16,10 @@ const DOC_TYPES = ['Tariff Book', 'CBCA List', 'MCAZ List', 'Import Licence List
 const TYPE_COLOR = { 'Tariff Book': C.gold, 'CBCA List': C.blue, 'MCAZ List': C.green, 'SI Update': '#a78bfa', 'Trade Agreement': '#fb923c', 'Other': C.sub }
 
 function authHeaders() {
-  const t = localStorage.getItem('lunarae_auth_token')
-  return { 'Content-Type': 'application/json', ...(t ? { Authorization: `Bearer ${t}` } : {}) }
+  return { 'Content-Type': 'application/json' }
 }
 async function apiFetch(path, opts = {}) {
-  const res = await fetch(path, { ...opts, headers: { ...authHeaders(), ...(opts.headers || {}) } })
+  const res = await fetch(path, { ...opts, credentials: 'include', headers: { ...authHeaders(), ...(opts.headers || {}) } })
   const data = await res.json()
   if (!res.ok) throw new Error(data.error || 'Request failed')
   return data
@@ -121,8 +120,7 @@ export default function KnowledgeBase() {
       setUploadState({ step: 'Extracting text…', pct: 20, error: '' })
       const fd = new FormData()
       fd.append('file', uploadForm.file)
-      const token = localStorage.getItem('lunarae_auth_token')
-      const extRes = await fetch('/api/extract', { method: 'POST', body: fd, headers: token ? { Authorization: `Bearer ${token}` } : {} })
+      const extRes = await fetch('/api/extract', { method: 'POST', credentials: 'include', body: fd })
       const extData = await extRes.json()
       if (!extRes.ok) throw new Error(extData.error || 'Extraction failed')
       if (!extData.text) throw new Error(extData.warning || 'No text extracted')

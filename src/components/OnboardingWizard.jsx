@@ -92,9 +92,8 @@ export default function OnboardingWizard({ onNavigate }) {
     const done = localStorage.getItem(STORAGE_KEY)
     if (done) return
     try {
-      const token = localStorage.getItem('lunarae_auth_token')
       const res   = await fetch(`${API}/api/onboarding/status`, {
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'include',
       })
       if (!res.ok) return
       const data = await res.json()
@@ -117,10 +116,9 @@ export default function OnboardingWizard({ onNavigate }) {
 
   const markStep = useCallback(async (route) => {
     try {
-      const token = localStorage.getItem('lunarae_auth_token')
       await fetch(`${API}/api/onboarding/${route}`, {
         method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'include',
       })
       await fetchStatus()
     } catch { /* silent */ }

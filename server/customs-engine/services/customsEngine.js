@@ -1,5 +1,6 @@
 'use strict';
 
+const { ZW_VAT_RATE } = require('../../constants');
 const tariffService       = require('./tariffService');
 const licenceService      = require('./licenceService');
 const cbcaService         = require('./cbcaService');
@@ -47,9 +48,40 @@ function evaluateImport({ hsCode, description, country, cifValue, fobValue, impo
   const tariff      = tariffService.getFullTariff(hsCode, agreement);
 
   const dutyRate    = tariff ? tariff.duty_rate    : 20;
-  const vatRate     = tariff ? tariff.vat_rate     : 14.5;
+  const vatRate     = tariff ? tariff.vat_rate     : ZW_VAT_RATE;
   const surtaxRate  = tariff ? tariff.surtax_rate  : surtaxService.getSurtax(hsCode);
   const exciseRate  = tariff ? tariff.excise_rate  : exciseService.getExcise(hsCode);
+
+  // ── SADC / COMESA duty-regime metadata ────────────────────────────────────────
+  // The applied duty rate is already the agreement-specific one (from getFullTariff).
+  // We expose this metadata explicitly so callers know WHICH rate was used and why.
+  const standardDutyRate     = tariff ? (tariff.all_duty_rates?.general ?? dutyRate) : 20;
+  const sadcDutyRate         = tariff ? (tariff.all_duty_rates?.sadc    ?? null)     : null;
+  const comesaDutyRate       = tariff ? (tariff.all_duty_rates?.comesa  ?? null)     : null;
+  const preferentialDutyRate = agreement === 'sadc'   ? sadcDutyRate
+                             : agreement === 'comesa' ? comesaDutyRate
+                             : null;
+  const preferentialEligible = agreement !== 'general'
+    && preferentialDutyRate !== null
+    && preferentialDutyRate < standardDutyRate;
+
+  const dutyRegimeName = agreement === 'sadc'   ? 'SADC'
+                       : agreement === 'comesa' ? 'COMESA'
+                       : 'MFN';
+
+  // Build a plain-English reason string for the applied rate.
+  let preferentialReason;
+  if (!country) {
+    preferentialReason = 'Country of origin not specified — MFN (general) rate applied';
+  } else if (agreement === 'general') {
+    preferentialReason = `Country "${country}" is not a member of SADC or COMESA — MFN rate applied`;
+  } else if (preferentialDutyRate === null) {
+    preferentialReason = `Country "${country}" is a ${dutyRegimeName} member but no preferential rate is recorded for HS ${hsCode} — MFN rate applied`;
+  } else if (!preferentialEligible) {
+    preferentialReason = `Country "${country}" is a ${dutyRegimeName} member; preferential rate (${preferentialDutyRate}%) equals or exceeds MFN rate (${standardDutyRate}%) — no benefit`;
+  } else {
+    preferentialReason = `Country "${country}" is a ${dutyRegimeName} member — preferential rate ${preferentialDutyRate}% applied (vs MFN ${standardDutyRate}%). A valid Certificate of Origin (COO) must accompany the shipment`;
+  }
 
   // -- Duty calculation
   const dutyAmt     = _round(cif * dutyRate / 100);
@@ -57,8 +89,9 @@ function evaluateImport({ hsCode, description, country, cifValue, fobValue, impo
   const surtaxAmt   = _round(cif * surtaxRate / 100);
   // -- Excise on (CIF + duty)
   const exciseAmt   = _round((cif + dutyAmt) * exciseRate / 100);
-  // -- VAT base = CIF + duty + surtax + excise
-  const vatBase     = _round(cif + dutyAmt + surtaxAmt + exciseAmt);
+  // -- VAT base = CIF + duty + excise (authoritative rule — matches buildLineItem)
+  // Surtax is a parallel tax on CIF; it does not feed into the VAT base.
+  const vatBase     = _round(cif + dutyAmt + exciseAmt);
   const vatAmt      = _round(vatBase * vatRate / 100);
   const totalTaxes  = _round(dutyAmt + surtaxAmt + exciseAmt + vatAmt);
   const totalPayable = _round(cif + totalTaxes);
@@ -125,6 +158,20 @@ function evaluateImport({ hsCode, description, country, cifValue, fobValue, impo
       unit:          tariff ? tariff.unit : null,
       trade_agreement: agreement,
       country_of_origin: country || null,
+    },
+    // ── Explicit duty-regime metadata (P2-A) ──────────────────────────────────
+    // Exposes which rate was applied and why.  Callers must verify the COO
+    // certificate manually — we cannot validate it programmatically.
+    duty_regime: {
+      regime:                  dutyRegimeName,
+      standard_duty_rate:      standardDutyRate,
+      preferential_duty_rate:  preferentialDutyRate,
+      applied_duty_rate:       dutyRate,
+      origin_country:          country || null,
+      preferential_eligible:   preferentialEligible,
+      preferential_reason:     preferentialReason,
+      coo_required:            agreement !== 'general',
+      coo_verified:            false, // manual compliance step — cannot be automated
     },
     duty: {
       rate_pct:      dutyRate,

@@ -1,0 +1,272 @@
+{
+  "title": "Zimbabwe Import Licence Requirements",
+  "source": "Control of Goods (Import and Export) Act [Chapter 14:05]; SI 122 of 2001; SI 35 of 2024",
+  "lastUpdated": "2024",
+  "overview": "Certain goods require an import licence issued by the relevant authority before they can be imported into Zimbabwe. Licences are separate from customs clearance documents.",
+  "categories": [
+    {
+      "id": "food_agri",
+      "name": "Food and Agricultural Products",
+      "authority": "Ministry of Lands, Agriculture, Fisheries, Water & Rural Development",
+      "licenceType": "Phytosanitary Import Permit",
+      "goods": [
+        "Fresh fruits and vegetables",
+        "Seeds, planting material",
+        "Meat and meat products (red and white meat)",
+        "Live animals",
+        "Animal feed",
+        "Dairy products (butter, cheese, milk powder)"
+      ],
+      "process": [
+        "Apply to Plant Quarantine Services (PQS) for plant products",
+        "Apply to Veterinary Services Directorate for animal/meat products",
+        "Submit import permit application form + product specifications",
+        "Phytosanitary certificate from exporting country required",
+        "Processing time: 5–15 working days",
+        "Permit valid for 90 days from issue"
+      ],
+      "fee": "USD 30–200 depending on product and quantity",
+      "hsCodes": ["0101-0106", "0201-0210", "0401-0406", "0601-0714", "0801-0814", "1001-1008"]
+    },
+    {
+      "id": "pharma",
+      "name": "Pharmaceuticals and Medicines",
+      "authority": "Medicines Control Authority of Zimbabwe (MCAZ)",
+      "licenceType": "MCAZ Import Permit",
+      "goods": [
+        "All medicines for human use",
+        "Veterinary medicines",
+        "Medical devices",
+        "In-vitro diagnostics",
+        "Controlled substances (narcotic analgesics, etc.)"
+      ],
+      "process": [
+        "Product must be registered with MCAZ (or exempt under specific provisions)",
+        "Apply for import permit on MCAZ online portal",
+        "Controlled substances require additional MCAZ Controlled Drugs Import Permit",
+        "Processing time: 5–20 working days",
+        "Permit specifies quantity, supplier, and port of entry"
+      ],
+      "fee": "USD 50–500 depending on category",
+      "hsCodes": ["3001", "3002", "3003", "3004", "3005", "3006"]
+    },
+    {
+      "id": "petroleum",
+      "name": "Petroleum Products",
+      "authority": "Zimbabwe Energy Regulatory Authority (ZERA)",
+      "licenceType": "ZERA Petroleum Import Licence",
+      "goods": [
+        "Petrol (gasoline)",
+        "Diesel",
+        "Paraffin / Kerosene",
+        "Aviation fuel (AVGAS, JET A1)",
+        "Lubricating oils",
+        "LPG (liquefied petroleum gas)"
+      ],
+      "process": [
+        "Importer must hold a valid ZERA petroleum import licence",
+        "Submit fuel import notification 7 days before importation",
+        "Fuel must be sampled and tested at point of entry",
+        "Licences renewed annually — USD 2,000–10,000 application fee",
+        "Corporate entity with USD 500,000 minimum capital required"
+      ],
+      "fee": "USD 2,000–10,000 annual licence",
+      "hsCodes": ["2710", "2711", "2712"]
+    },
+    {
+      "id": "tobacco",
+      "name": "Tobacco Products",
+      "authority": "Tobacco Industry and Marketing Board (TIMB)",
+      "licenceType": "TIMB Import Permit",
+      "goods": [
+        "Unmanufactured tobacco",
+        "Cigarettes",
+        "Cigars and cigarillos",
+        "Pipe tobacco, snuff, chewing tobacco"
+      ],
+      "process": [
+        "Apply to TIMB for import permit",
+        "Submit supplier details, quantity, HS codes",
+        "Health Ministry consent required for cigarettes",
+        "TIMB processes within 10 working days",
+        "Each import shipment requires a separate permit"
+      ],
+      "fee": "USD 100–500 per permit",
+      "hsCodes": ["2401", "2402", "2403"]
+    },
+    {
+      "id": "firearms",
+      "name": "Firearms and Ammunition",
+      "authority": "Zimbabwe Republic Police — Firearms Bureau",
+      "licenceType": "ZRP Import Permit for Firearms",
+      "goods": [
+        "Firearms (pistols, rifles, shotguns)",
+        "Ammunition",
+        "Parts and accessories for firearms",
+        "Air guns and pistols"
+      ],
+      "process": [
+        "Submit application to ZRP Firearms Bureau (Harare)",
+        "Background checks conducted by ZRP",
+        "Defence Ministry clearance for certain categories",
+        "Port of entry must be specified in the permit",
+        "Processing: 30–90 days",
+        "INTERPOL and bilateral agreements may apply"
+      ],
+      "fee": "USD 200–1,000 depending on type and quantity",
+      "hsCodes": ["9301", "9302", "9303", "9304", "9305"]
+    },
+    {
+      "id": "telecom",
+      "name": "Telecommunications Equipment",
+      "authority": "Postal and Telecommunications Regulatory Authority (POTRAZ)",
+      "licenceType": "POTRAZ Type Approval / Import Permit",
+      "goods": [
+        "Mobile phones and smartphones",
+        "Radio communication equipment",
+        "Satellite communication equipment",
+        "GSM/LTE base station equipment",
+        "Wireless devices (WiFi, Bluetooth)",
+        "VSAT equipment"
+      ],
+      "process": [
+        "Equipment must be type-approved by POTRAZ before sale/use",
+        "Submit type approval application with technical specs, test reports",
+        "Type approval valid for 3 years",
+        "Commercial importers must be registered with POTRAZ",
+        "Processing: 20–40 working days",
+        "Devices must comply with ITU standards"
+      ],
+      "fee": "USD 200–2,000 per device type",
+      "hsCodes": ["8517", "8525", "8526"]
+    },
+    {
+      "id": "vehicles",
+      "name": "Motor Vehicles",
+      "authority": "Vehicle Inspection Department (VID) / ZIMRA",
+      "licenceType": "Vehicle Import Permit",
+      "goods": [
+        "Passenger motor vehicles",
+        "Light commercial vehicles",
+        "Heavy commercial vehicles / trucks",
+        "Motorcycles",
+        "Agricultural vehicles / tractors",
+        "Buses and coaches"
+      ],
+      "process": [
+        "Obtain Vehicle Import Permit from VID before shipment",
+        "Vehicle must not be >10 years old (left-hand drive: banned for private use)",
+        "Right-hand drive vehicles only for private importation",
+        "Commercial vehicles: Road Motor Services (RMS) licence required",
+        "VIN and chassis number verification",
+        "Customs value assessed on ZIMRA formula (depreciated MSRP)",
+        "Road tax paid at VID before registration"
+      ],
+      "fee": "USD 50–200 for import permit; customs duty on top",
+      "hsCodes": ["8701", "8702", "8703", "8704", "8705", "8711"]
+    },
+    {
+      "id": "chemicals",
+      "name": "Hazardous Chemicals and Pesticides",
+      "authority": "Environmental Management Agency (EMA) / Ministry of Environment",
+      "licenceType": "EMA Import Permit",
+      "goods": [
+        "Pesticides and herbicides",
+        "Fertilizers (some categories)",
+        "Industrial chemicals",
+        "Ozone-depleting substances (ODS)",
+        "Persistent organic pollutants (POPs)"
+      ],
+      "process": [
+        "EMA registration of product required",
+        "Submit Material Safety Data Sheet (MSDS)",
+        "Pesticides — PAAB (Pesticides, Agricultural and Animal Products) registration",
+        "ODS: quota allocated under Montreal Protocol",
+        "Hazardous waste importation prohibited",
+        "Processing: 15–30 days"
+      ],
+      "fee": "USD 100–500",
+      "hsCodes": ["2801-2853", "3808", "3102-3105"]
+    },
+    {
+      "id": "alcohol",
+      "name": "Alcoholic Beverages",
+      "authority": "Ministry of Industry and Commerce (Liquor Licensing Board)",
+      "licenceType": "Liquor Import Licence",
+      "goods": [
+        "Beer",
+        "Wine",
+        "Spirits and liqueurs",
+        "Ciders and fermented beverages",
+        "Ethyl alcohol"
+      ],
+      "process": [
+        "Importer must hold a valid Liquor Licence",
+        "Apply to Liquor Licensing Board, Ministry of Industry and Commerce",
+        "Each commercial importation requires notification to Board",
+        "Excise duty must be paid at point of entry",
+        "Labels must comply with Zimbabwe labelling regulations"
+      ],
+      "fee": "USD 500–2,000 annual licence",
+      "hsCodes": ["2203", "2204", "2205", "2206", "2207", "2208"]
+    },
+    {
+      "id": "seeds",
+      "name": "Seeds and Planting Material",
+      "authority": "Seed Services Institute (SSI) — Ministry of Agriculture",
+      "licenceType": "Seed Import Permit",
+      "goods": [
+        "Crop seeds (maize, wheat, soybean, etc.)",
+        "Vegetable seeds",
+        "Grass and pasture seeds",
+        "Seedlings and live plants for propagation"
+      ],
+      "process": [
+        "Seed must be registered or approved by SSI",
+        "Phytosanitary certificate from exporting country",
+        "Variety must be on the National Seed List",
+        "GMO seeds require BIOSAFETY Board clearance",
+        "Processing: 10–30 days"
+      ],
+      "fee": "USD 50–200",
+      "hsCodes": ["1209", "0602", "0603"]
+    },
+    {
+      "id": "nuclear",
+      "name": "Radioactive and Nuclear Materials",
+      "authority": "Zimbabwe Atomic Energy Commission (ZAEC)",
+      "licenceType": "ZAEC Import Permit",
+      "goods": [
+        "Radioactive isotopes for medical use",
+        "Industrial radiation sources",
+        "Nuclear fuel materials"
+      ],
+      "process": [
+        "Prior authorisation from ZAEC mandatory",
+        "IAEA safeguards compliance",
+        "Transport in approved containers (IATA/IMDG)",
+        "Radiation safety officer at destination required",
+        "Very strict — processing 60+ days"
+      ],
+      "fee": "Case by case",
+      "hsCodes": ["2844", "2845"]
+    }
+  ],
+  "generalProcess": {
+    "steps": [
+      "Identify HS code of goods",
+      "Check if goods are on the controlled/restricted list",
+      "Apply to the relevant authority with required documents",
+      "Obtain licence BEFORE placing order or shipment",
+      "Attach licence to customs BOE at time of importation",
+      "Post-import: comply with any conditions on the licence"
+    ],
+    "documents": [
+      "Import licence application form (from relevant authority)",
+      "Company registration certificate / ZIMRA TIN",
+      "Supplier proforma invoice or quotation",
+      "Product specifications / technical data sheet",
+      "Signed declaration of intended use"
+    ]
+  }
+}

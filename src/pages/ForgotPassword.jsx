@@ -7,7 +7,6 @@ export default function ForgotPassword({ onNavigate }) {
   const [code,     setCode]    = useState('')
   const [newPass,  setNewPass] = useState('')
   const [confPass, setConfPass] = useState('')
-  const [devCode,  setDevCode] = useState('')
   const [error,    setError]   = useState('')
   const [loading,  setLoading] = useState(false)
   const [showPass, setShowPass] = useState(false)
@@ -22,7 +21,6 @@ export default function ForgotPassword({ onNavigate }) {
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error)
-      if (data.dev_code) setDevCode(data.dev_code)
       setStep('reset')
     } catch (err) {
       setError(err.message)
@@ -127,15 +125,6 @@ export default function ForgotPassword({ onNavigate }) {
               <p style={{ fontSize: 13, color: '#64748B', marginBottom: 16 }}>
                 Enter the 6-character code sent to <strong style={{ color: '#4F46E5' }}>{email}</strong> and your new password.
               </p>
-              {devCode && (
-                <div style={{
-                  background: 'rgba(79,70,229,0.06)', border: '1px solid rgba(79,70,229,0.2)',
-                  borderRadius: 10, padding: '10px 14px', marginBottom: 16, textAlign: 'center',
-                }}>
-                  <div style={{ fontSize: 11, color: '#94A3B8', marginBottom: 4 }}>DEV — Reset Code (check server console)</div>
-                  <div style={{ fontSize: 22, fontWeight: 700, color: '#4F46E5', letterSpacing: '0.2em', fontFamily: 'JetBrains Mono, monospace' }}>{devCode}</div>
-                </div>
-              )}
               {error && <ErrBox>{error}</ErrBox>}
               <form onSubmit={doReset}>
                 <div style={{ marginBottom: 16 }}>

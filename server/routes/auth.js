@@ -1,14 +1,32 @@
 const router   = require('express').Router()
 const bcrypt   = require('bcryptjs')
+const crypto   = require('crypto')
 const jwt      = require('jsonwebtoken')
 const db       = require('../db')
 const verify   = require('../middleware/auth')
 const log      = require('../utils/logger')
 const audit    = require('../middleware/audit')
+const { sendPasswordReset } = require('../utils/mailer')
+const { authLimiter, resetLimiter } = require('../middleware/rateLimiter')
 
-const JWT_SECRET  = process.env.JWT_SECRET  || 'lunarae_fallback_secret'
+const JWT_SECRET  = process.env.JWT_SECRET  || 'lunarae-dev-only'
 const JWT_EXPIRES = process.env.JWT_EXPIRES || '7d'
 const SALT_ROUNDS = 10
+
+const IS_PROD = process.env.NODE_ENV === 'production'
+
+// Shared cookie options — keep in sync with logout clearCookie call
+const COOKIE_OPTS = {
+  httpOnly:  true,
+  secure:    IS_PROD,         // HTTPS only in prod
+  sameSite:  IS_PROD ? 'strict' : 'lax',
+  maxAge:    7 * 24 * 60 * 60 * 1000, // 7 days in ms
+  path:      '/',
+}
+
+function setAuthCookie(res, token) {
+  res.cookie('lunarae_token', token, COOKIE_OPTS)
+}
 
 /* ── GET /api/auth/test ──────────────────────────────────── */
 router.get('/test', (req, res) => {
@@ -34,7 +52,7 @@ function safeUser(u) {
 }
 
 /* ── POST /api/auth/register ─────────────────────────────── */
-router.post('/register', audit('REGISTER', 'user'), async (req, res) => {
+router.post('/register', authLimiter, audit('REGISTER', 'user'), async (req, res) => {
   console.log(`[AUTH] POST /register — body keys: ${Object.keys(req.body || {}).join(', ')}`)
   const { full_name, email, company_name, phone, password, confirm_password } = req.body
 
@@ -88,6 +106,7 @@ router.post('/register', audit('REGISTER', 'user'), async (req, res) => {
     const token = makeToken(user)
     console.log(`[AUTH] Register 201 — new user id=${user.id} email=${user.email} company=${company_name}`)
     log('info', 'user_register', { entity: 'user', entityId: user.id, actorId: user.id, actorName: user.full_name, details: `${user.email} registered company "${company_name}"` })
+    setAuthCookie(res, token)
     return res.status(201).json({ token, user: safeUser(user) })
 
   } catch (err) {
@@ -97,7 +116,7 @@ router.post('/register', audit('REGISTER', 'user'), async (req, res) => {
 })
 
 /* ── POST /api/auth/login ────────────────────────────────── */
-router.post('/login', audit('LOGIN', 'user'), async (req, res) => {
+router.post('/login', authLimiter, audit('LOGIN', 'user'), async (req, res) => {
   console.log(`[AUTH] POST /login — email: ${req.body?.email || '(none)'}`)
   const { email, password } = req.body
 
@@ -137,6 +156,7 @@ router.post('/login', audit('LOGIN', 'user'), async (req, res) => {
     const token = makeToken(user)
     console.log(`[AUTH] Login 200 — user id=${user.id} email=${user.email}`)
     log('info', 'user_login', { entity: 'user', entityId: user.id, actorId: user.id, actorName: user.full_name, details: user.email })
+    setAuthCookie(res, token)
     return res.json({ token, user: safeUser(user) })
 
   } catch (err) {
@@ -148,6 +168,7 @@ router.post('/login', audit('LOGIN', 'user'), async (req, res) => {
 /* ── POST /api/auth/logout ───────────────────────────────── */
 router.post('/logout', verify, audit('LOGOUT', 'user'), (req, res) => {
   console.log(`[AUTH] POST /logout — user id=${req.user.id}`)
+  res.clearCookie('lunarae_token', { path: '/' })
   res.json({ message: 'Logged out successfully' })
 })
 
@@ -167,31 +188,45 @@ router.get('/me', verify, async (req, res) => {
 })
 
 /* ── POST /api/auth/forgot-password ─────────────────────── */
-router.post('/forgot-password', async (req, res) => {
+router.post('/forgot-password', resetLimiter, async (req, res) => {
   const { email } = req.body
   if (!email) return res.status(400).json({ error: 'Email is required' })
 
+  const SAFE_RESPONSE = { message: 'If this email exists, a reset code has been sent' }
+
   try {
-    const [rows] = await db.query('SELECT id, full_name FROM users WHERE email = ?', [email.toLowerCase()])
-
-    // Always return success to prevent email enumeration
-    if (!rows.length)
-      return res.json({ message: 'If this email exists, a reset code has been sent' })
-
-    const code    = Math.random().toString(36).slice(2, 8).toUpperCase()
-    const expires = new Date(Date.now() + 15 * 60 * 1000) // 15 minutes
-
-    await db.query(
-      'UPDATE users SET reset_token = ?, reset_token_expires = ? WHERE id = ?',
-      [code, expires, rows[0].id]
+    const [rows] = await db.query(
+      'SELECT id, full_name FROM users WHERE email = ?',
+      [email.toLowerCase()]
     )
 
-    console.log(`\n🔑 PASSWORD RESET CODE for ${email}: ${code}\n`)
+    // Always return success to prevent email enumeration
+    if (!rows.length) return res.json(SAFE_RESPONSE)
 
-    return res.json({ message: 'Reset code sent', dev_code: code })
+    const code      = crypto.randomBytes(3).toString('hex').toUpperCase()
+    const tokenHash = crypto.createHash('sha256').update(code).digest('hex')
+    const expires   = new Date(Date.now() + 15 * 60 * 1000) // 15 minutes
+
+    // Store the HASH, not the plaintext code
+    await db.query(
+      'UPDATE users SET reset_token = ?, reset_token_expires = ? WHERE id = ?',
+      [tokenHash, expires, rows[0].id]
+    )
+
+    // Send via email (falls back to console log when SMTP not configured)
+    await sendPasswordReset({
+      to:       email.toLowerCase(),
+      code,
+      fullName: rows[0].full_name,
+    }).catch(err => {
+      // Mail delivery failure must not expose the code or crash the endpoint
+      console.error('[AUTH] Failed to send reset email:', err.message)
+    })
+
+    return res.json(SAFE_RESPONSE)
 
   } catch (err) {
-    console.error('Forgot password error:', err.message)
+    console.error('[AUTH] Forgot password error:', err.message)
     return res.status(500).json({ error: 'Could not process request' })
   }
 })
@@ -210,10 +245,11 @@ router.post('/reset-password', async (req, res) => {
     return res.status(400).json({ error: 'Password must be at least 8 characters' })
 
   try {
+    const tokenHash = crypto.createHash('sha256').update(code.toUpperCase()).digest('hex')
     const [rows] = await db.query(
       `SELECT id FROM users
        WHERE email = ? AND reset_token = ? AND reset_token_expires > NOW()`,
-      [email.toLowerCase(), code.toUpperCase()]
+      [email.toLowerCase(), tokenHash]
     )
 
     if (!rows.length)
@@ -260,6 +296,7 @@ router.put('/profile', verify, async (req, res) => {
 
     const user  = rows[0]
     const token = makeToken(user)
+    setAuthCookie(res, token)
     return res.json({ token, user: safeUser(user) })
 
   } catch (err) {

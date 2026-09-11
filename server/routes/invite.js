@@ -70,7 +70,7 @@ router.post('/:code/accept', audit('USER_ACCEPTED_INVITE', 'user'), async (req, 
     const token = jwt.sign(
       { id: userData.id, email: userData.email, role: userData.role,
         company_id: userData.company_id, full_name: userData.full_name },
-      process.env.JWT_SECRET || 'lunarae_fallback_secret',
+      process.env.JWT_SECRET || 'lunarae-dev-only',
       { expiresIn: process.env.JWT_EXPIRES || '7d' }
     )
 

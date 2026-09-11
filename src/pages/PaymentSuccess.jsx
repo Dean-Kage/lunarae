@@ -13,8 +13,7 @@ const C = {
 }
 
 function authHeaders() {
-  const t = localStorage.getItem('lunarae_auth_token')
-  return { 'Content-Type': 'application/json', ...(t ? { Authorization: `Bearer ${t}` } : {}) }
+  return { 'Content-Type': 'application/json' }
 }
 
 function getRef() {
@@ -37,7 +36,7 @@ export default function PaymentSuccess({ onNavigate }) {
 
   useEffect(() => {
     if (!ref) { setLoading(false); return }
-    fetch(`/api/payments/paynow/status/${encodeURIComponent(ref)}`, { headers: authHeaders() })
+    fetch(`/api/payments/paynow/status/${encodeURIComponent(ref)}`, { credentials: 'include', headers: authHeaders() })
       .then(r => r.ok ? r.json() : null)
       .then(d => { if (d?.payment) setPayment(d.payment) })
       .catch(() => {})

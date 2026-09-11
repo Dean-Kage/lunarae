@@ -3,14 +3,14 @@ import {
   Eye, ShieldCheck, Save, Printer, Trash2, Search, Send,
   FileOutput, FileInput, Copy, Undo2, LayoutGrid, BarChart3,
   HelpCircle, FolderOpen, X, Minus, Square, ChevronDown,
-  Lock, Clock, FileText, AlertCircle
+  Lock, Clock, FileText, AlertCircle, ArrowLeft
 } from "lucide-react";
 
 /* ═══════════════════════════════════════════════════════════════════
    DESIGN TOKENS — ASYCUDA World 2026 / Windows 11 Enterprise
 ═══════════════════════════════════════════════════════════════════ */
 const T = {
-  font:       "'Segoe UI', system-ui, -apple-system, sans-serif",
+  font:        "'Segoe UI', system-ui, -apple-system, sans-serif",
   primary:    "#2563eb",
   primaryHov: "#1d4ed8",
   success:    "#16a34a",
@@ -34,7 +34,7 @@ const T = {
 };
 
 /* ═══════════════════════════════════════════════════════════════════
-   DATA DICTIONARIES  (unchanged from original)
+   DATA DICTIONARIES
 ═══════════════════════════════════════════════════════════════════ */
 const CUSTOMS_OFFICES = [
   { code: "ZWBB", name: "BEITBRIDGE CUSTOM HOUSE" },
@@ -149,6 +149,7 @@ const PACKAGES = [
   { code: "06", name: "Carton / Boxes" }, { code: "07", name: "Drums" },
   { code: "08", name: "Pallets" }, { code: "09", name: "Bags / Sacks" },
   { code: "10", name: "Rolls / Reels" }, { code: "11", name: "Units" },
+  { code: "15", name: "Part of a package" },
   { code: "BG", name: "Bag" }, { code: "BX", name: "Box" },
   { code: "CT", name: "Carton" }, { code: "DR", name: "Drum" },
   { code: "PL", name: "Pallet" }, { code: "SA", name: "Sack" }, { code: "UN", name: "Unit" },
@@ -162,12 +163,8 @@ const INCOTERMS = [
   { code: "DDU", name: "Delivered Duty Unpaid" }, { code: "DAF", name: "Delivered At Frontier" },
 ];
 const DECL_TYPES = [
-  { code: "IM 4", name: "Entry for home use" }, { code: "IM 5", name: "Temporary Importation" },
-  { code: "IM 6", name: "Re-importation" }, { code: "IM 7", name: "Entry for warehousing" },
-  { code: "IM 8", name: "Removal in Bond" }, { code: "IM 9", name: "Private Importations" },
-  { code: "EX 1", name: "Exportation" }, { code: "EX 2", name: "Temporary Export" },
-  { code: "EX 3", name: "Re-export" }, { code: "TR 8", name: "Removal in transit" },
-  { code: "EXC 2", name: "Excise" }, { code: "EXC 4", name: "Special Excise" },
+  { code: "IM", name: "Import" }, { code: "EX", name: "Export" },
+  { code: "TR", name: "Transit" }, { code: "EXC", name: "Excise" }
 ];
 
 /* ─── Filter ─── */
@@ -194,32 +191,55 @@ function parseXML(xmlStr) {
   const borderEl = doc.querySelector("Border_information"), arrEl = doc.querySelector("Departure_arrival_information");
   const items = [];
   doc.querySelectorAll("Item").forEach((el, idx) => {
-    const pd = el.querySelector("Previous_doc"), ii = el.querySelector("Item_Invoice");
+    const pd = el.querySelector("Previous_doc");
     const tl = [];
     el.querySelectorAll("Taxation_line").forEach(x => tl.push({ code: t(x,"Duty_tax_code"), base: t(x,"Duty_tax_Base"), rate: t(x,"Duty_tax_rate"), amount: t(x,"Duty_tax_amount"), mp: t(x,"Duty_tax_MP") }));
     const cc = t(el,"Commodity_code"), dg = t(el,"Description_of_goods");
     if (cc || dg) items.push({ num: idx+1,
       numPkgs: t(el,"Number_of_packages"), kindCode: t(el,"Kind_of_packages_code"), kindName: t(el,"Kind_of_packages_name"), marks: t(el,"Marks1_of_packages")||"ADD",
-      commCode: cc, prec1: t(el,"Precision_1"), extProc: t(el,"Extended_customs_procedure"), natProc: t(el,"National_customs_procedure"),
+      containerNo: t(el,"Container_number") || "",
+      commCode: cc, prec1: t(el,"Precision_1"), prec2: t(el,"Precision_2") || "000", extProc: t(el,"Extended_customs_procedure"), natProc: t(el,"National_customs_procedure"),
       itemPrice: t(el,"Item_price"), descGoods: dg, commDesc: t(el,"Commercial_Description"),
       grossWt: t(el,"Gross_weight_itm"), netWt: t(el,"Net_weight_itm"), statVal: t(el,"Statistical_value"), origCode: t(el,"Country_of_origin_code"),
       licNo: t(el,"Licence_number"), adj: t(el,"Rate_of_adjustement"), valueItem: t(el,"Value_item"),
+      suppUnits: t(el,"Supplementary_units") || "",
+      vmCode: t(el,"Valuation_method_code") || "",
+      aiCode: t(el,"AI_code") || "",
+      writeOffUnits: t(el,"Write_off_units") || "",
       summDecl: pd?t(pd,"Summary_declaration"):"", summDeclSl: pd?t(pd,"Summary_declaration_sl"):"",
       taxLines: tl, itemTaxTotal: t(el,"Item_taxes_amount") });
   });
   return {
-    officeCode: t(doc,"Customs_clearance_office_code"), officeName: t(doc,"Customs_Clearance_office_name"),
-    declType: t(doc,"Type_of_declaration"), genProc: t(doc,"Declaration_gen_procedure_code"),
-    forms: t(doc,"Number_of_the_form"), totalForms: t(doc,"Total_number_of_forms"),
-    totalItems: t(doc,"Total_number_of_items"), totalPkgs: t(doc,"Total_number_of_packages"),
-    declarantRef: declarantEl ? t(declarantEl,"Number") : "",
-    exporterName: t(doc,"Exporter_name"), consigneeName: t(doc,"Consignee_name"),
-    declarantCode: t(doc,"Declarant_code"), declarantName: t(doc,"Declarant_name"),
+    officeCode: t(doc,"Customs_clearance_office_code") || "ZWBB",
+    officeName: t(doc,"Customs_Clearance_office_name") || "BEITBRIDGE CUSTOM HOUSE",
+    declType: t(doc,"Type_of_declaration") || "IM", 
+    genProc: t(doc,"Declaration_gen_procedure_code") || "4",
+    forms: t(doc,"Number_of_the_form") || "1", 
+    totalForms: t(doc,"Total_number_of_forms") || "2",
+    totalItems: t(doc,"Total_number_of_items") || "4", 
+    totalPkgs: t(doc,"Total_number_of_packages") || "11",
+    declarantRef: declarantEl ? t(declarantEl,"Number") : "SIBB2502011",
+    loadList: "",
+    exporterName: t(doc,"Exporter_name"),
+    exporterNo: "",
+    consigneeName: t(doc,"Consignee_name"),
+    consigneeNo: "",
+    financialNo: "",
+    financialData: "",
+    declarantCode: t(doc,"Declarant_code") || "",
+    declarantName: t(doc,"Declarant_name"),
     exportCountry: t(doc,"Export_country_name"), exportCountryCode: t(doc,"Export_country_code"),
     destCountry: t(doc,"Destination_country_name"), destCountryCode: t(doc,"Destination_country_code"),
     tradingCountry: t(doc,"Trading_country"), firstDest: t(doc,"Country_first_destination"),
     originCountry: t(doc,"Country_of_origin_name"), valueDetails: t(doc,"Value_details"),
-    transportMode: t(doc,"Mode"), locationGoods: t(doc,"Location_of_goods"),
+    cap: "",
+    transportMode: t(doc,"Mode") || "30",
+    inlandMode: "",
+    placeDischarge: "",
+    bankCode: "",
+    paymentTerms: "",
+    bankDataExtra: "",
+    locationGoods: t(doc,"Location_of_goods") || "LOC 07",
     delivCode: doc.querySelector("Delivery_terms Code")?.textContent?.trim()||"",
     delivPlace: doc.querySelector("Delivery_terms Place")?.textContent?.trim()||"",
     borderId: borderEl?.querySelector("Identity")?.textContent?.trim()||"",
@@ -231,12 +251,24 @@ function parseXML(xmlStr) {
     frtAmtFCX: gsFrt?t(gsFrt,"Amount_foreign_currency"):"0.00", frtAmtZWG: gsFrt?t(gsFrt,"Amount_national_currency"):"0.00",
     insAmtFCX: gsIns?t(gsIns,"Amount_foreign_currency"):"0.00", insAmtZWG: gsIns?t(gsIns,"Amount_national_currency"):"0.00",
     totalCIF: t(doc,"Total_CIF"), totalCost: t(doc,"Total_cost"),
+    natureTransac: "",
+    warehouseId: "",
+    assessmentNo: "",
+    assessmentDate: "",
+    receiptNo: "",
+    receiptDate: "",
+    guaranteeNo: "",
+    guaranteeDate: "",
+    totalFees: "",
+    totalDeclaration: "",
+    principalNo: "",
+    principalName: "",
     paymentMode: t(doc,"Mode_of_payment"), deferredRef: t(doc,"Deffered_payment_reference"),
     items, year: "2026", customsRef: "", manifest: "",
   };
 }
 
-/* ─── XML serializer — round-trips through parseXML ─── */
+/* ─── XML serializer ─── */
 function buildXML(fd) {
   const esc = v => String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   const el  = (tag, val) => `<${tag}>${esc(val)}</${tag}>`;
@@ -263,6 +295,10 @@ function buildXML(fd) {
     ${el('Licence_number',item.licNo)}
     ${el('Rate_of_adjustement',item.adj)}
     ${el('Value_item',item.valueItem)}
+    ${el('Supplementary_units',item.suppUnits)}
+    ${el('Valuation_method_code',item.vmCode)}
+    ${el('AI_code',item.aiCode)}
+    ${el('Write_off_units',item.writeOffUnits)}
     <Previous_doc>${el('Summary_declaration',item.summDecl)}${el('Summary_declaration_sl',item.summDeclSl)}</Previous_doc>
 ${taxXML}
     ${el('Item_taxes_amount',item.itemTaxTotal)}
@@ -329,7 +365,7 @@ ${itemsXML}
 }
 
 /* ═══════════════════════════════════════════════════════════════════
-   RESPONSIVE LAYOUT ENGINE HOOK & REUSABLE LAYOUT UTILS
+   RESPONSIVE UTILS
 ═══════════════════════════════════════════════════════════════════ */
 export function useMediaQuery(query) {
   const [matches, setMatches] = useState(false);
@@ -370,7 +406,7 @@ function ResponsiveSection({ children, desktopWidth, minWidth, maxWidth, style =
 }
 
 /* ═══════════════════════════════════════════════════════════════════
-   SHARED STYLES
+   STYLES & ATOMS
 ═══════════════════════════════════════════════════════════════════ */
 const inputBase = {
   width: "100%", border: `1px solid ${T.border}`, borderRadius: T.radius,
@@ -388,17 +424,6 @@ const sectionHdr = {
   display: "flex", alignItems: "center", gap: 6,
 };
 
-/* ─── Field wrapper ─── */
-function Field({ label, children, style = {}, noLabel }) {
-  return (
-    <div style={{ display: "flex", flexDirection: "column", minWidth: 0, ...style }}>
-      {!noLabel && label !== undefined && <span style={labelStyle}>{label}</span>}
-      {children}
-    </div>
-  );
-}
-
-/* ─── Plain input ─── */
 function EF({ value, onChange, multiline, rows = 3, style = {}, align, placeholder }) {
   const [foc, setFoc] = useState(false);
   const isMobile = useMediaQuery("(max-width:768px)");
@@ -418,8 +443,7 @@ function EF({ value, onChange, multiline, rows = 3, style = {}, align, placehold
   );
 }
 
-/* ─── Modern AutoComplete ─── */
-function ACF({ value, onChange, onSelect, items: di, width, compact, style = {} }) {
+function ACF({ value, onChange, onSelect, items: di, width, style = {} }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState(value || "");
   const [hi, setHi] = useState(0);
@@ -457,7 +481,6 @@ function ACF({ value, onChange, onSelect, items: di, width, compact, style = {} 
         />
         <ChevronDown size={12} style={{ position:"absolute", right:7, top:"50%", transform:"translateY(-50%)", color: T.textMuted, pointerEvents:"none" }}/>
       </div>
-      {/* Tooltip when closed and has value */}
       {matched && !open && value && (
         <div style={{ position:"absolute", top:"calc(100% + 2px)", left:0, zIndex:9998,
           background:"#1e293b", color:"#f1f5f9", borderRadius: T.radius,
@@ -471,7 +494,6 @@ function ACF({ value, onChange, onSelect, items: di, width, compact, style = {} 
           border:`1px solid ${T.border}`, borderRadius: T.radiusMd,
           zIndex:9999, boxShadow:"0 8px 24px rgba(0,0,0,0.12)",
           fontFamily: T.font }}>
-          {/* Header */}
           <div style={{ display:"flex", background: T.bgSection, padding:"4px 10px",
             fontSize:10, fontWeight:600, color: T.textMuted,
             borderBottom:`1px solid ${T.border}`, position:"sticky", top:0 }}>
@@ -496,51 +518,13 @@ function ACF({ value, onChange, onSelect, items: di, width, compact, style = {} 
   );
 }
 
-/* ─── Cell component — bordered form cell ─── */
-function C({ label, children, style={}, flex, width, minH, accent }) {
-  const isMobile = useMediaQuery("(max-width:768px)");
-  return (
-    <div style={{
-      border: `1px solid ${T.border}`,
-      borderRadius: 0,
-      padding: "4px 6px",
-      background: accent ? T.bgSection : "#fff",
-      boxSizing: "border-box",
-      flex: isMobile ? "1 1 100%" : (width ? undefined : (flex || 1)),
-      width: isMobile ? "100%" : (width || undefined),
-      minHeight: minH || 36,
-      ...style
-    }}>
-      {label !== undefined && <span style={{ ...labelStyle, color: T.primary }}>{label}</span>}
-      {children}
-    </div>
-  );
-}
-
-function R({ children, style={} }) {
-  return <ResponsiveRow style={{ borderBottom:`1px solid ${T.border}`, ...style }}>{children}</ResponsiveRow>;
-}
-
-/* ─── Section divider ─── */
-function SectionBar({ num, title }) {
-  return (
-    <div style={{ ...sectionHdr, borderTop:`1px solid #e5e7eb`, borderBottom:`1px solid #e5e7eb` }}>
-      {num && <span style={{ background: T.primary, color:"#fff", borderRadius:"50%",
-        width:18, height:18, display:"inline-flex", alignItems:"center", justifyContent:"center",
-        fontSize:10, fontWeight:700, flexShrink:0 }}>{num}</span>}
-      <span style={{ color: T.textLabel, fontWeight:600, fontSize:12 }}>title</span>
-    </div>
-  );
-}
-
 /* ═══════════════════════════════════════════════════════════════════
-   ZIMRA HEADER — Modern branding
+   HEADER & BARCODE
 ═══════════════════════════════════════════════════════════════════ */
 function ZimraHeader() {
   const isMobile = useMediaQuery("(max-width:768px)");
   return (
     <div style={{ display:"flex", flexDirection: isMobile ? "column" : "row", height: isMobile ? "auto" : 64, borderBottom:`2px solid ${T.primary}`, background:"#fff" }}>
-      {/* Logo */}
       <div style={{ width: isMobile ? "100%" : 200, borderRight: isMobile ? "none" : `1px solid ${T.border}`, borderBottom: isMobile ? `1px solid ${T.border}` : "none", display:"flex",
         alignItems:"center", gap:10, padding: isMobile ? "12px 16px" : "0 16px", flexShrink:0 }}>
         <svg width={38} height={38} viewBox="0 0 38 38" style={{ flexShrink: 0 }}>
@@ -549,7 +533,6 @@ function ZimraHeader() {
           <circle cx={19} cy={19} r={9} fill={T.primary}/>
           <circle cx={19} cy={19} r={4} fill="#fbbf24"/>
           <circle cx={19} cy={19} r={2} fill={T.primary}/>
-          {/* Star rays */}
           {[0,45,90,135,180,225,270,315].map((a,i)=>{
             const r1=11,r2=13, rad=a*Math.PI/180;
             return <line key={i} x1={19+r1*Math.cos(rad)} y1={19+r1*Math.sin(rad)}
@@ -557,12 +540,11 @@ function ZimraHeader() {
           })}
         </svg>
         <div>
-          <div style={{ fontSize:15, fontWeight:700, color: T.primary, letterSpacing:.5 }}>ZIMRA</div>
-          <div style={{ fontSize:9, color: T.textMuted, fontWeight:500, lineHeight:1.3 }}>Zimbabwe Revenue Authority</div>
+          <div style={{ fontSize:15, fontWeight:700, color: T.primary, letterSpacing:.5 }}>LUNAR</div>
+          <div style={{ fontSize:9, color: T.textMuted, fontWeight:500, lineHeight:1.3 }}>LUNARAE AI SYSTEM  </div>
         </div>
       </div>
 
-      {/* Header info */}
       <div style={{ flex:1, display:"flex", flexDirection: isMobile ? "column" : "row", alignItems: isMobile ? "flex-start" : "center", padding: isMobile ? "12px 16px" : "0 20px", gap: isMobile ? 12 : 40 }}>
         <div>
           <div style={{ fontSize: isMobile ? 15 : 17, fontWeight:700, color: T.text, letterSpacing:.3 }}>SINGLE ADMINISTRATIVE DOCUMENT</div>
@@ -587,7 +569,6 @@ function ZimraHeader() {
   );
 }
 
-/* ─── Barcode ─── */
 function Barcode({ value="" }) {
   const isMobile = useMediaQuery("(max-width:768px)");
   return (
@@ -607,7 +588,7 @@ function Barcode({ value="" }) {
 }
 
 /* ═══════════════════════════════════════════════════════════════════
-   FLAT TOOLBAR — Lucide icons, Windows 11 style
+   TOOLBAR
 ═══════════════════════════════════════════════════════════════════ */
 const tbBtnBase = {
   display:"flex", alignItems:"center", gap:5, padding:"4px 8px",
@@ -642,7 +623,7 @@ function TbSep() {
   return <div style={{ width:1, height:20, background: T.border, margin:"0 2px" }}/>; 
 }
 
-function Toolbar({ onLoad, onExport, onSave }) {
+function Toolbar({ onLoad, onExport, onSave, onPrint }) {
   return (
     <div style={{ background:"linear-gradient(to bottom,#fafafa,#f0f0f0)",
       borderBottom:`1px solid ${T.border}`, padding:"5px 12px",
@@ -652,7 +633,7 @@ function Toolbar({ onLoad, onExport, onSave }) {
       <TbBtn icon={FileInput} label="Import XML" onClick={onLoad}/>
       <TbBtn icon={FileOutput} label="Export XML" onClick={onExport}/>
       <TbBtn icon={Save} label="Save" primary onClick={onSave}/>
-      <TbBtn icon={Printer} label="Print"/>
+      <TbBtn icon={Printer} label="Print" onClick={onPrint}/>
       <TbSep/>
       <TbBtn icon={Copy} label="Copy"/>
       <TbBtn icon={Undo2} label="Undo"/>
@@ -671,203 +652,228 @@ function Toolbar({ onLoad, onExport, onSave }) {
 }
 
 /* ═══════════════════════════════════════════════════════════════════
-   SAD FORM
+   SAD FORM (BOXES 1-30)
 ═══════════════════════════════════════════════════════════════════ */
 function SadForm({ d, upd }) {
   const selOff = (cf, nf) => it => { upd(cf, it.code); upd(nf, it.name); };
   const selCty = (cf, nf) => it => { upd(cf, it.code); if(nf) upd(nf, it.name); };
   const isMobile = useMediaQuery("(max-width:768px)");
 
-  /* thin border for table cells inside form */
   const bdr = `1px solid ${T.border}`;
 
   return (
     <div style={{ fontFamily: T.font, fontSize:12, color: T.text }}>
 
-      {/* ── ROW 1: Exporter | Declaration header ── */}
-      <ResponsiveRow style={{ borderBottom: bdr }}>
-        {/* Left gutter with box number */}
+      {/* ── MASTER TOP SECTION ── */}
+      <ResponsiveRow style={{ borderBottom: bdr, alignItems: "stretch" }}>
+        
+        {/* Step 1 rail */}
         <div style={{ width: isMobile ? "100%" : 28, height: isMobile ? 24 : "auto", flexShrink:0, borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", background: T.bgSection,
           display:"flex", alignItems:"center", justifyContent:"center" }}>
           <span style={{ fontSize:10, fontWeight:700, color: T.primary, writingMode: isMobile ? "horizontal-tb" : "vertical-rl", transform: isMobile ? "none" : "rotate(180deg)" }}>1</span>
         </div>
 
-        {/* 2 Exporter */}
-        <ResponsiveSection desktopWidth="400px" minWidth="400px" style={{ borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", background:"#fff", padding:"6px 8px" }}>
-          <div style={{ display:"flex", justifyContent:"space-between", marginBottom:4 }}>
-            <span style={{ ...labelStyle, color: T.primary }}>2 Exporter</span>
-            <span style={{ ...labelStyle, color: T.textMuted }}>No.</span>
+        {/* ── LEFT COLUMN (400px): Boxes 2, 8, 14 ── */}
+        <ResponsiveSection desktopWidth="400px" minWidth="400px" style={{ borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", background:"#fff", display:"flex", flexDirection:"column" }}>
+          
+          {/* 2 Exporter */}
+          <div style={{ padding:"4px 6px", borderBottom: bdr }}>
+            <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:2 }}>
+              <span style={{ ...labelStyle, color: T.primary, marginBottom:0 }}>2 Exporter</span>
+              <span style={{ ...labelStyle, color: T.textMuted, marginBottom:0 }}>No.</span>
+              <EF value={d.exporterNo||""} onChange={v=>upd("exporterNo",v)} style={{ flex: 1, height: 20 }}/>
+            </div>
+            <EF value={d.exporterName} onChange={v=>upd("exporterName",v)} multiline rows={4}
+              style={{ height:"auto", minHeight:80, fontSize:12 }}/>
           </div>
-          <div style={{ borderBottom: bdr, marginBottom:4 }}/>
-          <EF value={d.exporterName} onChange={v=>upd("exporterName",v)} multiline rows={3}
-            style={{ height:"auto", minHeight:52, fontSize:12 }}/>
+
+          {/* 8 Consignee */}
+          <div style={{ padding:"4px 6px", borderBottom: bdr }}>
+            <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:2 }}>
+              <span style={{ ...labelStyle, color: T.primary, marginBottom:0 }}>8 Consignee</span>
+              <span style={{ ...labelStyle, color: T.textMuted, marginBottom:0 }}>No.</span>
+              <EF value={d.consigneeNo||""} onChange={v=>upd("consigneeNo",v)} style={{ flex: 1, height: 20 }}/>
+            </div>
+            <EF value={d.consigneeName} onChange={v=>upd("consigneeName",v)} multiline rows={3}
+              style={{ height:"auto", minHeight:68, fontSize:12 }}/>
+          </div>
+
+          {/* 14 Declarant */}
+          <div style={{ padding:"4px 6px", flex: 1 }}>
+            <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:2 }}>
+              <span style={{ ...labelStyle, color: T.primary, marginBottom:0 }}>14 Declarant</span>
+              <span style={{ ...labelStyle, color: T.textMuted, marginBottom:0 }}>No.</span>
+              <EF value={d.declarantCode||""} onChange={v=>upd("declarantCode",v)} style={{ flex: 1, height: 20 }}/>
+            </div>
+            <EF value={d.declarantName} onChange={v=>upd("declarantName",v)} multiline rows={3}
+              style={{ height:"auto", minHeight:68 }}/>
+          </div>
+
         </ResponsiveSection>
 
-        {/* DECLARATION banner + sub-fields */}
+        {/* ── RIGHT COLUMN: Declaration (1), (A), (3-7), (9), (10-13), (15-17) ── */}
         <ResponsiveSection style={{ display:"flex", flexDirection:"column" }}>
-          {/* DECLARATION header row */}
-          <ResponsiveRow style={{ borderBottom: bdr, minHeight:36, alignItems:"stretch" }}>
-            <ResponsiveSection desktopWidth="380px" minWidth="380px" style={{ borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", background: T.primary,
-              display:"flex", alignItems:"center", paddingLeft:12, minHeight: isMobile ? 36 : "auto" }}>
-              <span style={{ color:"#fff", fontSize:16, fontWeight:700, letterSpacing: isMobile ? 2 : 6 }}>DECLARATION</span>
-            </ResponsiveSection>
-            <ResponsiveSection style={{ background:"#fff", padding:"4px 8px" }}>
-              <div style={{ display:"flex", flexWrap: "wrap", alignItems:"center", gap:6, marginBottom:2 }}>
-                <ACF value={d.officeCode} onChange={v=>upd("officeCode",v)}
-                  onSelect={selOff("officeCode","officeName")} items={CUSTOMS_OFFICES} width={80}/>
-                <label style={{ display:"flex", alignItems:"center", gap:4, fontSize:10, color: T.textMuted, cursor:"pointer", minHeight: isMobile ? 44 : "auto" }}>
-                  <input type="checkbox" style={{ margin:0 }}/> UCR
-                </label>
-                <label style={{ display:"flex", alignItems:"center", gap:4, fontSize:10, color: T.textMuted, cursor:"pointer", minHeight: isMobile ? 44 : "auto" }}>
-                  <input type="checkbox" style={{ margin:0 }}/> Multi-Use
-                </label>
+          
+          {/* Sub-block 1: Box 1 Declaration + A Office of Destination */}
+          <ResponsiveRow style={{ borderBottom: bdr, alignItems: "stretch" }}>
+            <div style={{ width: isMobile ? "100%" : 155, borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", background: "#fff", display:"flex", flexDirection:"column" }}>
+              <div style={{ display:"flex", justifyContent:"space-between", padding:"2px 6px", borderBottom: bdr }}>
+                <span style={{ ...labelStyle, color: T.primary, margin: 0 }}>1</span>
+                <span style={{ ...labelStyle, color: T.primary, margin: 0, letterSpacing: 0.5 }}>DECLARATION</span>
               </div>
-              <div style={{ fontSize:11, fontWeight:600, color: T.text, marginBottom:1 }}>
-                {CUSTOMS_OFFICES.find(o=>o.code===d.officeCode)?.name || d.officeName || "—"}
+              <div style={{ display:"flex", flex:1 }}>
+                <div style={{ flex:1, borderRight: bdr, padding:"2px 4px", display:"flex", alignItems:"center" }}>
+                  <ACF value={d.declType} onChange={v=>upd("declType",v)} onSelect={it=>upd("declType",it.code)} items={DECL_TYPES}/>
+                </div>
+                <div style={{ width:50, padding:"2px 4px", display:"flex", alignItems:"center" }}>
+                  <EF value={d.genProc} onChange={v=>upd("genProc",v)} align="center"/>
+                </div>
               </div>
-              <span style={{ ...labelStyle, color: T.textMuted }}>Customs Reference</span>
-              <EF value={d.customsRef||""} onChange={v=>upd("customsRef",v)} style={{ height: isMobile ? 36 : 22 }}/>
-            </ResponsiveSection>
+            </div>
+
+            <div style={{ flex:1, background:"#fff", padding:"3px 8px", display:"flex", flexDirection:"column" }}>
+              <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:2 }}>
+                <span style={{ ...labelStyle, color: T.primary, fontSize: 10 }}>A OFFICE OF DESTINATION</span>
+                <div style={{ display:"flex", gap:8, alignItems:"center" }}>
+                  <span style={{ fontSize:10, color: T.primary, fontWeight:600 }}>UCR</span>
+                  <label style={{ display:"flex", alignItems:"center", gap:3, fontSize:10, color: T.textMuted, cursor:"pointer" }}>
+                    <input type="checkbox" style={{ margin:0 }}/> Multiple-Use
+                  </label>
+                </div>
+              </div>
+
+              <div style={{ display:"flex", alignItems:"center", gap:6, marginBottom:2 }}>
+                <ACF value={d.officeCode} onChange={v=>upd("officeCode",v)} onSelect={selOff("officeCode","officeName")} items={CUSTOMS_OFFICES} width={80}/>
+                <span style={{ fontSize:11, fontWeight:700, color: T.text }}>
+                  {CUSTOMS_OFFICES.find(o=>o.code===d.officeCode)?.name || d.officeName || "—"}
+                </span>
+              </div>
+
+              <div style={{ display:"flex", flexDirection:"column", gap:2, marginTop: 2 }}>
+                <div style={{ display:"flex", alignItems:"center", gap:6 }}>
+                  <span style={{ fontSize:10, color: T.textMuted, width:100, flexShrink:0 }}>Customs Reference</span>
+                  <EF value={d.customsRef||""} onChange={v=>upd("customsRef",v)} style={{ height:20 }}/>
+                </div>
+                <div style={{ display:"flex", alignItems:"center", gap:6 }}>
+                  <span style={{ fontSize:10, color: T.textMuted, width:100, flexShrink:0 }}>Manifest</span>
+                  <EF value={d.manifest||""} onChange={v=>upd("manifest",v)} style={{ height:20 }}/>
+                </div>
+              </div>
+            </div>
           </ResponsiveRow>
 
-          {/* Type/procedure row */}
-          <ResponsiveRow style={{ borderBottom: bdr, minHeight:28, alignItems:"stretch" }}>
-            <ResponsiveSection desktopWidth="100px" minWidth="100px" style={{ borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", background:"#fff", padding:"2px 6px" }}>
-              <span style={{ ...labelStyle, color: T.primary }}>Type</span>
-              <ACF value={d.declType} onChange={v=>upd("declType",v)}
-                onSelect={it=>upd("declType",it.code)} items={DECL_TYPES}/>
-            </ResponsiveSection>
-            <ResponsiveSection desktopWidth="80px" minWidth="80px" style={{ borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", background:"#fff", padding:"2px 6px" }}>
-              <span style={{ ...labelStyle, color: T.primary }}>Gen. Proc.</span>
-              <EF value={d.genProc} onChange={v=>upd("genProc",v)}/>
+          {/* Sub-block 2: 3 Forms & 4 Load List */}
+          <ResponsiveRow style={{ borderBottom: bdr }}>
+            <ResponsiveSection desktopWidth="155px" minWidth="155px" style={{ borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", background:"#fff", padding:"2px 6px" }}>
+              <span style={{ ...labelStyle, color: T.primary }}>3 Forms</span>
+              <div style={{ display:"flex", gap:4, alignItems:"center" }}>
+                <EF value={d.forms} onChange={v=>upd("forms",v)} style={{ width:34, textAlign:"center" }}/>
+                <span style={{ color: T.textMuted, fontSize:11 }}>/</span>
+                <EF value={d.totalForms} onChange={v=>upd("totalForms",v)} style={{ width:34, textAlign:"center" }}/>
+              </div>
             </ResponsiveSection>
             <ResponsiveSection style={{ background:"#fff", padding:"2px 6px" }}>
-              <span style={{ ...labelStyle, color: T.textMuted }}>Manifest</span>
-              <EF value={d.manifest||""} onChange={v=>upd("manifest",v)}/>
+              <span style={{ ...labelStyle, color: T.primary }}>4 Load List</span>
+              <EF value={d.loadList||""} onChange={v=>upd("loadList",v)} style={{ height:22 }}/>
             </ResponsiveSection>
           </ResponsiveRow>
 
-          {/* 3/4/5/6/7 */}
+          {/* Sub-block 3: 5 Items, 6 Packages, 7 Reference number */}
           <ResponsiveRow style={{ borderBottom: bdr }}>
-            <ResponsiveSection desktopWidth="110px" minWidth="110px" style={{ borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", background:"#fff", padding:"4px 6px" }}>
-              <span style={{ ...labelStyle, color: T.primary }}>3 Forms</span>
-              <div style={{ display:"flex", gap:4 }}>
-                <EF value={d.forms} onChange={v=>upd("forms",v)} style={{ width:36 }}/>
-                <span style={{ alignSelf:"center", color: T.textMuted }}/> 
-                <EF value={d.totalForms} onChange={v=>upd("totalForms",v)} style={{ width:36 }}/>
-              </div>
-            </ResponsiveSection>
-            <ResponsiveSection desktopWidth="160px" minWidth="160px" style={{ borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", background:"#fff", padding:"4px 6px" }}>
-              <span style={{ ...labelStyle, color: T.primary }}>4 Load List</span>
-            </ResponsiveSection>
-            <ResponsiveSection desktopWidth="140px" minWidth="140px" style={{ borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", background:"#fff", padding:"4px 6px" }}>
+            <ResponsiveSection desktopWidth="85px" minWidth="85px" style={{ borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", background:"#fff", padding:"2px 6px" }}>
               <span style={{ ...labelStyle, color: T.primary }}>5 Items</span>
-              <EF value={d.totalItems} onChange={v=>upd("totalItems",v)}/>
+              <EF value={d.totalItems} onChange={v=>upd("totalItems",v)} align="center"/>
             </ResponsiveSection>
-            <ResponsiveSection desktopWidth="120px" minWidth="120px" style={{ borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", background:"#fff", padding:"4px 6px" }}>
-              <span style={{ ...labelStyle, color: T.primary }}>6 Packages</span>
-              <EF value={d.totalPkgs} onChange={v=>upd("totalPkgs",v)}/>
+            <ResponsiveSection desktopWidth="105px" minWidth="105px" style={{ borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", background:"#fff", padding:"2px 6px" }}>
+              <span style={{ ...labelStyle, color: T.primary }}>6 Nbr packages</span>
+              <EF value={d.totalPkgs} onChange={v=>upd("totalPkgs",v)} align="center"/>
             </ResponsiveSection>
-            <ResponsiveSection style={{ background:"#fff", padding:"4px 6px" }}>
+            <ResponsiveSection style={{ background:"#fff", padding:"2px 6px" }}>
               <span style={{ ...labelStyle, color: T.primary }}>7 Reference number</span>
               <div style={{ display:"flex", gap:4 }}>
-                <EF value={d.year} onChange={v=>upd("year",v)} style={{ width:44 }}/>
+                <EF value={d.year} onChange={v=>upd("year",v)} style={{ width:45 }}/>
                 <EF value={d.declarantRef} onChange={v=>upd("declarantRef",v)} style={{ flex:1 }}/>
               </div>
             </ResponsiveSection>
           </ResponsiveRow>
-        </ResponsiveSection>
-      </ResponsiveRow>
 
-      {/* ── ROW: 8 Consignee | 9 Financial ── */}
-      <ResponsiveRow style={{ borderBottom: bdr }}>
-        <div style={{ width: isMobile ? "100%" : 28, height: isMobile ? 0 : "auto", flexShrink:0, borderRight: isMobile ? "none" : bdr, background: T.bgSection }}/>
-        <ResponsiveSection desktopWidth="400px" minWidth="400px" style={{ borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", background:"#fff", padding:"6px 8px", minHeight:80 }}>
-          <div style={{ display:"flex", justifyContent:"space-between", marginBottom:4 }}>
-            <span style={{ ...labelStyle, color: T.primary }}>8 Consignee</span>
-            <span style={{ ...labelStyle, color: T.textMuted }}>No.</span>
+          {/* Sub-block 4: 9 Financial & Banking + No. */}
+          <div style={{ padding:"4px 6px", background:"#fff", borderBottom: bdr }}>
+            <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:2 }}>
+              <span style={{ ...labelStyle, color: T.primary, marginBottom:0 }}>9 Financial</span>
+              <div style={{ display:"flex", alignItems:"center", gap:6, width:"50%" }}>
+                <span style={{ ...labelStyle, color: T.textMuted, marginBottom:0 }}>No.</span>
+                <EF value={d.financialNo||""} onChange={v=>upd("financialNo",v)} style={{ height:20 }}/>
+              </div>
+            </div>
+            <EF value={d.financialData||""} onChange={v=>upd("financialData",v)} multiline rows={2} style={{ minHeight:34 }}/>
           </div>
-          <div style={{ borderBottom: bdr, marginBottom:4 }}/>
-          <EF value={d.consigneeName} onChange={v=>upd("consigneeName",v)} multiline rows={3}
-            style={{ height:"auto", minHeight:44, fontSize:12 }}/>
-        </ResponsiveSection>
-        <ResponsiveSection style={{ background:"#fff", padding:"6px 8px" }}>
-          <div style={{ display:"flex", justifyContent:"space-between", marginBottom:4 }}>
-            <span style={{ ...labelStyle, color: T.primary }}>9 Financial &amp; banking</span>
-            <span style={{ ...labelStyle, color: T.textMuted }}>No.</span>
-          </div>
-          <div style={{ background:"#eff6ff", border:`1px solid #bfdbfe`,
-            borderRadius: T.radius, height:48, marginTop:4, display:"flex",
-            alignItems:"center", justifyContent:"center" }}>
-            <span style={{ fontSize:10, color:"#3b82f6", fontWeight:500, padding: "0 8px", textAlign: "center" }}>Financial reference — attach via banking module</span>
-          </div>
-        </ResponsiveSection>
-      </ResponsiveRow>
 
-      {/* ── ROW: Country | 11 Trading | 12 Value | 13 CAP ── */}
-      <ResponsiveRow style={{ borderBottom: bdr }}>
-        <div style={{ width: isMobile ? "100%" : 28, height: isMobile ? 0 : "auto", flexShrink:0, borderRight: isMobile ? "none" : bdr, background: T.bgSection }}/>
-        <ResponsiveSection desktopWidth="180px" minWidth="180px" style={{ borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", background:"#fff", padding:"4px 6px" }}>
-          <span style={{ ...labelStyle, color: T.primary }}>Country last consignment</span>
-          <ACF value={d.firstDest} onChange={v=>upd("firstDest",v)}
-            onSelect={it=>upd("firstDest",it.code)} items={COUNTRIES}/>
-        </ResponsiveSection>
-        <ResponsiveSection desktopWidth="180px" minWidth="180px" style={{ borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", background:"#fff", padding:"4px 6px" }}>
-          <span style={{ ...labelStyle, color: T.primary }}>11 Trading country</span>
-          <ACF value={d.tradingCountry} onChange={v=>upd("tradingCountry",v)}
-            onSelect={it=>upd("tradingCountry",it.code)} items={COUNTRIES}/>
-        </ResponsiveSection>
-        <ResponsiveSection desktopWidth="280px" minWidth="280px" style={{ borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", background:"#fff", padding:"4px 6px" }}>
-          <span style={{ ...labelStyle, color: T.primary }}>12 Value details</span>
-          <EF value={d.valueDetails} onChange={v=>upd("valueDetails",v)}/>
-        </ResponsiveSection>
-        <ResponsiveSection style={{ background:"#fff", padding:"4px 6px" }}>
-          <span style={{ ...labelStyle, color: T.primary }}>13 C.A.P.</span>
-        </ResponsiveSection>
-      </ResponsiveRow>
-
-      {/* ── ROW: 14 Declarant | 15/16/17 ── */}
-      <ResponsiveRow style={{ borderBottom: bdr }}>
-        <div style={{ width: isMobile ? "100%" : 28, height: isMobile ? 0 : "auto", flexShrink:0, borderRight: isMobile ? "none" : bdr, background: T.bgSection }}/>
-        <ResponsiveSection desktopWidth="400px" minWidth="400px" style={{ borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", background:"#fff", padding:"6px 8px", minHeight:88 }}>
-          <div style={{ display:"flex", flexWrap: "wrap", gap:8, alignItems:"center", marginBottom:4 }}>
-            <span style={{ ...labelStyle, color: T.primary, marginBottom:0 }}>14 Declarant</span>
-            <span style={{ ...labelStyle, color: T.textMuted, marginBottom:0 }}>No.</span>
-            <EF value={d.declarantCode} onChange={v=>upd("declarantCode",v)} style={{ flex: isMobile ? "1 1 100%" : 1 }}/>
-          </div>
-          <EF value={d.declarantName} onChange={v=>upd("declarantName",v)} multiline rows={3}
-            style={{ height:"auto", minHeight:56 }}/>
-        </ResponsiveSection>
-        <ResponsiveSection style={{ display:"flex", flexDirection:"column" }}>
+          {/* Sub-block 5: Boxes 10, 11, 12, 13 */}
           <ResponsiveRow style={{ borderBottom: bdr }}>
-            <ResponsiveSection style={{ borderRight: bdr, background:"#fff", padding:"4px 6px" }}>
-              <span style={{ ...labelStyle, color: T.primary }}>15 Country of export</span>
-              <ACF value={d.exportCountry} onChange={v=>upd("exportCountry",v)}
-                onSelect={selCty("exportCountryCode","exportCountry")} items={COUNTRIES}/>
-            </ResponsiveSection>
-            <ResponsiveSection desktopWidth="110px" minWidth="110px" style={{ borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", background:"#fff", padding:"4px 6px" }}>
-              <span style={{ ...labelStyle, color: T.primary }}>15a CE Code</span>
-              <ACF value={d.exportCountryCode} onChange={v=>upd("exportCountryCode",v)}
-                onSelect={selCty("exportCountryCode","exportCountry")} items={COUNTRIES}/>
-            </ResponsiveSection>
-            <ResponsiveSection desktopWidth="120px" minWidth="120px" style={{ background:"#fff", padding:"4px 6px" }}>
-              <span style={{ ...labelStyle, color: T.primary }}>17 CD Code</span>
-              <ACF value={d.destCountryCode} onChange={v=>upd("destCountryCode",v)}
-                onSelect={selCty("destCountryCode","destCountry")} items={COUNTRIES}/>
-            </ResponsiveSection>
+            <div style={{ flex: isMobile ? "1 1 50%" : 1, borderRight: bdr, background:"#fff", padding:"4px 6px", minWidth: 90 }}>
+              <span style={{ ...labelStyle, color: T.primary }}>Country last</span>
+              <div style={{ display:"flex", gap:4, alignItems:"center" }}>
+                <ACF value={d.firstDest} onChange={v=>upd("firstDest",v)} onSelect={it=>upd("firstDest",it.code)} items={COUNTRIES}/>
+                <span style={{ fontSize:10, color: T.textMuted }}>con.</span>
+              </div>
+            </div>
+            <div style={{ flex: isMobile ? "1 1 50%" : 1, borderRight: bdr, background:"#fff", padding:"4px 6px", minWidth: 90 }}>
+              <span style={{ ...labelStyle, color: T.primary }}>11 Trading</span>
+              <div style={{ display:"flex", gap:4, alignItems:"center" }}>
+                <ACF value={d.tradingCountry} onChange={v=>upd("tradingCountry",v)} onSelect={it=>upd("tradingCountry",it.code)} items={COUNTRIES}/>
+                <span style={{ fontSize:10, color: T.textMuted }}>cty.</span>
+              </div>
+            </div>
+            <div style={{ flex: isMobile ? "1 1 70%" : 1.5, borderRight: bdr, background:"#fff", padding:"4px 6px", minWidth: 130 }}>
+              <span style={{ ...labelStyle, color: T.primary }}>12 Value details</span>
+              <EF value={d.valueDetails} onChange={v=>upd("valueDetails",v)} style={{ textAlign:"right" }}/>
+            </div>
+            <div style={{ width: isMobile ? "100%" : 75, background:"#fff", padding:"4px 6px", flexShrink: 0 }}>
+              <span style={{ ...labelStyle, color: T.primary }}>13 C.A.P.</span>
+              <EF value={d.cap||""} onChange={v=>upd("cap",v)} style={{ height:26 }}/>
+            </div>
           </ResponsiveRow>
-          <ResponsiveRow>
-            <ResponsiveSection style={{ borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", background:"#fff", padding:"4px 6px" }}>
-              <span style={{ ...labelStyle, color: T.primary }}>16 Country of origin</span>
-              <ACF value={d.originCountry} onChange={v=>upd("originCountry",v)}
-                onSelect={it=>upd("originCountry",it.name)} items={COUNTRIES}/>
-            </ResponsiveSection>
-            <ResponsiveSection style={{ background:"#fff", padding:"4px 6px" }}>
-              <span style={{ ...labelStyle, color: T.primary }}>17 Country of destination</span>
-              <ACF value={d.destCountry} onChange={v=>upd("destCountry",v)}
-                onSelect={selCty("destCountryCode","destCountry")} items={COUNTRIES}/>
-            </ResponsiveSection>
-          </ResponsiveRow>
+
+          {/* Sub-block 6: 15, 16, 17 Country Details */}
+          <div style={{ display:"flex", flexDirection:"column", flex: 1 }}>
+            <ResponsiveRow style={{ borderBottom: bdr }}>
+              <ResponsiveSection style={{ borderRight: bdr, background:"#fff", padding:"4px 6px" }}>
+                <span style={{ ...labelStyle, color: T.primary }}>15 Country of export</span>
+                <ACF value={d.exportCountry} onChange={v=>upd("exportCountry",v)}
+                  onSelect={selCty("exportCountryCode","exportCountry")} items={COUNTRIES}/>
+              </ResponsiveSection>
+              <ResponsiveSection desktopWidth="110px" minWidth="110px" style={{ borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", background:"#fff", padding:"4px 6px" }}>
+                <span style={{ ...labelStyle, color: T.primary }}>15 C.E. Code</span>
+                <div style={{ display:"flex", gap:4, alignItems:"center" }}>
+                  <span style={{ fontSize:10, fontWeight:600 }}>a|</span>
+                  <ACF value={d.exportCountryCode} onChange={v=>upd("exportCountryCode",v)} onSelect={selCty("exportCountryCode","exportCountry")} items={COUNTRIES}/>
+                  <span style={{ fontSize:10, fontWeight:600 }}>b|</span>
+                </div>
+              </ResponsiveSection>
+              <ResponsiveSection desktopWidth="120px" minWidth="120px" style={{ background:"#fff", padding:"4px 6px" }}>
+                <span style={{ ...labelStyle, color: T.primary }}>17 C.D. Code</span>
+                <div style={{ display:"flex", gap:4, alignItems:"center" }}>
+                  <span style={{ fontSize:10, fontWeight:600 }}>a|</span>
+                  <ACF value={d.destCountryCode} onChange={v=>upd("destCountryCode",v)} onSelect={selCty("destCountryCode","destCountry")} items={COUNTRIES}/>
+                  <span style={{ fontSize:10, fontWeight:600 }}>b|</span>
+                </div>
+              </ResponsiveSection>
+            </ResponsiveRow>
+            <ResponsiveRow style={{ flex: 1 }}>
+              <ResponsiveSection style={{ borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", background:"#fff", padding:"4px 6px" }}>
+                <span style={{ ...labelStyle, color: T.primary }}>16 Country of origin</span>
+                <ACF value={d.originCountry} onChange={v=>upd("originCountry",v)}
+                  onSelect={it=>upd("originCountry",it.name)} items={COUNTRIES}/>
+              </ResponsiveSection>
+              <ResponsiveSection style={{ background:"#fff", padding:"4px 6px" }}>
+                <span style={{ ...labelStyle, color: T.primary }}>17 Country of destination</span>
+                <ACF value={d.destCountry} onChange={v=>upd("destCountry",v)}
+                  onSelect={selCty("destCountryCode","destCountry")} items={COUNTRIES}/>
+              </ResponsiveSection>
+            </ResponsiveRow>
+          </div>
+
         </ResponsiveSection>
       </ResponsiveRow>
 
@@ -875,18 +881,18 @@ function SadForm({ d, upd }) {
       <ResponsiveRow style={{ borderBottom: bdr }}>
         <div style={{ width: isMobile ? "100%" : 28, height: isMobile ? 0 : "auto", flexShrink:0, borderRight: isMobile ? "none" : bdr, background: T.bgSection }}/>
         <ResponsiveSection style={{ borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", background:"#fff", padding:"4px 6px" }}>
-          <span style={{ ...labelStyle, color: T.primary }}>18 Identity &amp; nationality of means of transport at arrival</span>
+          <span style={{ ...labelStyle, color: T.primary }}>18 Identity and nationality of means of transport at arrival</span>
           <div style={{ display:"flex", gap:6 }}>
             <EF value={d.arrId} onChange={v=>upd("arrId",v)} style={{ flex:1 }}/>
             <ACF value={d.arrNat} onChange={v=>upd("arrNat",v)}
               onSelect={it=>upd("arrNat",it.code)} items={COUNTRIES} width={68}/>
           </div>
         </ResponsiveSection>
-        <ResponsiveSection desktopWidth="70px" minWidth="70px" style={{ borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", background:"#fff", padding:"4px 6px" }}>
+        <ResponsiveSection desktopWidth="55px" minWidth="55px" style={{ borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", background:"#fff", padding:"4px 6px", textAlign:"center" }}>
           <span style={{ ...labelStyle, color: T.primary }}>19 Ctr.</span>
           <input type="checkbox" style={{ marginTop:4, minHeight: isMobile ? 44 : "auto" }}/>
         </ResponsiveSection>
-        <ResponsiveSection desktopWidth="300px" minWidth="300px" style={{ background:"#fff", padding:"4px 6px" }}>
+        <ResponsiveSection desktopWidth="360px" minWidth="360px" style={{ background:"#fff", padding:"4px 6px" }}>
           <span style={{ ...labelStyle, color: T.primary }}>20 Delivery terms</span>
           <div style={{ display:"flex", gap:6 }}>
             <ACF value={d.delivCode} onChange={v=>upd("delivCode",v)}
@@ -900,71 +906,100 @@ function SadForm({ d, upd }) {
       <ResponsiveRow style={{ borderBottom: bdr }}>
         <div style={{ width: isMobile ? "100%" : 28, height: isMobile ? 0 : "auto", flexShrink:0, borderRight: isMobile ? "none" : bdr, background: T.bgSection }}/>
         <ResponsiveSection style={{ borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", background:"#fff", padding:"4px 6px" }}>
-          <span style={{ ...labelStyle, color: T.primary }}>21 Identity &amp; nationality of active means of transport crossing border</span>
+          <span style={{ ...labelStyle, color: T.primary }}>21 Identity and nationality of active means of transport crossing the border</span>
           <div style={{ display:"flex", gap:6 }}>
             <EF value={d.borderId} onChange={v=>upd("borderId",v)} style={{ flex:1 }}/>
             <ACF value={d.borderNat} onChange={v=>upd("borderNat",v)}
               onSelect={it=>upd("borderNat",it.code)} items={COUNTRIES} width={68}/>
           </div>
         </ResponsiveSection>
-        <ResponsiveSection desktopWidth="240px" minWidth="240px" style={{ borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", background:"#fff", padding:"4px 6px" }}>
+        <ResponsiveSection desktopWidth="250px" minWidth="250px" style={{ borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", background:"#fff", padding:"4px 6px" }}>
           <span style={{ ...labelStyle, color: T.primary }}>22 Currency &amp; total amount invoiced</span>
           <div style={{ display:"flex", gap:4, alignItems:"center" }}>
             <ACF value={d.invCurrency} onChange={v=>upd("invCurrency",v)}
               onSelect={it=>upd("invCurrency",it.code)} items={COUNTRIES} width={70}/>
             <EF value={d.invAmtFCX} onChange={v=>upd("invAmtFCX",v)} style={{ flex:1, textAlign:"right" }}/>
-            <input type="checkbox" style={{ flexShrink:0, minHeight: isMobile ? 44 : "auto" }}/>
+            <span style={{ fontSize:10, color: T.textMuted }}>USD</span>
+            <input type="checkbox" style={{ flexShrink:0 }}/>
           </div>
         </ResponsiveSection>
-        <ResponsiveSection desktopWidth="130px" minWidth="130px" style={{ borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", background:"#fff", padding:"4px 6px" }}>
+        <ResponsiveSection desktopWidth="105px" minWidth="105px" style={{ borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", background:"#fff", padding:"4px 6px" }}>
           <span style={{ ...labelStyle, color: T.primary }}>23 Exch. rate</span>
           <EF value={d.invRate} onChange={v=>upd("invRate",v)} style={{ textAlign:"right" }}/>
         </ResponsiveSection>
         <ResponsiveSection desktopWidth="140px" minWidth="140px" style={{ background:"#fff", padding:"4px 6px" }}>
-          <span style={{ ...labelStyle, color: T.primary }}>24 Nature of transaction</span>
+          <div style={{ display:"flex", justifyContent:"space-between" }}>
+            <span style={{ ...labelStyle, color: T.primary }}>24 Nature of</span>
+            <span style={{ ...labelStyle, color: T.textMuted }}>transac.</span>
+          </div>
+          <EF value={d.natureTransac||""} onChange={v=>upd("natureTransac",v)} style={{ height:24 }}/>
         </ResponsiveSection>
       </ResponsiveRow>
 
-      {/* ── ROW: 25 | 26 | 30 | 28 ── */}
-      <ResponsiveRow style={{ borderBottom: bdr }}>
-        <div style={{ width: isMobile ? "100%" : 28, height: isMobile ? 0 : "auto", flexShrink:0, borderRight: isMobile ? "none" : bdr, background: T.bgSection }}/>
-        <ResponsiveSection desktopWidth="170px" minWidth="170px" style={{ borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", background:"#fff", padding:"4px 6px" }}>
-          <span style={{ ...labelStyle, color: T.primary }}>25 Mode of transport at border</span>
-          <ACF value={d.transportMode} onChange={v=>upd("transportMode",v)}
-            onSelect={it=>upd("transportMode",it.code)} items={TRANSPORT}/>
-        </ResponsiveSection>
-        <ResponsiveSection desktopWidth="170px" minWidth="170px" style={{ borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", background:"#fff", padding:"4px 6px" }}>
-          <span style={{ ...labelStyle, color: T.primary }}>26 Inland mode of transport</span>
-        </ResponsiveSection>
-        <ResponsiveSection desktopWidth="260px" minWidth="260px" style={{ borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", background:"#fff", padding:"4px 6px" }}>
-          <span style={{ ...labelStyle, color: T.primary }}>30 Location of goods</span>
-          <ACF value={d.locationGoods} onChange={v=>upd("locationGoods",v)}
-            onSelect={it=>upd("locationGoods",it.code)} items={LOCATIONS}/>
-        </ResponsiveSection>
-        <ResponsiveSection style={{ background:"#fff", padding:"4px 6px" }}>
-          <span style={{ ...labelStyle, color: T.primary }}>28 Financial &amp; banking data</span>
-          <span style={{ ...labelStyle, color: T.textMuted }}>Bank Code / Terms of payment</span>
-        </ResponsiveSection>
-      </ResponsiveRow>
-
-      {/* ── ROW: 29 Office of entry ── */}
+      {/* ── ROW: 25, 26, 27, 28, 29, 30 ── */}
       <ResponsiveRow style={{ borderBottom:`2px solid ${T.primary}` }}>
         <div style={{ width: isMobile ? "100%" : 28, height: isMobile ? 0 : "auto", flexShrink:0, borderRight: isMobile ? "none" : bdr, background: T.bgSection }}/>
-        <ResponsiveSection desktopWidth="480px" minWidth="480px" style={{ borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", background:"#fff", padding:"4px 6px" }}>
-          <span style={{ ...labelStyle, color: T.primary }}>29 Office of entry</span>
-          <div style={{ display:"flex", gap:6 }}>
-            <ACF value={d.officeCode} onChange={v=>upd("officeCode",v)}
-              onSelect={selOff("officeCode","officeName")} items={CUSTOMS_OFFICES} width={90}/>
-            <EF value={d.officeName} onChange={v=>upd("officeName",v)} style={{ flex:1 }}/>
+        
+        <ResponsiveSection desktopWidth="520px" minWidth="520px" style={{ borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", display:"flex", flexDirection:"column" }}>
+          <ResponsiveRow style={{ borderBottom: bdr }}>
+            <div style={{ width: 140, borderRight: bdr, background:"#fff", padding:"4px 6px" }}>
+              <span style={{ ...labelStyle, color: T.primary }}>25 Mode transport</span>
+              <div style={{ display:"flex", gap:4, alignItems:"center" }}>
+                <EF value={d.transportMode} onChange={v=>upd("transportMode",v)} style={{ width:38 }}/>
+                <span style={{ fontSize:10, color: T.textMuted }}>at border</span>
+              </div>
+            </div>
+            <div style={{ width: 140, borderRight: bdr, background:"#fff", padding:"4px 6px" }}>
+              <span style={{ ...labelStyle, color: T.primary }}>26 Inland mode</span>
+              <div style={{ display:"flex", gap:4, alignItems:"center" }}>
+                <EF value={d.inlandMode||""} onChange={v=>upd("inlandMode",v)} style={{ width:38 }}/>
+                <span style={{ fontSize:10, color: T.textMuted }}>Transport</span>
+              </div>
+            </div>
+            <div style={{ flex: 1, background:"#fff", padding:"4px 6px" }}>
+              <span style={{ ...labelStyle, color: T.primary }}>27 Place of discharge</span>
+              <EF value={d.placeDischarge||""} onChange={v=>upd("placeDischarge",v)} style={{ height:22 }}/>
+            </div>
+          </ResponsiveRow>
+
+          <ResponsiveRow style={{ flex: 1 }}>
+            <div style={{ width: 280, borderRight: bdr, background:"#fff", padding:"4px 6px" }}>
+              <span style={{ ...labelStyle, color: T.primary }}>29 Office of entry</span>
+              <div style={{ display:"flex", gap:6 }}>
+                <ACF value={d.officeCode} onChange={v=>upd("officeCode",v)} onSelect={selOff("officeCode","officeName")} items={CUSTOMS_OFFICES} width={80}/>
+                <EF value={d.officeName} onChange={v=>upd("officeName",v)} style={{ flex:1 }}/>
+              </div>
+            </div>
+            <div style={{ flex: 1, background:"#fff", padding:"4px 6px" }}>
+              <span style={{ ...labelStyle, color: T.primary }}>30 Location of goods</span>
+              <ACF value={d.locationGoods} onChange={v=>upd("locationGoods",v)} onSelect={it=>upd("locationGoods",it.code)} items={LOCATIONS}/>
+            </div>
+          </ResponsiveRow>
+        </ResponsiveSection>
+
+        <ResponsiveSection style={{ background:"#fff", padding:"4px 6px", display:"flex", flexDirection:"column", justifyContent:"space-between" }}>
+          <div>
+            <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:2 }}>
+              <span style={{ ...labelStyle, color: T.primary }}>28 Financial and banking data</span>
+              <div style={{ display:"flex", alignItems:"center", gap:6, width:"55%" }}>
+                <span style={{ ...labelStyle, color: T.textMuted, marginBottom:0 }}>Bank Code</span>
+                <EF value={d.bankCode||""} onChange={v=>upd("bankCode",v)} style={{ height:20 }}/>
+              </div>
+            </div>
+            <div style={{ display:"flex", alignItems:"center", gap:6, marginTop:4 }}>
+              <span style={{ ...labelStyle, color: T.textMuted, width:110, marginBottom:0 }}>Terms of payment</span>
+              <EF value={d.paymentTerms||""} onChange={v=>upd("paymentTerms",v)} style={{ height:20, flex:1 }}/>
+            </div>
+          </div>
+          <div style={{ marginTop: 4 }}>
+            <EF value={d.bankDataExtra||""} onChange={v=>upd("bankDataExtra",v)} placeholder="Additional banking reference details..." style={{ height:20 }}/>
           </div>
         </ResponsiveSection>
-        <ResponsiveSection style={{ background:"#fff", padding:"4px 6px" }}>
-          <span style={{ ...labelStyle, color: T.primary }}>Location of goods</span>
-        </ResponsiveSection>
+
       </ResponsiveRow>
 
-      {/* ── ITEMS ── */}
-      {d.items.map((item, idx) => (
+      {/* ── ITEMS SECTION ── */}
+      {(d.items || []).map((item, idx) => (
         <ItemRow key={item.num} item={item} idx={idx}
           upd={(f,v)=>upd("items",d.items.map((it,i)=>i===idx?{...it,[f]:v}:it))}/>
       ))}
@@ -974,7 +1009,9 @@ function SadForm({ d, upd }) {
   );
 }
 
-/* ─── Item Row ─── */
+/* ═══════════════════════════════════════════════════════════════════
+   ITEM ROW: BOXES 31–47 (41, 43, AI CODE, 41bis ARE WRITABLE)
+═══════════════════════════════════════════════════════════════════ */
 function ItemRow({ item, idx, upd }) {
   const bdr = `1px solid ${T.border}`;
   const isMobile = useMediaQuery("(max-width:768px)");
@@ -984,7 +1021,7 @@ function ItemRow({ item, idx, upd }) {
 
   return (
     <div style={{ borderBottom:`2px solid #e5e7eb`, background: isMobile ? "#fff" : "transparent", padding: isMobile ? "8px" : 0, borderRadius: isMobile ? T.radiusMd : 0, boxShadow: isMobile ? T.shadow : "none", margin: isMobile ? "12px 0" : 0 }}>
-      {/* Item header band */}
+      {/* Item title banner */}
       <div style={{ ...sectionHdr, borderTop:`2px solid ${T.primary}` }}>
         <span style={{ background: T.primary, color:"#fff", borderRadius:"50%",
           width:18, height:18, display:"inline-flex", alignItems:"center", justifyContent:"center",
@@ -996,67 +1033,109 @@ function ItemRow({ item, idx, upd }) {
         </span>
       </div>
 
-      {/* 31 Packages | 32 Item | 33 Commodity cluster */}
-      <ResponsiveRow style={{ borderBottom: bdr }}>
-        {/* 31 label col */}
+      {/* ── MASTER ITEM ROW: Box 31 (Left) + Boxes 32–43 (Right) ── */}
+      <ResponsiveRow style={{ borderBottom: bdr, alignItems: "stretch" }}>
+        
+        {/* Step indicator gutter */}
         <div style={{ width: isMobile ? "100%" : 28, height: isMobile ? 24 : "auto", flexShrink:0, borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", background: T.bgSection,
           display:"flex", alignItems:"flex-start", justifyContent:"center", paddingTop:4 }}>
-          <span style={{ fontSize:9, fontWeight:700, color: T.primary, writingMode: isMobile ? "horizontal-tb" : "vertical-rl", transform: isMobile ? "none" : "rotate(180deg)" }}>31</span>
+          <span style={{ fontSize:9, fontWeight:700, color: T.primary, writingMode: isMobile ? "horizontal-tb" : "vertical-rl", transform: isMobile ? "none" : "rotate(180deg)", textAlign:"center", lineHeight: "11px" }}>
+            31 Packages and. description of goods
+          </span>
         </div>
 
-        {/* Packages / marks */}
-        <ResponsiveSection style={{ borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", background:"#fff", padding:"4px 6px" }}>
-          <span style={{ ...labelStyle, color: T.primary }}>31 Packages &amp; description of goods — Marks &amp; numbers — Containers</span>
-          <div style={{ display:"flex", gap:6, marginBottom:4 }}>
-            <span style={{ ...labelStyle, color: T.textMuted, marginBottom:0, alignSelf:"center" }}>Marks &amp; No.</span>
-            <EF value={item.marks} onChange={v=>upd("marks",v)} style={{ flex:1 }}/>
+        {/* ── BOX 31: CONTINUOUS SINGLE PANEL (NO LARGE WHITESPACE GAP) ── */}
+        <ResponsiveSection style={{ borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", background:"#fff", padding:"4px 6px", display:"flex", flexDirection:"column", justifyContent:"flex-start" }}>
+          
+          {/* Header label */}
+          <span style={{ ...labelStyle, color: T.primary, marginBottom:4 }}>
+            Marks and numbers - Containers No(s) - Number and kind
+          </span>
+
+          {/* Line 1: Marks & no of packages */}
+          <div style={{ display:"flex", gap:8, alignItems:"center", marginBottom:4 }}>
+            <span style={{ fontSize:10, color: T.textMuted, width:110, flexShrink:0 }}>Marks &amp; no of packages</span>
+            <EF value={item.marks} onChange={v=>upd("marks",v)} style={{ flex:1, height:22 }}/>
           </div>
-          <div style={{ display:"flex", flexWrap: "wrap", gap:6 }}>
-            <span style={{ ...labelStyle, color: T.textMuted, marginBottom:0, alignSelf:"center" }}>Nbr &amp; Kind</span>
-            <EF value={item.numPkgs} onChange={v=>upd("numPkgs",v)} style={{ width:44 }}/>
-            <ACF value={item.kindCode} onChange={v=>upd("kindCode",v)}
-              onSelect={it=>{upd("kindCode",it.code);upd("kindName",it.name);}}
-              items={PACKAGES} width={50}/>
-            <EF value={item.kindName} onChange={v=>upd("kindName",v)} style={{ flex: isMobile ? "1 1 100%" : 1 }}/>
+
+          {/* Line 2: Nbr & Kind */}
+          <div style={{ display:"flex", gap:8, alignItems:"center", marginBottom:4 }}>
+            <span style={{ fontSize:10, color: T.textMuted, width:110, flexShrink:0 }}>Nbr &amp; Kind</span>
+            <div style={{ display:"flex", gap:6, flex:1, alignItems:"center" }}>
+              <EF value={item.numPkgs} onChange={v=>upd("numPkgs",v)} style={{ width:50, height:22, textAlign:"center" }}/>
+              <ACF value={item.kindCode} onChange={v=>upd("kindCode",v)}
+                onSelect={it=>{upd("kindCode",it.code);upd("kindName",it.name);}}
+                items={PACKAGES} width={60}/>
+              <span style={{ fontSize:11, fontWeight:600, color: T.text }}>
+                {item.kindName || PACKAGES.find(p=>p.code===item.kindCode)?.name || ""}
+              </span>
+            </div>
+          </div>
+
+          {/* Line 3: Containers No(s) */}
+          <div style={{ display:"flex", gap:8, alignItems:"center", marginBottom:6 }}>
+            <span style={{ fontSize:10, color: T.textMuted, width:110, flexShrink:0 }}>Containers No(s)</span>
+            <EF value={item.containerNo||""} onChange={v=>upd("containerNo",v)} style={{ flex:1, height:22 }}/>
+          </div>
+
+          {/* Description of goods and Commercial description directly underneath */}
+          <div style={{ display:"flex", flexDirection:"column", gap:4, marginTop:2 }}>
+            <EF value={item.descGoods} onChange={v=>upd("descGoods",v)} multiline rows={2}
+              style={{ height:"auto", minHeight:34, fontSize:11 }} placeholder="Description of goods"/>
+            <EF value={item.commDesc} onChange={v=>upd("commDesc",v)} multiline rows={2}
+              style={{ height:"auto", minHeight:32, fontSize:11, fontWeight:700 }} placeholder="COMMERCIAL DESCRIPTION"/>
           </div>
         </ResponsiveSection>
 
-        {/* Right cluster */}
+        {/* ── RIGHT CLUSTER (540px): Boxes 32 through 43 ── */}
         <ResponsiveSection desktopWidth="540px" minWidth="540px" style={{ display:"flex", flexDirection:"column" }}>
+          
+          {/* Row: 32 Item | 33 Commodity code */}
           <ResponsiveRow style={{ borderBottom: bdr }}>
-            <ResponsiveSection desktopWidth="80px" minWidth="80px" style={{ borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", background:"#fff", padding:"4px 6px" }}>
-              <span style={{ ...labelStyle, color: T.primary }}>32 Item No.</span>
-              <EF value={String(item.num)} onChange={v=>upd("num",v)}/>
+            <ResponsiveSection desktopWidth="75px" minWidth="75px" style={{ borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", background:"#fff", padding:"4px 6px" }}>
+              <span style={{ ...labelStyle, color: T.primary }}>32 Item</span>
+              <div style={{ display:"flex", gap:4, alignItems:"center" }}>
+                <EF value={String(item.num)} onChange={v=>upd("num",v)} style={{ textAlign:"center" }}/>
+                <span style={{ fontSize:10, color: T.textMuted }}>No.</span>
+              </div>
             </ResponsiveSection>
             <ResponsiveSection style={{ background:"#fff", padding:"4px 6px" }}>
               <span style={{ ...labelStyle, color: T.primary }}>33 Commodity code</span>
               <div style={{ display:"flex", gap:6 }}>
                 <EF value={item.commCode} onChange={v=>upd("commCode",v)} style={{ flex:1 }}/>
-                <EF value={item.prec1} onChange={v=>upd("prec1",v)} style={{ width:44 }}/>
+                <EF value={item.prec1||""} onChange={v=>upd("prec1",v)} style={{ width:45, textAlign:"center" }}/>
+                <EF value={item.prec2||"000"} onChange={v=>upd("prec2",v)} style={{ width:45, textAlign:"center" }}/>
               </div>
             </ResponsiveSection>
           </ResponsiveRow>
+
+          {/* Row: 34 Cty orig | 35 Gross mass | 36 Prefer */}
           <ResponsiveRow style={{ borderBottom: bdr }}>
             <ResponsiveSection desktopWidth="140px" minWidth="140px" style={{ borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", background:"#fff", padding:"4px 6px" }}>
-              <span style={{ ...labelStyle, color: T.primary }}>34 Country of origin</span>
-              <ACF value={item.origCode} onChange={v=>upd("origCode",v)}
-                onSelect={it=>upd("origCode",it.code)} items={COUNTRIES}/>
+              <span style={{ ...labelStyle, color: T.primary }}>34 Cty. orig. Code</span>
+              <div style={{ display:"flex", gap:4, alignItems:"center" }}>
+                <span style={{ fontSize:10, fontWeight:600 }}>a|</span>
+                <ACF value={item.origCode} onChange={v=>upd("origCode",v)} onSelect={it=>upd("origCode",it.code)} items={COUNTRIES}/>
+                <span style={{ fontSize:10, fontWeight:600 }}>b|</span>
+              </div>
             </ResponsiveSection>
             <ResponsiveSection desktopWidth="190px" minWidth="190px" style={{ borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", background:"#fff", padding:"4px 6px" }}>
               <span style={{ ...labelStyle, color: T.primary }}>35 Gross mass (kg)</span>
               <EF value={item.grossWt} onChange={v=>upd("grossWt",v)} style={{ textAlign:"right" }}/>
             </ResponsiveSection>
             <ResponsiveSection style={{ background:"#fff", padding:"4px 6px" }}>
-              <span style={{ ...labelStyle, color: T.primary }}>36 Preference</span>
+              <span style={{ ...labelStyle, color: T.primary }}>36 Prefer.</span>
             </ResponsiveSection>
           </ResponsiveRow>
+
+          {/* Row: 37 PROCEDURE | 38 Net mass | 39 Quota */}
           <ResponsiveRow style={{ borderBottom: bdr }}>
             <ResponsiveSection desktopWidth="140px" minWidth="140px" style={{ borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", background:"#fff", padding:"4px 6px" }}>
-              <span style={{ ...labelStyle, color: T.primary }}>37 Procedure</span>
+              <span style={{ ...labelStyle, color: T.primary }}>37 PROCEDURE</span>
               <div style={{ display:"flex", gap:4 }}>
                 <ACF value={item.extProc} onChange={v=>upd("extProc",v)}
-                  onSelect={it=>upd("extProc",it.code)} items={PROCEDURES} width={60}/>
-                <EF value={item.natProc} onChange={v=>upd("natProc",v)} style={{ width:50 }}/>
+                  onSelect={it=>upd("extProc",it.code)} items={PROCEDURES} width={65}/>
+                <EF value={item.natProc} onChange={v=>upd("natProc",v)} style={{ width:45, textAlign:"center" }}/>
               </div>
             </ResponsiveSection>
             <ResponsiveSection desktopWidth="190px" minWidth="190px" style={{ borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", background:"#fff", padding:"4px 6px" }}>
@@ -1067,85 +1146,86 @@ function ItemRow({ item, idx, upd }) {
               <span style={{ ...labelStyle, color: T.primary }}>39 Quota</span>
             </ResponsiveSection>
           </ResponsiveRow>
-          <ResponsiveSection style={{ background:"#fff", padding:"4px 6px" }}>
-            <span style={{ ...labelStyle, color: T.primary }}>40 Summary declaration / Previous document</span>
-            <div style={{ display:"flex", gap:6 }}>
-              <EF value={prevDoc} onChange={v=>upd("summDecl",v)} style={{ flex:1 }}/>
-              <span style={{ ...labelStyle, marginBottom:0, alignSelf:"center", color: T.textMuted }}>S/L</span>
-            </div>
-          </ResponsiveSection>
-        </ResponsiveSection>
-      </ResponsiveRow>
 
-      {/* Container desc | 41/42/43/45/46 */}
-      <ResponsiveRow style={{ borderBottom: bdr }}>
-        <div style={{ width: isMobile ? "100%" : 28, height: isMobile ? 0 : "auto", flexShrink:0, borderRight: isMobile ? "none" : bdr, background: T.bgSection }}/>
-        <ResponsiveSection style={{ borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", background:"#fff", padding:"4px 6px" }}>
-          <span style={{ ...labelStyle, color: T.primary }}>Containers No(s) — Description of goods</span>
-          <EF value={item.descGoods} onChange={v=>upd("descGoods",v)} multiline rows={2}
-            style={{ height:"auto", marginBottom:4, marginTop:2 }}/>
-          <EF value={item.commDesc} onChange={v=>upd("commDesc",v)} multiline rows={2}
-            style={{ height:"auto", fontWeight:600 }}/>
-        </ResponsiveSection>
-        <ResponsiveSection desktopWidth="540px" minWidth="540px" style={{ display:"flex", flexDirection:"column" }}>
+          {/* Row: 40 Summary declaration / Previous document */}
+          <ResponsiveRow style={{ borderBottom: bdr }}>
+            <ResponsiveSection style={{ background:"#fff", padding:"4px 6px" }}>
+              <div style={{ display:"flex", justifyContent:"space-between" }}>
+                <span style={{ ...labelStyle, color: T.primary }}>40 Summary declaration / Previous document</span>
+                <span style={{ fontSize:10, color: T.textMuted }}>S/L</span>
+              </div>
+              <EF value={prevDoc} onChange={v=>upd("summDecl",v)} style={{ height:22 }}/>
+            </ResponsiveSection>
+          </ResponsiveRow>
+
+          {/* Row: 41 Supplementary units | 42 Item price | 43 V.M. Code (41 & 43 are WRITABLE) */}
           <ResponsiveRow style={{ borderBottom: bdr }}>
             <ResponsiveSection style={{ borderRight: bdr, background:"#fff", padding:"4px 6px" }}>
               <span style={{ ...labelStyle, color: T.primary }}>41 Supplementary units</span>
+              <EF value={item.suppUnits||""} onChange={v=>upd("suppUnits",v)} style={{ height:22 }}/>
             </ResponsiveSection>
             <ResponsiveSection desktopWidth="180px" minWidth="180px" style={{ borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", background:"#fff", padding:"4px 6px" }}>
-              <span style={{ ...labelStyle, color: T.primary }}>42 Item price</span>
+              <span style={{ ...labelStyle, color: T.primary }}>42 Item Price</span>
               <EF value={item.itemPrice} onChange={v=>upd("itemPrice",v)} style={{ textAlign:"right" }}/>
             </ResponsiveSection>
             <ResponsiveSection desktopWidth="90px" minWidth="90px" style={{ background:"#fff", padding:"4px 6px" }}>
-              <span style={{ ...labelStyle, color: T.primary }}>43 VM code</span>
+              <span style={{ ...labelStyle, color: T.primary }}>43 V.M. code</span>
+              <EF value={item.vmCode||""} onChange={v=>upd("vmCode",v)} style={{ height:22, textAlign:"center" }}/>
             </ResponsiveSection>
           </ResponsiveRow>
+
+          {/* Row: AI Code | 45 Adjustment (AI Code is WRITABLE) */}
           <ResponsiveRow style={{ borderBottom: bdr }}>
-            <ResponsiveSection style={{ borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", background:"#fff", padding:"4px 6px" }}>
+            <ResponsiveSection style={{ borderRight: bdr, background:"#fff", padding:"4px 6px" }}>
               <span style={{ ...labelStyle, color: T.primary }}>AI Code</span>
+              <EF value={item.aiCode||""} onChange={v=>upd("aiCode",v)} style={{ height:22 }}/>
             </ResponsiveSection>
             <ResponsiveSection desktopWidth="270px" minWidth="270px" style={{ background:"#fff", padding:"4px 6px" }}>
               <span style={{ ...labelStyle, color: T.primary }}>45 Adjustment</span>
               <EF value={item.adj} onChange={v=>upd("adj",v)} style={{ textAlign:"right" }}/>
             </ResponsiveSection>
           </ResponsiveRow>
-          <ResponsiveRow>
+
+          {/* Row: 41bis Write-off units | 46 Statistical value (41bis is WRITABLE) */}
+          <ResponsiveRow style={{ flex: 1 }}>
             <ResponsiveSection style={{ borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", background:"#fff", padding:"4px 6px" }}>
               <span style={{ ...labelStyle, color: T.primary }}>41bis Write-off units</span>
+              <EF value={item.writeOffUnits||""} onChange={v=>upd("writeOffUnits",v)} style={{ height:22 }}/>
             </ResponsiveSection>
             <ResponsiveSection desktopWidth="270px" minWidth="270px" style={{ background:"#fff", padding:"4px 6px" }}>
               <span style={{ ...labelStyle, color: T.primary }}>46 Statistical value</span>
               <EF value={item.statVal} onChange={v=>upd("statVal",v)} style={{ textAlign:"right" }}/>
             </ResponsiveSection>
           </ResponsiveRow>
+
         </ResponsiveSection>
       </ResponsiveRow>
 
-      {/* 44 Add info | 47 Tax calculation */}
+      {/* ── ROW: 44 Add. info | 47 Taxes ── */}
       <ResponsiveRow style={{ borderBottom: bdr }}>
         <div style={{ width: isMobile ? "100%" : 28, height: isMobile ? 24 : "auto", flexShrink:0, borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", background: T.bgSection,
           display:"flex", alignItems:"flex-start", justifyContent:"center", paddingTop:4 }}>
           <span style={{ fontSize:9, fontWeight:700, color: T.primary, writingMode: isMobile ? "horizontal-tb" : "vertical-rl", transform: isMobile ? "none" : "rotate(180deg)" }}>44</span>
         </div>
-        <ResponsiveSection desktopWidth="250px" minWidth="250px" style={{ borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", background:"#fff", padding:"4px 6px" }}>
+        
+        <ResponsiveSection desktopWidth="350px" minWidth="350px" style={{ borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", background:"#fff", padding:"4px 6px" }}>
           <span style={{ ...labelStyle, color: T.primary }}>44 Additional info / Documents / Certificates &amp; Authorizations</span>
-          <div style={{ display:"flex", gap:6, marginBottom:4 }}>
-            <span style={{ ...labelStyle, marginBottom:0, alignSelf:"center", color: T.textMuted }}>Licence No.</span>
-            <EF value={item.licNo} onChange={v=>upd("licNo",v)} style={{ flex:1 }}/>
+          <div style={{ display:"flex", gap:6, marginBottom:4, alignItems:"center" }}>
+            <span style={{ fontSize:10, color: T.textMuted, width:75, flexShrink:0 }}>Licence No</span>
+            <EF value={item.licNo} onChange={v=>upd("licNo",v)} style={{ flex:1, height:22 }}/>
           </div>
           <div style={{ display:"flex", gap:20, marginBottom:2 }}>
-            <span style={{ ...labelStyle, color: T.textMuted, marginBottom:0 }}>D.Val</span>
-            <span style={{ ...labelStyle, color: T.textMuted, marginBottom:0 }}>D.Qty</span>
+            <span style={{ fontSize:10, color: T.textMuted }}>D.Val</span>
+            <span style={{ fontSize:10, color: T.textMuted }}>D.Qty</span>
           </div>
           <EF value={item.valueItem} onChange={v=>upd("valueItem",v)} multiline rows={2}
             style={{ height:"auto", marginTop:2 }}/>
-          <span style={{ ...labelStyle, color: T.textMuted, marginTop:2 }}>A.D.</span>
+          <span style={{ fontSize:10, color: T.textMuted, marginTop:2, display:"block" }}>A.D.</span>
         </ResponsiveSection>
 
-        {/* 47 Tax calculation grid */}
+        {/* 47 Taxes Grid */}
         <ResponsiveSection style={{ display:"flex", flexDirection:"column", overflowX: "auto" }}>
           <div style={{ minWidth: isMobile ? 500 : "auto" }}>
-            {/* Header */}
             <div style={{ display:"flex", background: T.bgSection, borderBottom: bdr }}>
               <div style={{ width:60, borderRight: bdr, padding:"4px 6px" }}>
                 <span style={{ ...labelStyle, color: T.primary }}>47 Taxes</span>
@@ -1156,7 +1236,6 @@ function ItemRow({ item, idx, upd }) {
                 </div>
               ))}
             </div>
-            {/* Tax rows */}
             {Array.from({length:Math.max(item.taxLines.length,4)},(_,i) => {
               const tl = item.taxLines[i]||{};
               return (
@@ -1175,7 +1254,6 @@ function ItemRow({ item, idx, upd }) {
                 </div>
               );
             })}
-            {/* Total row */}
             <div style={{ ...sectionHdr, justifyContent:"flex-end", padding:"3px 10px" }}>
               <span style={{ fontSize:11, fontWeight:600, color: T.primary }}>Total</span>
             </div>
@@ -1186,18 +1264,21 @@ function ItemRow({ item, idx, upd }) {
   );
 }
 
-/* ─── Accounting / Signature ─── */
+/* ═══════════════════════════════════════════════════════════════════
+   ACCOUNTING, GUARANTEE, TOTALS & 50 PRINCIPAL (ALL WRITABLE)
+═══════════════════════════════════════════════════════════════════ */
 function AccountingRows({ d, upd }) {
   const bdr = `1px solid ${T.border}`;
   const isMobile = useMediaQuery("(max-width:768px)");
   return (
     <div>
-      {/* Global tax grid + B Accounting */}
       <ResponsiveRow style={{ borderBottom: bdr }}>
         <div style={{ width: isMobile ? "100%" : 28, height: isMobile ? 24 : "auto", flexShrink:0, borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", background: T.bgSection,
           display:"flex", alignItems:"flex-start", justifyContent:"center", paddingTop:4 }}>
           <span style={{ fontSize:9, fontWeight:700, color: T.primary, writingMode: isMobile ? "horizontal-tb" : "vertical-rl", transform: isMobile ? "none" : "rotate(180deg)" }}>47</span>
         </div>
+        
+        {/* Global Taxes grid */}
         <ResponsiveSection style={{ borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", overflowX: "auto" }}>
           <div style={{ minWidth: isMobile ? 500 : "auto" }}>
             <div style={{ display:"flex", background: T.bgSection, borderBottom: bdr }}>
@@ -1220,54 +1301,100 @@ function AccountingRows({ d, upd }) {
           </div>
         </ResponsiveSection>
 
-        {/* B Accounting Details */}
+        {/* ── B ACCOUNTING DETAILS (49, ASSESSMENT, RECEIPT, GUARANTEE, TOTALS ARE WRITABLE) ── */}
         <ResponsiveSection desktopWidth="460px" minWidth="460px" style={{ display:"flex", flexDirection:"column" }}>
           <ResponsiveRow style={{ borderBottom: bdr }}>
             <ResponsiveSection style={{ borderRight: bdr, background:"#fff", padding:"4px 6px" }}>
               <span style={{ ...labelStyle, color: T.primary }}>48 Account code / Deferred payment ref.</span>
-              <EF value={d.deferredRef} onChange={v=>upd("deferredRef",v)}/>
+              <EF value={d.deferredRef||""} onChange={v=>upd("deferredRef",v)}/>
             </ResponsiveSection>
             <ResponsiveSection style={{ background:"#fff", padding:"4px 6px" }}>
               <span style={{ ...labelStyle, color: T.primary }}>49 Identification of warehouse</span>
+              <EF value={d.warehouseId||""} onChange={v=>upd("warehouseId",v)} style={{ height:24 }}/>
             </ResponsiveSection>
           </ResponsiveRow>
+
           <div style={{ background: T.primary, color:"#fff", padding:"4px 10px", fontSize:11, fontWeight:600 }}>
             B — ACCOUNTING DETAILS
           </div>
-          <div style={{ padding:"4px 10px", background:"#fff" }}>
-            {[
-              ["Mode of payment",   "paymentMode", true],
-              ["Assessment number", null, false, "____________  /  Date ____________"],
-              ["Receipt number",    null, false, "____________  Date ____________"],
-              ["Guarantee",         null, false, "____________________  Date ____________"],
-              ["Total fees",        null, false, "____________________ ZWG"],
-              ["Total declaration", null, false, "____________________ ZWG"],
-            ].map(([lbl,f,ed,pl]) => (
-              <div key={lbl} style={{ display:"flex", justifyContent:"space-between", alignItems:"center",
-                borderBottom:`1px solid #f3f4f6`, padding:"4px 0", minHeight:24 }}>
-                <span style={{ fontSize:11, fontWeight:600, color: T.textLabel }}>{lbl}</span>
-                {ed ? <EF value={d[f]||""} onChange={v=>upd(f,v)} style={{ width: isMobile ? "50%" : 180, textAlign:"right" }}/>
-                    : <span style={{ fontSize:10, color: T.textMuted, fontFamily: T.font }}>{pl}</span>}
+
+          <div style={{ padding:"4px 10px", background:"#fff", display:"flex", flexDirection:"column", gap:2 }}>
+            {/* Mode of payment */}
+            <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", borderBottom:`1px solid #f3f4f6`, padding:"2px 0", minHeight:26 }}>
+              <span style={{ fontSize:11, fontWeight:600, color: T.textLabel }}>Mode of payment</span>
+              <EF value={d.paymentMode||""} onChange={v=>upd("paymentMode",v)} style={{ width:180, textAlign:"right" }}/>
+            </div>
+
+            {/* Assessment number */}
+            <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", borderBottom:`1px solid #f3f4f6`, padding:"2px 0", minHeight:26 }}>
+              <span style={{ fontSize:11, fontWeight:600, color: T.textLabel }}>Assessment number</span>
+              <div style={{ display:"flex", gap:4, alignItems:"center", width:230 }}>
+                <EF value={d.assessmentNo||""} onChange={v=>upd("assessmentNo",v)} placeholder="No." style={{ flex:1 }}/>
+                <span style={{ fontSize:10, color: T.textMuted }}>/ Date</span>
+                <EF value={d.assessmentDate||""} onChange={v=>upd("assessmentDate",v)} placeholder="DD/MM/YYYY" style={{ width:85, textAlign:"center" }}/>
               </div>
-            ))}
+            </div>
+
+            {/* Receipt number */}
+            <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", borderBottom:`1px solid #f3f4f6`, padding:"2px 0", minHeight:26 }}>
+              <span style={{ fontSize:11, fontWeight:600, color: T.textLabel }}>Receipt number</span>
+              <div style={{ display:"flex", gap:4, alignItems:"center", width:230 }}>
+                <EF value={d.receiptNo||""} onChange={v=>upd("receiptNo",v)} placeholder="No." style={{ flex:1 }}/>
+                <span style={{ fontSize:10, color: T.textMuted }}>Date</span>
+                <EF value={d.receiptDate||""} onChange={v=>upd("receiptDate",v)} placeholder="DD/MM/YYYY" style={{ width:85, textAlign:"center" }}/>
+              </div>
+            </div>
+
+            {/* Guarantee */}
+            <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", borderBottom:`1px solid #f3f4f6`, padding:"2px 0", minHeight:26 }}>
+              <span style={{ fontSize:11, fontWeight:600, color: T.textLabel }}>Guarantee</span>
+              <div style={{ display:"flex", gap:4, alignItems:"center", width:230 }}>
+                <EF value={d.guaranteeNo||""} onChange={v=>upd("guaranteeNo",v)} placeholder="Guarantee Ref" style={{ flex:1 }}/>
+                <span style={{ fontSize:10, color: T.textMuted }}>Date</span>
+                <EF value={d.guaranteeDate||""} onChange={v=>upd("guaranteeDate",v)} placeholder="DD/MM/YYYY" style={{ width:85, textAlign:"center" }}/>
+              </div>
+            </div>
+
+            {/* Total fees */}
+            <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", borderBottom:`1px solid #f3f4f6`, padding:"2px 0", minHeight:26 }}>
+              <span style={{ fontSize:11, fontWeight:600, color: T.textLabel }}>Total fees</span>
+              <div style={{ display:"flex", gap:4, alignItems:"center", width:180 }}>
+                <EF value={d.totalFees||""} onChange={v=>upd("totalFees",v)} style={{ flex:1, textAlign:"right", fontWeight:600 }}/>
+                <span style={{ fontSize:10, color: T.textMuted, width:30 }}>ZWG</span>
+              </div>
+            </div>
+
+            {/* Total declaration */}
+            <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"2px 0", minHeight:26 }}>
+              <span style={{ fontSize:11, fontWeight:600, color: T.textLabel }}>Total declaration</span>
+              <div style={{ display:"flex", gap:4, alignItems:"center", width:180 }}>
+                <EF value={d.totalDeclaration||""} onChange={v=>upd("totalDeclaration",v)} style={{ flex:1, textAlign:"right", fontWeight:600 }}/>
+                <span style={{ fontSize:10, color: T.textMuted, width:30 }}>ZWG</span>
+              </div>
+            </div>
           </div>
         </ResponsiveSection>
       </ResponsiveRow>
 
-      {/* 50 Principal | 51 Transit | C Office */}
+      {/* ── ROW: 50 Principal (No. is WRITABLE) | 51 Transit | C Office ── */}
       <ResponsiveRow style={{ borderBottom: bdr, minHeight:100 }}>
         <div style={{ width: isMobile ? "100%" : 28, height: isMobile ? 0 : "auto", flexShrink:0, borderRight: isMobile ? "none" : bdr, background: T.bgSection }}/>
+        
+        {/* 50 Principal */}
         <ResponsiveSection style={{ borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", background:"#fff", padding:"6px 8px" }}>
-          <div style={{ display:"flex", gap:8, alignItems:"baseline", marginBottom:8 }}>
+          <div style={{ display:"flex", gap:8, alignItems:"center", marginBottom:4 }}>
             <span style={{ ...labelStyle, color: T.primary, marginBottom:0 }}>50 Principal</span>
             <span style={{ ...labelStyle, color: T.textMuted, marginBottom:0 }}>No.</span>
-            <div style={{ flex:1, borderBottom:`1px solid ${T.border}`, marginLeft:4 }}/>
+            <EF value={d.principalNo||""} onChange={v=>upd("principalNo",v)} style={{ flex:1, height:20 }}/>
           </div>
-          <div style={{ marginTop:32 }}>
-            <span style={{ ...labelStyle, color: T.textMuted }}>Signature</span>
-            <div style={{ borderBottom:`1px solid ${T.border}`, width:"55%", marginTop:28 }}/>
+          <EF value={d.principalName||""} onChange={v=>upd("principalName",v)} multiline rows={2} placeholder="Principal name & address" style={{ height:38, marginTop:2 }}/>
+          <div style={{ marginTop:12 }}>
+            <span style={{ ...labelStyle, color: T.textMuted, marginBottom:0 }}>Signature</span>
+            <div style={{ borderBottom:`1px solid ${T.border}`, width:"55%", marginTop:16 }}/>
           </div>
         </ResponsiveSection>
+
+        {/* 51 Intended offices of transit */}
         <ResponsiveSection desktopWidth="200px" minWidth="200px" style={{ borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", background:"#fff", padding:"6px 8px" }}>
           <span style={{ ...labelStyle, color: T.primary }}>51 Intended offices of transit &amp; country</span>
           <div style={{ marginTop:8 }}>
@@ -1281,6 +1408,8 @@ function AccountingRows({ d, upd }) {
             </div>
           </div>
         </ResponsiveSection>
+
+        {/* C Departure */}
         <ResponsiveSection style={{ background:"#fff", padding:"6px 8px" }}>
           <span style={{ ...labelStyle, color: T.primary }}>C — OFFICE OF DEPARTURE</span>
           <div style={{ border:`1px dashed ${T.border}`, borderRadius: T.radius,
@@ -1300,7 +1429,7 @@ function AccountingRows({ d, upd }) {
         </div>
       </ResponsiveRow>
 
-      {/* 52 | 53 */}
+      {/* 52 Guarantee | 53 Office of destination */}
       <ResponsiveRow style={{ borderBottom: bdr }}>
         <div style={{ width: isMobile ? "100%" : 28, height: isMobile ? 0 : "auto", borderRight: isMobile ? "none" : bdr, background: T.bgSection }}/>
         <ResponsiveSection style={{ borderRight: isMobile ? "none" : bdr, borderBottom: isMobile ? bdr : "none", background:"#fff", padding:"4px 6px" }}>
@@ -1502,13 +1631,13 @@ function DraftRecoveryModal({ draft, onRestore, onDiscard }) {
 /* ═══════════════════════════════════════════════════════════════════
    MAIN APP
 ═══════════════════════════════════════════════════════════════════ */
-export default function ZimraBOEViewer() {
+export default function ZimraBOEViewer({ onNavigate }) {
   const [fd,            setFd]           = useState(null);
   const [tab,           setTab]          = useState("S.A.D.");
   const [dragging,      setDrag]         = useState(false);
   const [error,         setError]        = useState("");
   const [fileName,      setFileName]     = useState("");
-  const [saveStatus,    setSaveStatus]   = useState(null); // null | 'unsaved' | 'saving' | 'saved'
+  const [saveStatus,    setSaveStatus]   = useState(null);
   const [draftModal,    setDraftModal]   = useState(false);
   const [pendingParsed, setPendingParsed] = useState(null);
   const [pendingDraft,  setPendingDraft]  = useState(null);
@@ -1518,13 +1647,11 @@ export default function ZimraBOEViewer() {
 
   const upd = (f, v) => setFd(p => ({ ...p, [f]: v }));
 
-  /* ── Draft storage key ─────────────────────────────────────── */
   function draftKey(data, name) {
     const ref = data?.declarantRef?.trim();
     return 'sad_draft_' + (ref || name || 'new');
   }
 
-  /* ── Auto-save: fires 5 s after any fd change ──────────────── */
   useEffect(() => {
     if (!fd) return;
     if (isInitialLoad.current) { isInitialLoad.current = false; return; }
@@ -1539,7 +1666,6 @@ export default function ZimraBOEViewer() {
     return () => clearTimeout(t);
   }, [fd, fileName]);
 
-  /* ── Helpers ───────────────────────────────────────────────── */
   function applyParsed(parsed) {
     isInitialLoad.current = true;
     setFd(parsed);
@@ -1547,7 +1673,6 @@ export default function ZimraBOEViewer() {
     setSaveStatus(null);
   }
 
-  /* ── Load XML file ─────────────────────────────────────────── */
   const loadFile = f => {
     if (!f) return;
     setError("");
@@ -1573,7 +1698,6 @@ export default function ZimraBOEViewer() {
     r.readAsText(f);
   };
 
-  /* ── Draft modal actions ───────────────────────────────────── */
   function restoreDraft() {
     if (!pendingDraft?.fd) return;
     isInitialLoad.current = true;
@@ -1590,7 +1714,6 @@ export default function ZimraBOEViewer() {
     setDraftModal(false);
   }
 
-  /* ── Manual save to localStorage ──────────────────────────── */
   function handleSave() {
     if (!fd) return;
     setSaveStatus('saving');
@@ -1600,7 +1723,6 @@ export default function ZimraBOEViewer() {
     } catch(e) { setSaveStatus('unsaved'); }
   }
 
-  /* ── Export — download XML built from current state ────────── */
   function handleExport() {
     if (!fd) return;
     const xml  = buildXML(fd);
@@ -1615,18 +1737,22 @@ export default function ZimraBOEViewer() {
     URL.revokeObjectURL(url);
   }
 
+  function handlePrint() {
+    if (!fd) return;
+    window.print();
+  }
+
   const TABS = ["S.A.D.", "Val. Note", "Asmt. Notice", "Info. Page", "Scan. Doc.", "ASW Scan. Doc."];
 
   return (
     <div style={{ display:"flex", flexDirection:"column", height:"100vh",
       background: T.bg, fontFamily: T.font, fontSize:12, overflow:"hidden" }}>
 
-      {/* Draft recovery overlay */}
       {draftModal && pendingDraft && (
         <DraftRecoveryModal draft={pendingDraft} onRestore={restoreDraft} onDiscard={discardDraft}/>
       )}
 
-      {/* ── Window title bar — Windows 11 style ── */}
+      {/* Window title bar */}
       <div style={{ background:"#1c1c1c", padding:"6px 12px",
         display:"flex", alignItems:"center", justifyContent:"space-between", flexShrink:0, height:36 }}>
         <div style={{ display:"flex", alignItems:"center", gap:8 }}>
@@ -1635,7 +1761,7 @@ export default function ZimraBOEViewer() {
             <circle cx={8} cy={8} r={4} fill="#fff"/>
             <circle cx={8} cy={8} r={2} fill="#2563eb"/>
           </svg>
-          <span style={{ fontSize:12, color:"#e0e0e0", fontWeight:500, maxWidth: isMobile ? 180 : "none", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>ASYCUDAWorld — shr-thchavunduka</span>
+          <span style={{ fontSize:12, color:"#e0e0e0", fontWeight:500, maxWidth: isMobile ? 180 : "none", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>ASYCUDAWorld — lunare-user   </span>
         </div>
         <div style={{ display:"flex", gap:0 }}>
           {[
@@ -1656,7 +1782,7 @@ export default function ZimraBOEViewer() {
         </div>
       </div>
 
-      {/* ── App menu bar ── */}
+      {/* App menu bar */}
       <div style={{ background:"#fff", borderBottom:`1px solid ${T.border}`,
         padding:"0 12px", display:"flex", gap:0, flexShrink:0, height:30, alignItems:"center", overflowX: "auto", whiteSpace: "nowrap" }}>
         {["File","Edit","View","Tools","Window","Help"].map(m => {
@@ -1671,7 +1797,7 @@ export default function ZimraBOEViewer() {
         })}
       </div>
 
-      {/* ── Inner document header ── */}
+      {/* Inner document header */}
       <div style={{ background:"#fff", borderBottom:`1px solid ${T.border}`,
         padding:"6px 14px", display:"flex", flexDirection: isMobile ? "column" : "row", alignItems: isMobile ? "stretch" : "center", justifyContent:"space-between",
         flexShrink:0, gap: isMobile ? 8 : 0, boxShadow: T.shadow }}>
@@ -1684,23 +1810,27 @@ export default function ZimraBOEViewer() {
         </div>
         <div style={{ display:"flex", gap:8, alignItems:"center" }}>
           {fd && <SaveIndicator status={saveStatus}/>}
+          {onNavigate && (
+            <button onClick={() => onNavigate('home')}
+              style={{ ...tbBtnBase, width: isMobile ? "100%" : "auto", justifyContent: "center", minHeight: isMobile ? 44 : 30 }}>
+              <ArrowLeft size={13}/> Dashboard
+            </button>
+          )}
           <button onClick={() => fileRef.current?.click()}
             style={{ ...tbBtnBase, width: isMobile ? "100%" : "auto", justifyContent: "center", minHeight: isMobile ? 44 : 30, background: T.primary, color:"#fff", borderColor: T.primary, fontWeight:600 }}>
             <FolderOpen size={13}/> Load XML
           </button>
-          <input ref={fileRef} type="file" accept=".xml,text/xml,application/xml" style={{
-            position: 'absolute',
-            left: '-9999px'
-          }}
-            onChange={e=>loadFile(e.target.files[0])}/>
         </div>
       </div>
 
-      {/* ── Toolbar ── */}
-      <Toolbar onLoad={() => fileRef.current?.click()} onExport={handleExport} onSave={handleSave}/>
+      {/* Toolbar */}
+      <Toolbar onLoad={() => fileRef.current?.click()} onExport={handleExport} onSave={handleSave} onPrint={handlePrint}/>
 
-      {/* ── Canvas ── */}
+      {/* Canvas */}
       <div style={{ flex:1, overflow:"auto", background: T.bg, padding: isMobile ? "6px" : "12px" }}>
+        <input ref={fileRef} type="file" accept=".xml,text/xml,application/xml"
+          style={{ position:'absolute', left:'-9999px' }}
+          onChange={e=>{ loadFile(e.target.files[0]); e.target.value=''; }}/>
 
         {!fd && (
           <div style={{ display:"flex", flexDirection:"column", justifyContent:"center",
@@ -1708,16 +1838,11 @@ export default function ZimraBOEViewer() {
             <div onDrop={e=>{e.preventDefault();setDrag(false);loadFile(e.dataTransfer.files[0]);}}
               onDragOver={e=>{e.preventDefault();setDrag(true);}}
               onDragLeave={()=>setDrag(false)}
-              onClick={()=>fileRef.current.click()}
+              onClick={()=>fileRef.current?.click()}
               style={{ border:`2px dashed ${dragging ? T.primary : T.border}`,
                 borderRadius: T.radiusMd, padding: isMobile ? "24px 16px" : "40px 28px", textAlign:"center",
                 cursor:"pointer", background: dragging ? "#eff6ff" : "#fff", width: "100%", maxWidth: 400,
                 transition:"all .2s", boxShadow: T.shadow }}>
-              <input ref={fileRef} type="file" accept=".xml,text/xml,application/xml" style={{
-                position: 'absolute',
-                left: '-9999px'
-              }}
-                onChange={e=>loadFile(e.target.files[0])}/>
               <div style={{ marginBottom:12 }}>
                 <FolderOpen size={40} color={T.primary} strokeWidth={1.5}/>
               </div>
@@ -1740,7 +1865,6 @@ export default function ZimraBOEViewer() {
 
         {fd && (
           <div style={{ display:"flex", gap:8, alignItems:"flex-start", width:"100%", minWidth: isMobile ? "0" : 900 }}>
-            {/* Page indicator */}
             {!isMobile && (
               <div style={{ width:24, flexShrink:0, textAlign:"center" }}>
                 <div style={{ width:24, height:24, display:"flex", alignItems:"center", justifyContent:"center",
@@ -1749,7 +1873,6 @@ export default function ZimraBOEViewer() {
               </div>
             )}
 
-            {/* Form panel */}
             <div style={{ flex:1, minWidth:0, background:"#fff",
               border:`1px solid ${T.border}`, borderRadius: T.radiusMd, boxShadow: T.shadow,
               overflow:"hidden" }}>
@@ -1757,7 +1880,6 @@ export default function ZimraBOEViewer() {
               <ZimraHeader/>
               <Barcode value={fd.declarantRef}/>
 
-              {/* Tab content */}
               {tab === "S.A.D." && (
                 <SadForm d={fd} upd={(f,v) => {
                   if (f==="items") setFd(p=>({...p,items:v}));
@@ -1798,7 +1920,6 @@ export default function ZimraBOEViewer() {
                 </div>
               )}
 
-              {/* Bottom tab bar */}
               <div style={{ display:"flex", overflowX: "auto", whiteSpace: "nowrap", borderTop:`2px solid ${T.primary}`,
                 background: T.bgSection, padding:"4px 8px 0", gap:2, alignItems:"flex-end" }}>
                 {TABS.map(t => (

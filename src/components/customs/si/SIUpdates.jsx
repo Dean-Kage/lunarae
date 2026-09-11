@@ -16,11 +16,10 @@ const btnDanger = { background: 'rgba(239,68,68,0.07)', border: '1px solid rgba(
 const ST_COLOR = { draft: C.blue, published: C.green, expired: C.red, pending_review: C.gold, superseded: C.muted, archived: C.muted }
 
 function authHeaders() {
-  const t = localStorage.getItem('lunarae_auth_token')
-  return { 'Content-Type': 'application/json', ...(t ? { Authorization: `Bearer ${t}` } : {}) }
+  return { 'Content-Type': 'application/json' }
 }
 async function apiFetch(path, opts = {}) {
-  const res = await fetch(path, { ...opts, headers: { ...authHeaders(), ...(opts.headers || {}) } })
+  const res = await fetch(path, { ...opts, credentials: 'include', headers: { ...authHeaders(), ...(opts.headers || {}) } })
   const data = await res.json()
   if (!res.ok) throw new Error(data.error || 'Request failed')
   return data

@@ -1,0 +1,131 @@
+{
+  "title": "Zimbabwe Customs Intelligence Knowledge Base",
+  "version": "2024",
+  "sources": ["SI 122 of 2001", "SI 35 of 2024", "Customs and Excise Act [Chapter 23:02]", "CBCA [Chapter 21:02]", "Finance Act 2024"],
+  "topics": [
+    {
+      "id": "si122",
+      "title": "SI 122 of 2001 — Customs and Excise (Tariff) Notice",
+      "keywords": ["si 122", "statutory instrument 122", "tariff", "import duty rates", "excise", "tariff schedule"],
+      "content": "Statutory Instrument 122 of 2001 is the principal tariff instrument governing import duty rates in Zimbabwe. It is made under the Customs and Excise Act [Chapter 23:02].\n\nKey provisions:\n• Sets out the National Customs Tariff based on the Harmonised System (HS) nomenclature.\n• Specifies rates of import duty (ad valorem, specific, or compound).\n• Identifies goods subject to excise duty.\n• Lists goods qualifying for duty rebates (capital equipment, raw materials, etc.).\n• Has been amended numerous times via subsequent SIs — the 2024 Finance Act brings further updates.\n\nHow it works:\n• Each HS heading/subheading has a corresponding tariff line.\n• The tariff line shows: General Rate (MFN), SADC Rate, COMESA Rate.\n• Goods from SADC countries attract preferential (usually 0%) rate with a valid SADC Certificate of Origin.\n• Goods from COMESA countries attract reduced rates with a COMESA Certificate of Origin.\n• The Finance Act (Budget) updates specific rates annually."
+    },
+    {
+      "id": "si35_2024",
+      "title": "SI 35 of 2024 — Customs and Excise (Tariff) (Amendment) Notice, 2024",
+      "keywords": ["si 35", "si 35 2024", "statutory instrument 35", "2024 tariff amendment", "budget 2024"],
+      "content": "Statutory Instrument 35 of 2024 amends SI 122 of 2001. It was gazetted to give effect to the 2024 National Budget tariff changes announced by the Minister of Finance.\n\nKey changes in SI 35 of 2024:\n• Increased surtax on cooking oil imports from 25% to 40% to protect local edible oil producers.\n• Increased duty on imported textiles and clothing (Chapter 61 and 62) — additional surtax of 20% applied.\n• Removal of duty on solar panels (HS 8541) and solar water heaters — 0% duty AND 0% VAT.\n• Reduction of duty on electric vehicles (HS 8703) to 0% duty, 0% VAT.\n• Duty waiver on agricultural inputs — fertilizers and seeds — 0% for 2024 season.\n• Introduction of USD-based specific duties on beer and spirits (replacing percentage-based).\n• Duty on imported second-hand clothing (Chapter 61/62) increased — surtax now 40% + USD 3/kg.\n• Medicaments (HS 3004): maintained at 0% duty, 0% VAT.\n• New levy on imported plastic packaging: USD 0.10/kg environmental levy.\n• Duty on lithium-ion batteries for solar/EV use: 0%.\n\nCompanies should review their tariff classifications against SI 35 to ensure they are using current rates."
+    },
+    {
+      "id": "cbca_overview",
+      "title": "Cross-Border Controls Act (CBCA) Overview",
+      "keywords": ["cbca", "cross border", "border control", "port of entry", "declaration"],
+      "content": "The Cross-Border Controls Act [Chapter 21:02] is the primary legislation governing the movement of goods, persons and currency across Zimbabwe's international borders.\n\nKey provisions:\n• All goods entering or leaving Zimbabwe must pass through designated Ports of Entry.\n• Importers/exporters must make a full declaration to ZIMRA customs officers.\n• Undeclared goods are liable to forfeiture.\n• Currency declaration: travellers may carry up to USD 2,000 without declaration. Above this, declaration to ZIMRA is mandatory.\n• Commercial imports require a Bill of Entry (SAD 500 form) to be lodged with ZIMRA.\n• ZIMRA has the authority to conduct risk-based physical inspections of goods and persons.\n• Goods in transit must be covered by a transit bond.\n• Temporary imports (e.g. equipment for events) require a Temporary Import Permit (TIP).\n\nEnforcement:\n• ZIMRA customs officers, ZRP, and ZIMDEF have enforcement powers at borders.\n• Penalties for offences range from fines to forfeiture to imprisonment.\n• The CBCA established a unified border control regime replacing the fragmented pre-2000 framework."
+    },
+    {
+      "id": "customs_value",
+      "title": "Customs Valuation — How CIF Value is Determined",
+      "keywords": ["customs value", "cif", "valuation", "invoice value", "cost insurance freight"],
+      "content": "Zimbabwe uses the WTO Agreement on Customs Valuation, adopted via the Customs and Excise Act. The primary method is transaction value.\n\nCIF (Cost + Insurance + Freight) Basis:\n• Cost: the price paid or payable for the goods in the export country.\n• Insurance: actual insurance premium for the shipment.\n• Freight: actual freight/transport cost to the Zimbabwean port of entry.\n\nIf actual insurance/freight not available:\n• Insurance is estimated at 0.5% of the cost.\n• Freight is estimated using ZIMRA freight tables (published annually).\n\nOther valuation methods (applied in order):\n1. Transaction value\n2. Transaction value of identical goods\n3. Transaction value of similar goods\n4. Deductive method\n5. Computed method\n6. Fall-back method\n\nDuty is calculated on the CIF value:\n  Import Duty = CIF Value × Duty Rate\n  VAT = (CIF + Import Duty) × 15%\n\nZIMRA may reject declared values if they appear undervalued. Undervaluation is a customs offence."
+    },
+    {
+      "id": "sadc_origin",
+      "title": "SADC Certificate of Origin — Preferential Rates",
+      "keywords": ["sadc", "certificate of origin", "preferential", "rules of origin", "sadc trade protocol"],
+      "content": "Zimbabwe is a member of the SADC Free Trade Area (FTA). Goods originating in SADC countries attract preferential (often 0%) import duty rates under the SADC Trade Protocol.\n\nRequirements for SADC preferential rate:\n• The goods must be manufactured in a SADC member state.\n• They must satisfy the applicable Rules of Origin (transformation criteria).\n• A valid SADC Certificate of Origin (Form A) must accompany the shipment.\n• The certificate is issued by the relevant authority in the exporting SADC country.\n\nRules of Origin:\n• Wholly obtained: goods entirely produced in SADC (e.g. raw agricultural produce).\n• Sufficiently transformed: non-originating materials must undergo a specified transformation (e.g. change of HS heading at 4-digit level, or value-added threshold of 35–45%).\n\nSADC Member States (2024): Angola, Botswana, Comoros, DRC, Eswatini, Lesotho, Madagascar, Malawi, Mauritius, Mozambique, Namibia, Seychelles, South Africa, Tanzania, Zambia, Zimbabwe.\n\nInvalid or fraudulent certificates of origin attract penalties and loss of preferential rate."
+    },
+    {
+      "id": "comesa_origin",
+      "title": "COMESA Certificate of Origin — Preferential Rates",
+      "keywords": ["comesa", "certificate of origin", "preferential", "comesa fta"],
+      "content": "Zimbabwe is a member of COMESA (Common Market for Eastern and Southern Africa). COMESA operates a Free Trade Area with preferential tariff rates for qualifying goods.\n\nRequirements:\n• Valid COMESA Certificate of Origin issued by the exporting country's authority.\n• Goods must satisfy COMESA Rules of Origin (35% value-added in COMESA region, or CTH — Change of Tariff Heading at 4-digit level).\n• Zimbabwe applies reduced (not always zero) rates to COMESA goods — typically 60% of the general rate.\n\nCOMESA Member States relevant to Zimbabwe: Kenya, Egypt, Ethiopia, Uganda, Rwanda, Mauritius, Zambia, Malawi, DRC, Burundi, among others.\n\nNote: Where a country is both SADC and COMESA, Zimbabwe typically applies the SADC rate as it is usually more favourable."
+    },
+    {
+      "id": "rebates",
+      "title": "Duty Rebates and Suspensions",
+      "keywords": ["rebate", "duty rebate", "capital equipment", "raw material rebate", "rebate of duty"],
+      "content": "The Customs and Excise Act (Schedule 3 of SI 122) provides for rebates of import duty on certain categories of goods.\n\nCommon rebates applicable in Zimbabwe:\n\n1. Capital Equipment Rebate:\n   • Machinery, equipment and tools not manufactured locally may qualify for 0% duty.\n   • Application to ZIMRA Commissioner required.\n   • Goods must be for direct use in production.\n   • ZIMDEF levy of 1% still applies.\n\n2. Raw Materials Rebate:\n   • Manufacturers can import raw materials at reduced/zero duty for use in production.\n   • Bill of Entry must reflect the rebate item number.\n   • Goods must be used as declared — misuse triggers full duty recovery + penalties.\n\n3. Diplomatic Rebate:\n   • Goods for diplomatic missions: zero duty on personal effects and official items.\n\n4. Agricultural Inputs Rebate (2024 — SI 35):\n   • Fertilizers and seeds: 0% duty for the 2024/2025 agricultural season.\n\n5. Mining Equipment Rebate:\n   • Mining machinery listed in the Fifth Schedule of SI 122: 0% duty.\n\nProcedure:\n   • Lodge the BOE with the rebate item code.\n   • Keep proof of use for 5 years (ZIMRA audit period).\n   • Cannot claim rebate retrospectively after goods are cleared on general rate."
+    },
+    {
+      "id": "vat_imports",
+      "title": "VAT on Imports — Zimbabwe",
+      "keywords": ["vat", "value added tax", "import vat", "zero rated", "vat exemption"],
+      "content": "Value Added Tax (VAT) applies to all imports into Zimbabwe at the standard rate of 15%, calculated on the CIF value PLUS import duty.\n\nFormula:\n  VAT = (CIF Value + Import Duty) × 15%\n\nZero-Rated goods (0% VAT on imports):\n• Basic foodstuffs: bread, sugar, fresh milk, maize meal, cooking oil (when zero-rated by Finance Act)\n• Agricultural inputs: seeds, fertilizers\n• Pharmaceutical products (HS 3003, 3004)\n• Medical devices and equipment\n• Solar panels and solar water heaters (from 2024 under SI 35)\n• Electric vehicles (from 2024)\n• Baby formula\n• Sanitary wear (from 2019)\n• Exports (zero-rated by definition)\n\nVAT-Exempt goods:\n• Financial services\n• Residential accommodation\n• Public transport services\n• Educational services\n\nImporters registered for VAT (with a valid ZIMRA VAT Certificate) can claim input VAT on commercial imports, subject to normal VAT apportionment rules."
+    },
+    {
+      "id": "excise_duty",
+      "title": "Excise Duty on Imports",
+      "keywords": ["excise", "excise duty", "beer excise", "tobacco excise", "fuel excise", "alcohol excise"],
+      "content": "Excise duty applies to certain categories of goods in addition to import duty and VAT. In Zimbabwe, excise on imports mirrors the domestic excise applied to locally manufactured equivalents.\n\nExcise rates (as at 2024 — SI 35):\n\nBeer (HS 2203):\n• USD 0.0930 per litre (applies to imports and local production equally)\n\nWine (HS 2204–2206):\n• USD 1.50 per litre\n\nSpirits / Liqueurs (HS 2207–2208):\n• USD 4.00 per litre of absolute alcohol\n• e.g. 1 litre of 40% spirits = 0.4 litres absolute alcohol × $4 = $1.60 excise\n\nCigarettes (HS 2402):\n• USD 12.00 per 1,000 cigarettes\n• e.g. 1 carton (200 cigarettes) = $2.40 excise\n\nPetrol (HS 2710.12):\n• USD 0.30 per litre\n\nDiesel (HS 2710.19):\n• USD 0.25 per litre\n\nLPG (HS 2711):\n• USD 0.10 per kilogram\n\nExcise duty is calculated on the volume or quantity of goods, not their value. It is paid at point of entry for imports."
+    },
+    {
+      "id": "duty_calculation",
+      "title": "How to Calculate Total Import Costs",
+      "keywords": ["duty calculation", "how to calculate", "total payable", "import cost", "formula"],
+      "content": "Step-by-step calculation of total import cost for a commercial shipment into Zimbabwe:\n\nStep 1: Determine Customs Value (CIF)\n  CIF = Cost of goods + Insurance + Freight to Zimbabwe border\n\nStep 2: Apply Import Duty\n  Import Duty = CIF × Import Duty Rate\n  (Use general/MFN rate unless SADC/COMESA COO presented)\n\nStep 3: Apply Surtax (if applicable)\n  Surtax = CIF × Surtax Rate (e.g. cooking oil, clothing)\n\nStep 4: Apply Excise Duty (if applicable)\n  Excise = Quantity × Specific Rate (for alcohol, tobacco, fuel)\n\nStep 5: Calculate VAT\n  VAT Base = CIF + Import Duty + Surtax + Excise\n  VAT = VAT Base × 15% (or 0% if zero-rated)\n\nStep 6: Add Levies\n  ZIMDEF Levy = CIF × 1%\n  AIDS Levy = Import Duty × 3%\n\nStep 7: Total Payable to ZIMRA\n  = Import Duty + Surtax + Excise + VAT + ZIMDEF Levy + AIDS Levy\n\nExample:\n  Goods: Clothing (HS 6203), CIF = USD 5,000, from China (general rate)\n  Import Duty: 40% of 5,000 = 2,000\n  Surtax: 20% of 5,000 = 1,000\n  VAT Base: 5,000 + 2,000 + 1,000 = 8,000\n  VAT: 15% of 8,000 = 1,200\n  ZIMDEF: 1% of 5,000 = 50\n  AIDS Levy: 3% of 2,000 = 60\n  Total payable: 2,000 + 1,000 + 1,200 + 50 + 60 = USD 4,310"
+    },
+    {
+      "id": "boe_process",
+      "title": "BOE / SAD Process — Clearing Procedure",
+      "keywords": ["boe", "bill of entry", "sad", "clearing procedure", "customs clearance", "lodge"],
+      "content": "The Bill of Entry (BOE) — also called the Single Administrative Document (SAD) — is the primary customs declaration document in Zimbabwe.\n\nForms used:\n• SAD 500: the standard import declaration form\n• SAD 502: used for transit goods\n• SAD 505: used for temporary imports\n\nClearing process:\n1. Importer/Clearing Agent obtains all shipping documents from the exporter.\n2. Agent classifies goods under the correct HS code (tariff classification).\n3. Agent lodges the BOE electronically on ASYCUDA World (Zimbabwe Customs System).\n4. ZIMRA risk management system assigns the declaration to a channel:\n   - Green Channel: automatic clearance, no physical exam\n   - Yellow Channel: document verification only\n   - Red Channel: physical inspection of goods required\n5. Customs duties and taxes are assessed.\n6. Importer/agent pays duties via approved payment method (RTGS, ZIMRA account).\n7. Customs releases the goods once payment is confirmed.\n8. Agent collects original Bill of Lading and presents to shipping line/freight station to collect cargo.\n\nASYCUDA World:\n• Zimbabwe uses ASYCUDA World for all customs declarations.\n• Clearing agents must be registered with ZIMRA as licensed clearing agents.\n• BOEs can be lodged at any ZIMRA border post or remotely via the web."
+    },
+    {
+      "id": "transit_goods",
+      "title": "Transit Goods and Bonded Warehouses",
+      "keywords": ["transit", "bonded warehouse", "transit bond", "t1", "through bill of lading"],
+      "content": "Transit goods pass through Zimbabwe without being placed into free circulation. Common scenario: goods destined for Zambia, DRC, Botswana or other landlocked countries entering via Beit Bridge or Chirundu.\n\nRequirements for transit:\n• Transit bond lodged with ZIMRA (or backed by a bank guarantee)\n• SAD 502 (transit declaration) lodged at entry port\n• Goods must exit Zimbabwe within the permitted transit period (usually 5–10 days)\n• Customs escort may be required for high-value or sensitive goods\n• Bond is cancelled once proof of exit is received from the exit port\n\nBonded Warehouses:\n• Goods can be stored in a ZIMRA-licensed bonded warehouse without paying duty.\n• Duty is suspended while goods remain in bond.\n• Goods can be re-exported from bonded warehouse without paying duty.\n• If goods are taken out for local consumption, full duty + VAT become payable.\n• ZIMRA licences bonded warehouses — operators must post a substantial bond.\n\nManufacturing Under Bond (MUB):\n• Manufacturers can import raw materials duty-free under bond.\n• They must produce and export the finished goods.\n• If goods are sold locally, duty is payable on the raw material component."
+    },
+    {
+      "id": "zimdef",
+      "title": "ZIMDEF Levy",
+      "keywords": ["zimdef", "zimdef levy", "human resources levy", "training levy"],
+      "content": "ZIMDEF (Zimbabwe Manpower Development Fund) levy applies to imported goods at 1% of the CIF value.\n\nLegal basis: ZIMDEF Act [Chapter 28:09]\n\nRate: 1% of customs (CIF) value\n\nApplicability: All imported goods except:\n• Goods specifically exempted (diplomatic, humanitarian aid, certain capital goods)\n• Goods imported under bilateral agreements\n\nPayment: Collected by ZIMRA at point of importation, together with import duty and VAT.\n\nPurpose: Funds technical and vocational training in Zimbabwe through ZIMDEF.\n\nNote: ZIMDEF levy applies even on goods that attract 0% import duty (e.g. some capital equipment)."
+    },
+    {
+      "id": "evs",
+      "title": "Electric Vehicles — Import Incentives 2024",
+      "keywords": ["electric vehicle", "ev", "electric car", "ev duty", "zero duty ev"],
+      "content": "Under SI 35 of 2024, the Zimbabwean government introduced significant incentives for electric vehicle imports:\n\nDuty: 0% import duty (reduced from 40%)\nVAT: 0% VAT (previously 15%)\nSurtax: None\n\nApplicable codes:\n• HS 8703.80 — Battery electric vehicles (BEV)\n• HS 8703.60 — Plug-in hybrid electric vehicles (PHEV) — partial incentive\n\nConditions:\n• Vehicle must be a fully electric vehicle (for the 0%/0% benefit)\n• PHEVs attract 0% duty but standard 15% VAT\n• Age restriction still applies: vehicle must not be more than 5 years old\n• VID import permit still required\n• Vehicle must be right-hand drive for private importation\n\nRelated incentives:\n• Solar panels: 0% duty, 0% VAT\n• Lithium-ion batteries for solar/EV: 0% duty\n• EV charging equipment (HS 8504): 0% duty\n\nThis policy aligns with Zimbabwe's Green Economy targets under Vision 2030."
+    },
+    {
+      "id": "forex_control",
+      "title": "Foreign Currency Control — RBZ Rules",
+      "keywords": ["forex", "foreign currency", "rbz", "exchange control", "forex allocation", "currency"],
+      "content": "Zimbabwe maintains foreign currency controls administered by the Reserve Bank of Zimbabwe (RBZ) under the Exchange Control Act.\n\nKey rules for importers:\n\n1. Foreign Currency Allocation:\n   • Importers must obtain an exchange control approval (Foreign Currency Allocation) from RBZ or an authorised dealer (commercial bank) before remitting payment for imports.\n   • Applications submitted through commercial banks using Form CD1 (Import Exchange Control form).\n\n2. Import Payment:\n   • Payments can be made in USD, ZAR, EUR, GBP, CNY and other approved currencies.\n   • Zimbabwe Gold (ZWG) can be used for local payments (duties to ZIMRA).\n   • ZIMRA accepts duties in ZWG at the official exchange rate.\n\n3. Documentary Requirements for FX:\n   • Proforma invoice from supplier\n   • Import licence (if applicable)\n   • Signed contract or purchase order\n   • Shipping documents once goods arrive\n\n4. Time Limits:\n   • Payment must be made within 90 days of shipment\n   • Unutilised FX must be surrendered to RBZ within the stipulated period\n\n5. Traveller Limits:\n   • Residents: may carry up to USD 2,000 cash without declaration at border\n   • Above USD 2,000: must declare to customs\n   • Above USD 10,000: requires prior RBZ approval"
+    }
+  ],
+  "faq": [
+    {
+      "q": "What documents do I need to import goods commercially into Zimbabwe?",
+      "a": "For commercial imports you need: (1) Bill of Entry / SAD 500 form, (2) Commercial invoice, (3) Packing list, (4) Bill of Lading or Airway Bill, (5) Insurance certificate, (6) Import licence if the goods are controlled, (7) Certificate of Origin for preferential duty rates, (8) Foreign currency allocation approval from your bank."
+    },
+    {
+      "q": "Is VAT charged on imports?",
+      "a": "Yes. VAT at 15% applies on most imports. The VAT base is CIF value plus import duty. Zero-rated goods (0% VAT) include pharmaceutical products, solar panels, basic foodstuffs such as bread and milk, medical equipment, and electric vehicles (from 2024)."
+    },
+    {
+      "q": "Can I import used clothing?",
+      "a": "Yes, but second-hand clothing attracts high duties. Under SI 35 of 2024, used clothing faces: 40% import duty + 40% surtax + USD 3/kg specific duty, plus 15% VAT. Commercial importers of used clothing must also comply with ZIMDEF levy. The effective total cost can exceed 100% of the CIF value."
+    },
+    {
+      "q": "How long does it take to clear goods at the border?",
+      "a": "For a routine commercial shipment on the Green Channel, clearance can take 2–4 hours once the BOE is accepted. Yellow channel (document check) adds 1–2 days. Red channel (physical inspection) can take 3–7 days. Having all documents correct before lodging significantly reduces delays."
+    },
+    {
+      "q": "Are solar panels duty-free?",
+      "a": "Yes. Under SI 35 of 2024, solar panels (HS 8541) attract 0% import duty AND 0% VAT. Lithium-ion batteries for solar use also attract 0% duty. This is part of Zimbabwe's renewable energy incentive programme."
+    },
+    {
+      "q": "What is ASYCUDA World?",
+      "a": "ASYCUDA World (Automated System for Customs Data) is the customs management system used by ZIMRA for processing all import, export and transit declarations. Clearing agents lodge Bills of Entry electronically on ASYCUDA. Zimbabwe adopted ASYCUDA World to replace earlier manual processes."
+    },
+    {
+      "q": "What is the penalty for importing prohibited goods?",
+      "a": "Importing prohibited goods without the required licence/permit results in: (1) forfeiture of all goods, (2) fine of up to 4× the value of the goods, (3) possible imprisonment of up to 5 years, and (4) cancellation of import/clearing agent licence. Prohibited goods include firearms without a ZRP permit, narcotics, counterfeit goods, and pirated material."
+    },
+    {
+      "q": "Do I need a clearing agent to import goods?",
+      "a": "Legally, importers can lodge BOEs themselves if they have an ASYCUDA World account and are registered with ZIMRA. However, in practice, most commercial importers use licensed clearing agents because of the complexity of tariff classification, document requirements, and ASYCUDA submission. Agents are licensed by ZIMRA and must renew annually."
+    }
+  ]
+}

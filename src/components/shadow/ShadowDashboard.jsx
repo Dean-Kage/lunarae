@@ -8,8 +8,7 @@ const th  = { textAlign:'left', padding:'10px 14px', color:C.muted, fontWeight:7
 const td  = { padding:'10px 14px', color:C.sub, verticalAlign:'middle', borderBottom:`1px solid #F1F3F7` }
 
 function authHdr() {
-  const t = localStorage.getItem('lunarae_auth_token')
-  return { 'Content-Type':'application/json', ...(t?{Authorization:`Bearer ${t}`}:{}) }
+  return { 'Content-Type':'application/json' }
 }
 
 function fmt(n,dec=0) { return Number(n||0).toLocaleString(undefined,{minimumFractionDigits:dec,maximumFractionDigits:dec}) }
@@ -147,8 +146,8 @@ export default function ShadowDashboard() {
   const loadStats = useCallback(async () => {
     try {
       const [rs, rr] = await Promise.all([
-        fetch('/api/customs/shadow/stats',  { headers:authHdr() }).then(r=>r.json()),
-        fetch('/api/customs/shadow/report', { headers:authHdr() }).then(r=>r.json()),
+        fetch('/api/customs/shadow/stats',  { credentials:'include', headers:authHdr() }).then(r=>r.json()),
+        fetch('/api/customs/shadow/report', { credentials:'include', headers:authHdr() }).then(r=>r.json()),
       ])
       if (rs.success) setStats(rs.data)
       if (rr.success) setReport(rr.data)
@@ -160,7 +159,7 @@ export default function ShadowDashboard() {
     try {
       const p = new URLSearchParams({ limit:LIMIT, offset:(page-1)*LIMIT })
       if (field) p.set('field', field)
-      const r = await fetch(`/api/customs/shadow/mismatches?${p}`, { headers:authHdr() })
+      const r = await fetch(`/api/customs/shadow/mismatches?${p}`, { credentials:'include', headers:authHdr() })
       const d = await r.json()
       if (d.success) { setItems(d.data.items); setTotal(d.data.total) }
     } catch {}

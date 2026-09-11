@@ -19,8 +19,7 @@ function useIsMobile(bp = 900) {
 
 /* ── Auth helper ─────────────────────────────────────────── */
 function authHdr() {
-  const t = localStorage.getItem('lunarae_auth_token')
-  return { 'Content-Type': 'application/json', ...(t ? { Authorization: `Bearer ${t}` } : {}) }
+  return { 'Content-Type': 'application/json' }
 }
 
 /* ── Formatters ──────────────────────────────────────────── */
@@ -114,7 +113,7 @@ export default function ActivityCenter() {
     try {
       const p = new URLSearchParams({ page, limit: LIMIT })
       Object.entries(filters).forEach(([k, v]) => { if (v) p.set(k, v) })
-      const res  = await fetch(`${API}/api/audit?${p}`, { headers: authHdr() })
+      const res  = await fetch(`${API}/api/audit?${p}`, { credentials: 'include', headers: authHdr() })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || 'Failed to load activity')
       setLogs(data.logs || [])
@@ -130,7 +129,7 @@ export default function ActivityCenter() {
   const loadMetrics = useCallback(async () => {
     if (!isAdmin) return
     try {
-      const res  = await fetch(`${API}/api/audit/admin/metrics`, { headers: authHdr() })
+      const res  = await fetch(`${API}/api/audit/admin/metrics`, { credentials: 'include', headers: authHdr() })
       const data = await res.json()
       if (res.ok) setMetrics(data)
     } catch {}

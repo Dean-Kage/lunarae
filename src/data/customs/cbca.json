@@ -1,0 +1,140 @@
+{
+  "title": "Cross-Border Controls Act (CBCA) — Zimbabwe",
+  "act": "Cross-Border Controls Act [Chapter 21:02]",
+  "regulator": "Zimbabwe Revenue Authority (ZIMRA)",
+  "lastUpdated": "2024",
+  "overview": "The CBCA governs the movement of goods, currency, and persons across Zimbabwe's borders. It consolidates customs, excise, and immigration enforcement at all ports of entry.",
+  "portOfEntry": {
+    "description": "All goods entering or leaving Zimbabwe must pass through a designated Port of Entry.",
+    "ports": [
+      { "name": "Beit Bridge", "type": "Road/Rail", "province": "Matabeleland South", "direction": "RSA" },
+      { "name": "Forbes/Mutare", "type": "Road/Rail", "province": "Manicaland", "direction": "Mozambique" },
+      { "name": "Chirundu", "type": "Road/Rail", "province": "Mashonaland West", "direction": "Zambia" },
+      { "name": "Kazungula", "type": "Road/Ferry", "province": "Matabeleland North", "direction": "Botswana/Zambia" },
+      { "name": "Victoria Falls", "type": "Road/Rail", "province": "Matabeleland North", "direction": "Zambia" },
+      { "name": "Kariba", "type": "Road/Ferry", "province": "Mashonaland West", "direction": "Zambia" },
+      { "name": "Harare International Airport", "type": "Air", "province": "Harare", "direction": "International" },
+      { "name": "Joshua Mqabuko Nkomo Airport", "type": "Air", "province": "Bulawayo", "direction": "International" },
+      { "name": "Plumtree", "type": "Road", "province": "Matabeleland North", "direction": "Botswana" }
+    ]
+  },
+  "requirements": [
+    {
+      "category": "Commercial Imports",
+      "requirements": [
+        "Bill of Entry (BOE) / Single Administrative Document (SAD)",
+        "Commercial Invoice from supplier",
+        "Packing List",
+        "Bill of Lading or Airway Bill",
+        "Import Licence (if applicable — see controlled goods list)",
+        "Certificate of Origin (for preferential tariff rates)",
+        "Insurance Certificate",
+        "ZIMRA Customs Assessment Notice",
+        "Forex Allocation Approval (for foreign currency payments)"
+      ]
+    },
+    {
+      "category": "Currency / Cash",
+      "requirements": [
+        "Travellers may carry up to USD 2,000 without declaration",
+        "USD 2,001–10,000: must declare at border; RBZ Form required",
+        "Above USD 10,000: RBZ special approval required",
+        "ZWG (Zimbabwe Gold): free movement within SADC limits",
+        "Failure to declare forfeiture of entire amount"
+      ]
+    },
+    {
+      "category": "Personal Effects / Travellers",
+      "requirements": [
+        "Residents returning: rebate up to USD 200 duty-free (1 trip per 30 days)",
+        "Non-residents: personal effects temporarily imported — must re-export",
+        "Prohibited items: firearms without permit, drugs, pirated goods, exotic animals",
+        "Prohibited currency: Rand above R25,000 without SARB approval"
+      ]
+    },
+    {
+      "category": "Vehicles",
+      "requirements": [
+        "Vehicle Import Permit from Vehicle Inspection Department (VID)",
+        "Customs Value Assessment (CVA) — ZIMRA",
+        "Roadworthy Certificate from country of origin",
+        "Valid Road Motor Services Licence (commercial vehicles)",
+        "Temporary Import Permit (TIP) for foreign-registered vehicles staying <90 days"
+      ]
+    },
+    {
+      "category": "Goods Under Rebate",
+      "requirements": [
+        "Rebate Entry must be lodged",
+        "Goods must be used for the purpose stated in the rebate",
+        "Any deviation requires prior ZIMRA approval",
+        "Bond may be required for high-value rebate goods"
+      ]
+    }
+  ],
+  "prohibitedGoods": [
+    "Narcotics and psychotropic substances (without special licence)",
+    "Firearms and ammunition (without Police Firearms Permit)",
+    "Counterfeit goods and intellectual property infringing products",
+    "Pornographic material",
+    "Hazardous waste (Basel Convention compliance)",
+    "Ozone-depleting substances (Montreal Protocol controlled)",
+    "Uncertified GM products (without ZERA approval)",
+    "Pirated software and media",
+    "Ivory, rhino horn and other CITES-listed wildlife products",
+    "Meat and agricultural products without phytosanitary certificate"
+  ],
+  "restrictedGoods": [
+    { "good": "Firearms and ammunition", "authority": "Zimbabwe Republic Police — Firearms Bureau" },
+    { "good": "Medicines and pharmaceuticals", "authority": "Medicines Control Authority of Zimbabwe (MCAZ)" },
+    { "good": "Food items", "authority": "Zimbabwe Food Safety Authority (ZFSA)" },
+    { "good": "Agricultural produce", "authority": "Ministry of Lands, Agriculture — Phytosanitary" },
+    { "good": "Petroleum products", "authority": "Zimbabwe Energy Regulatory Authority (ZERA)" },
+    { "good": "Tobacco products", "authority": "Tobacco Industry Marketing Board (TIMB)" },
+    { "good": "Alcoholic beverages", "authority": "Ministry of Industry and Commerce — Liquor Licensing" },
+    { "good": "Precursor chemicals", "authority": "INTERPOL / ZRP Drug Enforcement" },
+    { "good": "Telecommunications equipment", "authority": "Postal and Telecommunications Regulatory Authority (POTRAZ)" },
+    { "good": "Nuclear/radioactive materials", "authority": "Zimbabwe Atomic Energy Commission (ZAEC)" },
+    { "good": "Wildlife and wildlife products", "authority": "Zimbabwe Parks and Wildlife Management Authority" },
+    { "good": "Gold and precious minerals", "authority": "Fidelity Printers and Refiners / MMCZ" }
+  ],
+  "penalties": [
+    { "offence": "Smuggling", "penalty": "Forfeiture of goods + fine up to 4× value of goods + imprisonment up to 5 years" },
+    { "offence": "Under-declaration of value", "penalty": "Payment of full duties + surcharge of 100% of duty + potential prosecution" },
+    { "offence": "Failure to declare currency", "penalty": "Forfeiture of full amount declared or found" },
+    { "offence": "False declaration", "penalty": "Fine up to USD 5,000 + imprisonment up to 2 years" },
+    { "offence": "Importation of prohibited goods", "penalty": "Forfeiture + fine + imprisonment depending on category" }
+  ],
+  "cbcaChecks": [
+    {
+      "id": "origin_docs",
+      "check": "Origin Documentation",
+      "description": "Does the shipment have a valid Certificate of Origin for preferential rates?",
+      "options": ["SADC Certificate of Origin (Form A)", "COMESA Certificate of Origin", "Standard commercial invoice (general rate)"]
+    },
+    {
+      "id": "import_licence",
+      "check": "Import Licence",
+      "description": "Does the product category require an import licence?",
+      "options": ["Check restricted goods list", "Apply to relevant ministry/authority"]
+    },
+    {
+      "id": "value_declaration",
+      "check": "Customs Value",
+      "description": "Is the customs value declared correctly (CIF basis)?",
+      "options": ["CIF = Cost + Insurance + Freight to point of entry"]
+    },
+    {
+      "id": "phytosanitary",
+      "check": "Phytosanitary/Sanitary",
+      "description": "Required for agricultural goods, food, animals",
+      "options": ["Phytosanitary certificate from exporting country", "Import permit from MoA Zimbabwe"]
+    },
+    {
+      "id": "currency",
+      "check": "Foreign Currency",
+      "description": "Is forex used in the transaction authorised?",
+      "options": ["RBZ foreign currency allocation approval", "Bank payment confirmation"]
+    }
+  ]
+}

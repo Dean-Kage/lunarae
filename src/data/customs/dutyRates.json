@@ -1,0 +1,395 @@
+{
+  "version": "2024",
+  "source": "Zimbabwe Customs and Excise Tariff (ZIMRA) — SI 122 of 2001 as amended",
+  "currency": "USD",
+  "notes": [
+    "Rates are ad valorem (% of CIF value) unless noted otherwise.",
+    "SADC preferential rates apply to goods with valid SADC Certificate of Origin.",
+    "COMESA rates apply to goods with valid COMESA Certificate of Origin.",
+    "Surtax applies on top of import duty on specific categories.",
+    "Excise duty applies on domestic manufacture and imports of controlled goods."
+  ],
+  "rates": [
+    {
+      "code": "0101-0106",
+      "description": "Live animals",
+      "general": 0,
+      "sadc": 0,
+      "comesa": 0,
+      "vat": 0,
+      "notes": "Zero-rated for VAT. Basic food security."
+    },
+    {
+      "code": "0401-0406",
+      "description": "Milk and dairy products",
+      "general": 25,
+      "sadc": 0,
+      "comesa": 10,
+      "vat": 0,
+      "notes": "Zero-rated VAT on basic dairy. Surtax of 40% may apply on butter."
+    },
+    {
+      "code": "0701-0714",
+      "description": "Edible vegetables",
+      "general": 25,
+      "sadc": 0,
+      "comesa": 10,
+      "vat": 0,
+      "notes": "Zero-rated VAT. Import permit required from Ministry of Agriculture."
+    },
+    {
+      "code": "0801-0814",
+      "description": "Edible fruit and nuts",
+      "general": 25,
+      "sadc": 0,
+      "comesa": 10,
+      "vat": 15,
+      "notes": ""
+    },
+    {
+      "code": "1001-1008",
+      "description": "Cereals (wheat, maize, rice, barley, sorghum)",
+      "general": 5,
+      "sadc": 0,
+      "comesa": 0,
+      "vat": 0,
+      "notes": "Zero-rated VAT. Maize: 5% duty; wheat: 5%; rice: 10%."
+    },
+    {
+      "code": "1006",
+      "description": "Rice",
+      "general": 10,
+      "sadc": 0,
+      "comesa": 5,
+      "vat": 15,
+      "notes": "Standard import duty 10%."
+    },
+    {
+      "code": "1101-1109",
+      "description": "Milling products — flour, starch",
+      "general": 25,
+      "sadc": 0,
+      "comesa": 10,
+      "vat": 0,
+      "notes": "Zero-rated VAT on bread flour."
+    },
+    {
+      "code": "1507-1516",
+      "description": "Vegetable oils (cooking oil, palm, sunflower, soya)",
+      "general": 40,
+      "sadc": 0,
+      "comesa": 20,
+      "vat": 15,
+      "notes": "Surtax of 25% on cooking oil. High protection for local manufacturers."
+    },
+    {
+      "code": "1701",
+      "description": "Cane or beet sugar",
+      "general": 40,
+      "sadc": 0,
+      "comesa": 25,
+      "vat": 15,
+      "surtax": 40,
+      "notes": "Surtax 40% applies. Import permit required. Quota system in place."
+    },
+    {
+      "code": "2201-2202",
+      "description": "Waters and non-alcoholic beverages",
+      "general": 40,
+      "sadc": 0,
+      "comesa": 20,
+      "vat": 15,
+      "notes": ""
+    },
+    {
+      "code": "2203",
+      "description": "Beer",
+      "general": 40,
+      "sadc": 25,
+      "comesa": 30,
+      "vat": 15,
+      "excise": "USD 0.0930 per litre",
+      "notes": "Excise duty: $0.093/litre for local; same rate applied on imports."
+    },
+    {
+      "code": "2204-2206",
+      "description": "Wine and fermented beverages",
+      "general": 40,
+      "sadc": 25,
+      "comesa": 30,
+      "vat": 15,
+      "excise": "USD 1.50 per litre",
+      "notes": ""
+    },
+    {
+      "code": "2207-2208",
+      "description": "Spirits and ethyl alcohol",
+      "general": 40,
+      "sadc": 25,
+      "comesa": 30,
+      "vat": 15,
+      "excise": "USD 4.00 per litre of absolute alcohol",
+      "notes": "Excise: $4.00 per litre absolute alcohol. Strict licensing required."
+    },
+    {
+      "code": "2401-2403",
+      "description": "Tobacco and cigarettes",
+      "general": 40,
+      "sadc": 25,
+      "comesa": 30,
+      "vat": 15,
+      "excise": "USD 12.00 per 1000 sticks",
+      "notes": "Excise: $12/1000 cigarettes. Import licence from MIC required."
+    },
+    {
+      "code": "2710",
+      "description": "Petroleum oils — petrol, diesel, paraffin",
+      "general": 5,
+      "sadc": 0,
+      "comesa": 0,
+      "vat": 15,
+      "excise": "USD 0.30 per litre (petrol); USD 0.25 per litre (diesel)",
+      "notes": "ZERA licence required for importation. Surtax may apply."
+    },
+    {
+      "code": "3003-3004",
+      "description": "Pharmaceutical products / medicines",
+      "general": 0,
+      "sadc": 0,
+      "comesa": 0,
+      "vat": 0,
+      "notes": "Zero duty and zero VAT on medicines. MSD/MCAZ registration required for controlled substances."
+    },
+    {
+      "code": "3301-3307",
+      "description": "Cosmetics, perfumery, toiletries",
+      "general": 40,
+      "sadc": 0,
+      "comesa": 20,
+      "vat": 15,
+      "notes": ""
+    },
+    {
+      "code": "3901-3926",
+      "description": "Plastics and plastic articles",
+      "general": 25,
+      "sadc": 0,
+      "comesa": 10,
+      "vat": 15,
+      "notes": ""
+    },
+    {
+      "code": "4401-4421",
+      "description": "Wood and articles of wood",
+      "general": 25,
+      "sadc": 0,
+      "comesa": 10,
+      "vat": 15,
+      "notes": "Forestry Commission permit required for logs and timber."
+    },
+    {
+      "code": "5201-5212",
+      "description": "Cotton, yarn and woven fabrics",
+      "general": 20,
+      "sadc": 0,
+      "comesa": 10,
+      "vat": 15,
+      "notes": ""
+    },
+    {
+      "code": "6101-6117",
+      "description": "Knitted/crocheted clothing",
+      "general": 40,
+      "sadc": 0,
+      "comesa": 25,
+      "vat": 15,
+      "notes": "Surtax 40% applies on used/second-hand clothing."
+    },
+    {
+      "code": "6201-6217",
+      "description": "Woven clothing and apparel",
+      "general": 40,
+      "sadc": 0,
+      "comesa": 25,
+      "vat": 15,
+      "notes": "Second-hand clothing: additional surtax + ZIMDEF levy."
+    },
+    {
+      "code": "6401-6405",
+      "description": "Footwear",
+      "general": 40,
+      "sadc": 0,
+      "comesa": 25,
+      "vat": 15,
+      "notes": "Surtax 40% applies on used footwear."
+    },
+    {
+      "code": "7201-7229",
+      "description": "Iron and steel products",
+      "general": 10,
+      "sadc": 0,
+      "comesa": 5,
+      "vat": 15,
+      "notes": ""
+    },
+    {
+      "code": "8401-8487",
+      "description": "Industrial machinery and mechanical appliances",
+      "general": 0,
+      "sadc": 0,
+      "comesa": 0,
+      "vat": 15,
+      "notes": "Capital goods: 0% duty. Used machinery requires ZIMDEF levy. Power generation: 0%."
+    },
+    {
+      "code": "8413",
+      "description": "Pumps",
+      "general": 0,
+      "sadc": 0,
+      "comesa": 0,
+      "vat": 15,
+      "notes": "Industrial pumps: 0% duty."
+    },
+    {
+      "code": "8415",
+      "description": "Air conditioning machines",
+      "general": 25,
+      "sadc": 0,
+      "comesa": 10,
+      "vat": 15,
+      "notes": ""
+    },
+    {
+      "code": "8418",
+      "description": "Refrigerators and freezers",
+      "general": 25,
+      "sadc": 0,
+      "comesa": 10,
+      "vat": 15,
+      "notes": ""
+    },
+    {
+      "code": "8471",
+      "description": "Computers, laptops, data processing machines",
+      "general": 0,
+      "sadc": 0,
+      "comesa": 0,
+      "vat": 15,
+      "notes": "Zero duty under ITA. VAT applies at 15%."
+    },
+    {
+      "code": "8501-8504",
+      "description": "Electric motors, generators, transformers",
+      "general": 0,
+      "sadc": 0,
+      "comesa": 0,
+      "vat": 15,
+      "notes": "Capital equipment: 0% duty."
+    },
+    {
+      "code": "8507",
+      "description": "Electric accumulators (batteries, lithium-ion)",
+      "general": 10,
+      "sadc": 0,
+      "comesa": 5,
+      "vat": 15,
+      "notes": "Li-ion for EVs or solar: 0% duty under green incentive."
+    },
+    {
+      "code": "8517",
+      "description": "Telephones, smartphones",
+      "general": 25,
+      "sadc": 0,
+      "comesa": 10,
+      "vat": 15,
+      "notes": "POTRAZ type-approval required before importation."
+    },
+    {
+      "code": "8528",
+      "description": "Monitors, TVs, projectors",
+      "general": 25,
+      "sadc": 0,
+      "comesa": 10,
+      "vat": 15,
+      "notes": ""
+    },
+    {
+      "code": "8541",
+      "description": "Solar panels (semiconductor devices)",
+      "general": 0,
+      "sadc": 0,
+      "comesa": 0,
+      "vat": 0,
+      "notes": "Zero duty AND zero VAT on solar panels under renewable energy incentive."
+    },
+    {
+      "code": "8544",
+      "description": "Insulated wire and cables",
+      "general": 10,
+      "sadc": 0,
+      "comesa": 5,
+      "vat": 15,
+      "notes": ""
+    },
+    {
+      "code": "8703",
+      "description": "Motor cars and passenger vehicles",
+      "general": 40,
+      "sadc": 25,
+      "comesa": 30,
+      "vat": 15,
+      "notes": "Age surcharge on vehicles >5 years. EV: 0% duty, 0% VAT."
+    },
+    {
+      "code": "8704",
+      "description": "Goods vehicles / trucks",
+      "general": 20,
+      "sadc": 10,
+      "comesa": 15,
+      "vat": 15,
+      "notes": "Road Motor Services licence required for commercial trucks."
+    },
+    {
+      "code": "8711",
+      "description": "Motorcycles",
+      "general": 40,
+      "sadc": 25,
+      "comesa": 30,
+      "vat": 15,
+      "notes": ""
+    },
+    {
+      "code": "9018-9021",
+      "description": "Medical and dental instruments",
+      "general": 0,
+      "sadc": 0,
+      "comesa": 0,
+      "vat": 0,
+      "notes": "Zero duty and zero VAT. MoHCC clearance may be required."
+    },
+    {
+      "code": "9401-9405",
+      "description": "Furniture, mattresses, lamps",
+      "general": 40,
+      "sadc": 0,
+      "comesa": 25,
+      "vat": 15,
+      "notes": ""
+    }
+  ],
+  "levies": [
+    { "name": "ZIMDEF Levy", "rate": "1% of CIF value", "applicability": "All imported goods except exempt categories", "authority": "ZIMDEF Act" },
+    { "name": "Carbon Tax", "rate": "USD 0.05 per litre", "applicability": "Petroleum products", "authority": "Finance Act" },
+    { "name": "AIDS Levy", "rate": "3% on duty payable", "applicability": "All dutiable goods", "authority": "Finance Act" },
+    { "name": "Customs Surcharge", "rate": "5% of duty payable", "applicability": "Some categories — see tariff", "authority": "Customs Act" }
+  ],
+  "ageDeductions": {
+    "description": "Age-based depreciation for used vehicles (8703)",
+    "schedule": [
+      { "age": "0-5 years", "deduction": 0 },
+      { "age": "6-8 years", "deduction": 5 },
+      { "age": "9-12 years", "deduction": 10 },
+      { "age": ">12 years", "deduction": 15 }
+    ]
+  }
+}

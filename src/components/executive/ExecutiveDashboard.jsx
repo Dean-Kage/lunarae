@@ -19,8 +19,7 @@ function useIsMobile(bp=900) {
 }
 
 function authHdr() {
-  const t = localStorage.getItem('lunarae_auth_token')
-  return { 'Content-Type':'application/json', ...(t?{Authorization:`Bearer ${t}`}:{}) }
+  return { 'Content-Type':'application/json' }
 }
 
 function Spinner() {
@@ -54,7 +53,7 @@ function ExportButton() {
   async function doExport(fmt) {
     setOpen(false); setBusy(fmt)
     try {
-      const res = await fetch(`/api/reporting/executive?format=${fmt}`, { headers:authHdr() })
+      const res = await fetch(`/api/reporting/executive?format=${fmt}`, { credentials:'include', headers:authHdr() })
       if (!res.ok) { const d=await res.json(); throw new Error(d.error||'Export failed') }
       const blob = await res.blob()
       const url  = URL.createObjectURL(blob)
@@ -146,7 +145,7 @@ export default function ExecutiveDashboard() {
   const load = useCallback(async () => {
     setLoading(true); setErr(null)
     try {
-      const res = await fetch('/api/reporting/executive', { headers:authHdr() })
+      const res = await fetch('/api/reporting/executive', { credentials:'include', headers:authHdr() })
       if (!res.ok) { const d=await res.json(); throw new Error(d.error||'Failed to load') }
       const d = await res.json()
       setData(d)

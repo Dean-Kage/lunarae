@@ -5,8 +5,9 @@ const log             = require('../utils/logger')
 const audit           = require('../middleware/audit')
 const generateInvoiceNumber = require('../utils/invoiceNumber')
 const gateway         = require('../services/paymentGateway')
+const { paymentLimiter } = require('../middleware/rateLimiter')
 
-const PLAN_PRICES = { free: 0, starter: 0.10, professional: 149, enterprise: 499 }
+const PLAN_PRICES = { free: 0, starter: 49, professional: 149, enterprise: 499 }
 const PLAN_LABELS = { free: 'Free', starter: 'Starter', professional: 'Professional', enterprise: 'Enterprise' }
 
 /* ── Activate subscription after successful payment ─────── */
@@ -128,7 +129,7 @@ router.get('/invoices/:id', verify, async (req, res) => {
 })
 
 /* ══ POST /api/payments/initiate — start payment ══════════ */
-router.post('/initiate', verify, audit('PAYMENT_CREATED', 'payment'), async (req, res) => {
+router.post('/initiate', paymentLimiter, verify, audit('PAYMENT_CREATED', 'payment'), async (req, res) => {
   const { invoice_id, payment_method, phone, email, name } = req.body
   const { company_id, id: user_id } = req.user
   const valid = ['ecocash', 'zipit', 'visa', 'mastercard']

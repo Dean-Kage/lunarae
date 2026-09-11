@@ -5,8 +5,9 @@ const DB = path.join(__dirname, '..', 'database');
 
 const tariffDB = require(path.join(DB, 'tariffCodes.json'));
 const siDB     = require(path.join(DB, 'siReferences.json'));
+const { ZW_VAT_RATE } = require('../../constants');
 
-const VAT_RATE = tariffDB._meta.vat_rate || 14.5;
+const VAT_RATE = tariffDB._meta.vat_rate || ZW_VAT_RATE;
 const CODES    = tariffDB.codes;
 
 function _normalise(hsCode) {

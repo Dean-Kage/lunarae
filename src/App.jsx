@@ -1,4 +1,5 @@
 import { useState, lazy, Suspense } from 'react'
+import { Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom'
 import { AuthProvider, useAuth } from './context/AuthContext.jsx'
 import Landing          from './pages/Landing.jsx'
 import ZimraBOEViewer   from './pages/ZimraBOEViewer.jsx'
@@ -18,81 +19,100 @@ import PaymentSuccess     from './pages/PaymentSuccess.jsx'
 import PaymentFailed      from './pages/PaymentFailed.jsx'
 import PaymentPending     from './pages/PaymentPending.jsx'
 import ActivityCenter    from './pages/ActivityCenter.jsx'
+import Worksheet         from './pages/Worksheet.jsx'
 import SubscriptionGate    from './components/SubscriptionGate.jsx'
-import OnboardingWizard   from './components/OnboardingWizard.jsx'
 import Login            from './pages/Login.jsx'
 import Register         from './pages/Register.jsx'
 import ForgotPassword   from './pages/ForgotPassword.jsx'
 import AcceptInvite     from './pages/AcceptInvite.jsx'
 import AppShell         from './layouts/AppShell.jsx'
 
+/* ── Page name → URL path mapping (used by onNavigate callers) ── */
+const PAGE_ROUTES = {
+  home:            '/dashboard',
+  dashboard:       '/dashboard',
+  boe:             '/boe',
+  zimra:           '/viewer',
+  viewer:          '/viewer',
+  profile:         '/profile',
+  company:         '/company',
+  users:           '/users',
+  history:         '/history',
+  admin:           '/admin',
+  analytics:       '/analytics',
+  customs:         '/customs',
+  simulator:       '/simulator',
+  checkout:        '/checkout',
+  payments:        '/payments',
+  activity:        '/activity',
+  worksheet:       '/worksheet',
+  'payment-success': '/payment/success',
+  'payment-failed':  '/payment/failed',
+  'payment-pending': '/payment/pending',
+}
+
 function LazySpinner() {
   return (
     <div style={{ minHeight: '100vh', background: '#F7F8FA', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: "'Inter', sans-serif" }}>
       <div style={{ textAlign: 'center' }}>
-        
-        {/* Updated Logo Badge (48x48) */}
-        <div style={{ 
-          width: 48, 
-          height: 48, 
-          borderRadius: 14, 
-          background: '#ffffff', // Swapped purple gradient to white to frame your logo asset perfectly
-          display: 'flex', 
-          alignItems: 'center', 
-          justifyContent: 'center', 
-          margin: '0 auto 16px', 
-          boxShadow: '0 8px 32px rgba(0,0,0,0.05)', // Softened shadow to blend seamlessly with the light theme background
-          overflow: 'hidden' // Masks the square logo asset edges cleanly within the 14px rounded corners
+        <div style={{
+          width: 48, height: 48, borderRadius: 14, background: '#ffffff',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          margin: '0 auto 16px', boxShadow: '0 8px 32px rgba(0,0,0,0.05)', overflow: 'hidden'
         }}>
-          <img 
-            src="/media/lunaraeai_logo.png" 
-            alt="Lunarae AI Logo" 
-            style={{ 
-              width: '100%', 
-              height: '100%', 
-              objectFit: 'cover' 
-            }} 
-          />
+          <img src="/media/lunaraeai_logo.png" alt="Lunarae AI" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
         </div>
-
         <div style={{ fontSize: 13, color: '#94A3B8' }}>Loading Lunarae AI…</div>
       </div>
     </div>
   )
 }
 
-/* ── Check URL for invite code on load ──────────────────── */
-function getInviteCode() {
-  const params = new URLSearchParams(window.location.search)
-  return params.get('invite') || null
+/* ── Protected route wrapper ────────────────────────────────── */
+function ProtectedRoute({ children }) {
+  const { user, loading } = useAuth()
+  const location = useLocation()
+
+  if (loading) return <LazySpinner />
+  if (!user) return <Navigate to="/login" state={{ from: location }} replace />
+  return children
 }
 
-/* ── Detect payment status landing page from URL path ───── */
-function getPaymentStatusPage() {
-  const p = window.location.pathname
-  if (p.includes('/payment/success')) return 'payment-success'
-  if (p.includes('/payment/failed'))  return 'payment-failed'
-  if (p.includes('/payment/pending')) return 'payment-pending'
-  return null
+/* ── Admin-only route wrapper ───────────────────────────────── */
+function AdminRoute({ children }) {
+  const { user, loading } = useAuth()
+  if (loading) return <LazySpinner />
+  if (!user) return <Navigate to="/login" replace />
+  if (user.role !== 'super_admin') return <Navigate to="/dashboard" replace />
+  return children
 }
 
-/* ── Inner app — rendered inside AuthProvider ───────────── */
+/* ── Guest-only route (redirect if logged in) ───────────────── */
+function GuestRoute({ children }) {
+  const { user, loading } = useAuth()
+  if (loading) return <LazySpinner />
+  if (user) return <Navigate to="/dashboard" replace />
+  return children
+}
+
+/* ── Inner app with router-aware navigation ─────────────────── */
 function AppInner() {
   const { user, loading } = useAuth()
-  const [page,         setPage]         = useState(() => getPaymentStatusPage() || 'home')
+  const rnav = useNavigate()
+  const location = useLocation()
   const [checkoutPlan, setCheckoutPlan] = useState(null)
-  const [authPage,     setAuthPage]     = useState(null) // null = show landing, 'login'|'register'|'forgot'
 
-  const inviteCode = getInviteCode()
-
+  /* navigate() keeps backward-compatible string-based API used by all pages */
   const navigate = (dest, param = null) => {
-    const resolved = dest === 'zimra' ? 'viewer' : dest
-    if (resolved === 'checkout') setCheckoutPlan(param)
-    setPage(resolved)
+    if (dest === 'checkout' && param) setCheckoutPlan(param)
+    const path = PAGE_ROUTES[dest] || '/dashboard'
+    rnav(path)
     window.scrollTo({ top: 0, behavior: 'instant' })
   }
 
-  /* ── Initial token verification ── */
+  /* Invite code detection — check URL params */
+  const inviteCode = new URLSearchParams(location.search).get('invite')
+
   if (loading) return (
     <div style={{
       minHeight: '100vh', background: '#F7F8FA',
@@ -101,138 +121,179 @@ function AppInner() {
     }}>
       <div style={{ textAlign: 'center' }}>
         <div style={{
-          width: 48, height: 48, borderRadius: 14,
-          background: '#ffffff', // Changed from purple gradient to white to match your logo asset
+          width: 48, height: 48, borderRadius: 14, background: '#ffffff',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
-          margin: '0 auto 16px',
-          boxShadow: '0 8px 32px rgba(0,0,0,0.05)', // Softened shadow to fit a clean white badge background
-          overflow: 'hidden', // Masks the square logo asset edges within the 14px rounded corners
+          margin: '0 auto 16px', boxShadow: '0 8px 32px rgba(0,0,0,0.05)', overflow: 'hidden',
         }}>
-          <img 
-            src="/media/lunaraeai_logo.png" 
-            alt="Lunarae AI Logo" 
-            style={{ 
-              width: '100%', 
-              height: '100%', 
-              objectFit: 'cover' 
-            }} 
-          />
+          <img src="/media/lunaraeai_logo.png" alt="Lunarae AI" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
         </div>
         <div style={{ fontSize: 13, color: '#94A3B8' }}>Verifying session…</div>
       </div>
     </div>
   )
 
-  /* ── Invite link — always shown, even when logged out ── */
+  /* Invite link always shown, even when logged out */
   if (inviteCode && !user) {
     return <AcceptInvite inviteCode={inviteCode} />
   }
 
-  /* ── Guest: marketing landing → login / register ── */
-  if (!user) {
-    if (authPage === 'register') return <Register onNavigate={setAuthPage} />
-    if (authPage === 'forgot')   return <ForgotPassword onNavigate={setAuthPage} />
-    if (authPage === 'login')    return <Login onNavigate={setAuthPage} />
-    // Default: show marketing landing page with guest CTAs
-    const guestNavigate = (dest) => {
-      if (dest === 'register') setAuthPage('register')
-      else setAuthPage('login')
-    }
-    return <Landing page="home" onNavigate={guestNavigate} isGuest />
-  }
-
-  /* ── Authenticated: show app ── */
-  /* BOE and Viewer have their own full-screen nav shells — no AppShell wrapper */
-  if (page === 'boe') return (
-    <SubscriptionGate onNavigate={navigate}>
-      <Suspense fallback={<LazySpinner />}>
-        <LunaraeBOE onNavigate={navigate} />
-      </Suspense>
-    </SubscriptionGate>
-  )
-
-  if (page === 'viewer') return <ZimraBOEViewer />
-
-  if (page === 'profile') return (
-    <AppShell onNavigate={navigate} page={page}>
-      <Profile onNavigate={navigate} />
-    </AppShell>
-  )
-
-  if (page === 'company') return (
-    <AppShell onNavigate={navigate} page={page}>
-      <CompanyDashboard onNavigate={navigate} />
-    </AppShell>
-  )
-
-  if (page === 'users') return (
-    <AppShell onNavigate={navigate} page={page}>
-      <UserManagement onNavigate={navigate} />
-    </AppShell>
-  )
-
-  if (page === 'history') return (
-    <AppShell onNavigate={navigate} page={page}>
-      <BoeHistory onNavigate={navigate} />
-    </AppShell>
-  )
-
-  if (page === 'admin') return (
-    <Suspense fallback={<LazySpinner />}>
-      <SuperAdmin onNavigate={navigate} />
-    </Suspense>
-  )
-
-  if (page === 'analytics') return (
-    <AppShell onNavigate={navigate} page={page}>
-      <Suspense fallback={<LazySpinner />}>
-        <InvoiceAnalytics onNavigate={navigate} />
-      </Suspense>
-    </AppShell>
-  )
-  if (page === 'customs')  return (
-    <AppShell onNavigate={navigate} page={page}>
-      <CustomsIntelligence onNavigate={navigate} />
-    </AppShell>
-  )
-  if (page === 'simulator') return (
-    <AppShell onNavigate={navigate} page={page}>
-      <ImportCostSimulator onNavigate={navigate} />
-    </AppShell>
-  )
-
-  if (page === 'checkout') return (
-    <AppShell onNavigate={navigate} page={page}>
-      <Checkout plan={checkoutPlan} onNavigate={navigate} />
-    </AppShell>
-  )
-
-  if (page === 'payments') return (
-    <AppShell onNavigate={navigate} page={page}>
-      <PaymentHistory onNavigate={navigate} />
-    </AppShell>
-  )
-
-  if (page === 'activity') return (
-    <AppShell onNavigate={navigate} page={page}>
-      <ActivityCenter onNavigate={navigate} />
-    </AppShell>
-  )
-
-  /* ── Payment status pages (no shell — full-screen standalone) ── */
-  if (page === 'payment-success') return <PaymentSuccess onNavigate={navigate} />
-  if (page === 'payment-failed')  return <PaymentFailed  onNavigate={navigate} />
-  if (page === 'payment-pending') return <PaymentPending onNavigate={navigate} />
-
-  /* ── Default: home dashboard ── */
   return (
-    <AppShell onNavigate={navigate} page="home">
-      <Dashboard onNavigate={navigate} />
-    </AppShell>
+    <Routes>
+      {/* ── Public / guest routes ──────────────────────────── */}
+      <Route path="/" element={
+        user ? <Navigate to="/dashboard" replace /> : <Landing page="home" onNavigate={(dest) => rnav(dest === 'register' ? '/register' : '/login')} isGuest />
+      } />
+
+      <Route path="/login" element={
+        <GuestRoute><Login onNavigate={(dest) => rnav(dest === 'register' ? '/register' : dest === 'forgot' ? '/forgot-password' : '/login')} /></GuestRoute>
+      } />
+
+      <Route path="/register" element={
+        <GuestRoute><Register onNavigate={(dest) => rnav(dest === 'login' ? '/login' : '/register')} /></GuestRoute>
+      } />
+
+      <Route path="/forgot-password" element={
+        <GuestRoute><ForgotPassword onNavigate={(dest) => rnav(dest === 'login' ? '/login' : '/forgot-password')} /></GuestRoute>
+      } />
+
+      {/* ── Payment status pages (standalone, no shell) ────── */}
+      <Route path="/payment/success" element={<PaymentSuccess onNavigate={navigate} />} />
+      <Route path="/payment/failed"  element={<PaymentFailed  onNavigate={navigate} />} />
+      <Route path="/payment/pending" element={<PaymentPending onNavigate={navigate} />} />
+
+      {/* ── BOE — subscription-gated, no AppShell ─────────── */}
+      <Route path="/boe" element={
+        <ProtectedRoute>
+          <SubscriptionGate onNavigate={navigate}>
+            <Suspense fallback={<LazySpinner />}>
+              <LunaraeBOE onNavigate={navigate} />
+            </Suspense>
+          </SubscriptionGate>
+        </ProtectedRoute>
+      } />
+
+      {/* ── SAD Viewer — no AppShell ───────────────────────── */}
+      <Route path="/viewer" element={
+        <ProtectedRoute><ZimraBOEViewer onNavigate={navigate} /></ProtectedRoute>
+      } />
+
+      {/* ── Admin — no AppShell ───────────────────────────── */}
+      <Route path="/admin" element={
+        <AdminRoute>
+          <Suspense fallback={<LazySpinner />}>
+            <SuperAdmin onNavigate={navigate} />
+          </Suspense>
+        </AdminRoute>
+      } />
+
+      {/* ── Authenticated pages with AppShell ─────────────── */}
+      <Route path="/dashboard" element={
+        <ProtectedRoute>
+          <AppShell onNavigate={navigate} page="home">
+            <Dashboard onNavigate={navigate} />
+          </AppShell>
+        </ProtectedRoute>
+      } />
+
+      <Route path="/profile" element={
+        <ProtectedRoute>
+          <AppShell onNavigate={navigate} page="profile">
+            <Profile onNavigate={navigate} />
+          </AppShell>
+        </ProtectedRoute>
+      } />
+
+      <Route path="/company" element={
+        <ProtectedRoute>
+          <AppShell onNavigate={navigate} page="company">
+            <CompanyDashboard onNavigate={navigate} />
+          </AppShell>
+        </ProtectedRoute>
+      } />
+
+      <Route path="/users" element={
+        <ProtectedRoute>
+          <AppShell onNavigate={navigate} page="users">
+            <UserManagement onNavigate={navigate} />
+          </AppShell>
+        </ProtectedRoute>
+      } />
+
+      <Route path="/history" element={
+        <ProtectedRoute>
+          <AppShell onNavigate={navigate} page="history">
+            <BoeHistory onNavigate={navigate} />
+          </AppShell>
+        </ProtectedRoute>
+      } />
+
+      <Route path="/analytics" element={
+        <ProtectedRoute>
+          <AppShell onNavigate={navigate} page="analytics">
+            <Suspense fallback={<LazySpinner />}>
+              <InvoiceAnalytics onNavigate={navigate} />
+            </Suspense>
+          </AppShell>
+        </ProtectedRoute>
+      } />
+
+      <Route path="/customs" element={
+        <ProtectedRoute>
+          <AppShell onNavigate={navigate} page="customs">
+            <CustomsIntelligence onNavigate={navigate} />
+          </AppShell>
+        </ProtectedRoute>
+      } />
+
+      <Route path="/simulator" element={
+        <ProtectedRoute>
+          <AppShell onNavigate={navigate} page="simulator">
+            <ImportCostSimulator onNavigate={navigate} />
+          </AppShell>
+        </ProtectedRoute>
+      } />
+
+      <Route path="/checkout" element={
+        <ProtectedRoute>
+          <AppShell onNavigate={navigate} page="checkout">
+            <Checkout plan={checkoutPlan} onNavigate={navigate} />
+          </AppShell>
+        </ProtectedRoute>
+      } />
+
+      <Route path="/payments" element={
+        <ProtectedRoute>
+          <AppShell onNavigate={navigate} page="payments">
+            <PaymentHistory onNavigate={navigate} />
+          </AppShell>
+        </ProtectedRoute>
+      } />
+
+      <Route path="/activity" element={
+        <ProtectedRoute>
+          <AppShell onNavigate={navigate} page="activity">
+            <ActivityCenter onNavigate={navigate} />
+          </AppShell>
+        </ProtectedRoute>
+      } />
+
+      <Route path="/worksheet" element={
+        <ProtectedRoute>
+          <AppShell onNavigate={navigate} page="worksheet">
+            <Worksheet onNavigate={navigate} />
+          </AppShell>
+        </ProtectedRoute>
+      } />
+
+      {/* ── Catch-all ──────────────────────────────────────── */}
+      <Route path="*" element={
+        user ? <Navigate to="/dashboard" replace /> : <Navigate to="/" replace />
+      } />
+    </Routes>
   )
 }
 
-/* ── Root: wrap with AuthProvider ───────────────────────── */
+/* ── Root: AuthProvider wraps router-aware inner app ──────── */
 export default function App() {
   return (
     <AuthProvider>

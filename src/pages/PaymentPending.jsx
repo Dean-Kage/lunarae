@@ -16,8 +16,7 @@ const POLL_INTERVAL_MS = 4000
 const MAX_POLLS        = 60  // 4 min total before giving up
 
 function authHeaders() {
-  const t = localStorage.getItem('lunarae_auth_token')
-  return { 'Content-Type': 'application/json', ...(t ? { Authorization: `Bearer ${t}` } : {}) }
+  return { 'Content-Type': 'application/json' }
 }
 
 function getRef() {
@@ -39,7 +38,7 @@ export default function PaymentPending({ onNavigate }) {
   const poll = async () => {
     if (!ref) return
     try {
-      const res  = await fetch(`/api/payments/paynow/status/${encodeURIComponent(ref)}`, { headers: authHeaders() })
+      const res  = await fetch(`/api/payments/paynow/status/${encodeURIComponent(ref)}`, { credentials: 'include', headers: authHeaders() })
       const data = res.ok ? await res.json() : null
       if (data?.payment) {
         setPayment(data.payment)

@@ -43,13 +43,13 @@ export default function AcceptInvite({ inviteCode }) {
     setSubmitting(true); setError('')
     try {
       const res  = await fetch(`${API}/api/invite/${inviteCode}/accept`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error)
 
-      localStorage.setItem('lunarae_auth_token', data.token)
+      await login(invite.email, form.password)
       setDone(true)
       setTimeout(() => {
         window.location.href = window.location.origin

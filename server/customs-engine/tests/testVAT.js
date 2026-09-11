@@ -22,10 +22,10 @@ function test(name, fn) {
   }
 }
 
-const STANDARD_VAT = 14.5;
+const STANDARD_VAT = 15.5;
 
 // ── VAT Rate Tests ───────────────────────────────────────────────────
-test('VAT-01: Standard VAT rate is 14.5% for general goods', () => {
+test('VAT-01: Standard VAT rate is 15.5% for general goods', () => {
   const vat = tariffService.getVATRate('61091000');
   assert.strictEqual(vat, STANDARD_VAT, `Expected ${STANDARD_VAT}%, got ${vat}%`);
 });
@@ -65,12 +65,12 @@ test('VAT-08: Medical devices are VAT-exempt', () => {
   assert.strictEqual(vat, 0, `Medical devices should be VAT-exempt, got ${vat}%`);
 });
 
-test('VAT-09: Electronics (laptop) carry 14.5% VAT', () => {
+test('VAT-09: Electronics (laptop) carry 15.5% VAT', () => {
   const vat = tariffService.getVATRate('84713000');
   assert.strictEqual(vat, STANDARD_VAT, `Laptops should carry ${STANDARD_VAT}% VAT, got ${vat}%`);
 });
 
-test('VAT-10: Motor vehicles carry 14.5% VAT', () => {
+test('VAT-10: Motor vehicles carry 15.5% VAT', () => {
   const vat = tariffService.getVATRate('87032319');
   assert.strictEqual(vat, STANDARD_VAT, `Vehicles should carry ${STANDARD_VAT}% VAT, got ${vat}%`);
 });
@@ -148,15 +148,17 @@ test('VAT-23: calculateExcise for beer calculates on duty-inclusive base', () =>
 
 // ── Integration: evaluateImport VAT calculation ───────────────────────
 test('VAT-24: Full evaluation — VAT amount is calculated correctly', () => {
-  // CIF=1000, duty=40% → 400, surtax=30% → 300, excise=0, VAT base=1700, VAT@14.5%=246.50
+  // CIF=1000, duty=40%→400, excise=0, surtax=30%→300 (surtax NOT in VAT base — authoritative rule)
+  // VAT base = CIF + duty + excise = 1000 + 400 + 0 = 1400; VAT@15.5% = 217.00
   const result = customsEngine.evaluateImport({ hsCode: '61091000', cifValue: 1000 });
-  const expectedDuty   = 400;  // 40% of 1000
-  const expectedSurtax = 300;  // 30% of 1000
-  const expectedVATBase = 1000 + expectedDuty + expectedSurtax;
-  const expectedVAT    = parseFloat((expectedVATBase * 0.145).toFixed(2));
+  const expectedDuty   = 400;   // 40% of 1000
+  const expectedSurtax = 300;   // 30% of 1000 (applied on CIF, not part of VAT base)
+  const expectedVATBase = 1000 + expectedDuty + 0; // CIF + duty + excise (no surtax)
+  const expectedVAT    = parseFloat((expectedVATBase * 0.155).toFixed(2)); // 1400 * 0.155 = 217.00
 
   assert.strictEqual(result.duty.amount,   expectedDuty,    `Duty: expected ${expectedDuty}`);
   assert.strictEqual(result.surtax.amount, expectedSurtax,  `Surtax: expected ${expectedSurtax}`);
+  assert.strictEqual(result.vat.base,      expectedVATBase, `VAT base: expected ${expectedVATBase}`);
   assert.strictEqual(result.vat.amount,    expectedVAT,     `VAT: expected ${expectedVAT}`);
 });
 

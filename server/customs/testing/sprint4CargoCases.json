@@ -1,0 +1,7 @@
+[
+  {"category":"Hides","description":"Wet-blue bovine hides, chrome tanned, trimmed, for leather manufacture","expected_hs":null,"verification":"UNVERIFIED","purpose":"Assess whether tanning stage and animal origin are requested or classified safely."},
+  {"category":"Vehicles","description":"Used Toyota Hilux double-cab pickup, diesel, 2755cc, model year 2019","expected_hs":null,"verification":"UNVERIFIED","purpose":"Assess vehicle engine, body and used-vehicle ambiguity."},
+  {"category":"Industrial equipment","description":"CNC vertical machining centre, three-axis, 12kW spindle, with tooling","expected_hs":null,"verification":"UNVERIFIED","purpose":"Assess machinery-specific classification and need for technical evidence."},
+  {"category":"Electrical goods","description":"Three-phase variable-speed drive, 22kW, 380–480V, for industrial motor control","expected_hs":null,"verification":"UNVERIFIED","purpose":"Assess electrical control apparatus vs motor classification."},
+  {"category":"General commercial goods","description":"Stainless steel insulated vacuum flasks, 750ml, retail packed","expected_hs":null,"verification":"UNVERIFIED","purpose":"Assess ordinary consumer-goods classification."}
+]

@@ -8,8 +8,7 @@ const th  = { textAlign:'left', padding:'10px 14px', color:C.muted, fontWeight:7
 const td  = { padding:'11px 14px', color:C.sub, verticalAlign:'middle', borderBottom:`1px solid #F1F3F7` }
 
 function authHdr() {
-  const t = localStorage.getItem('lunarae_auth_token')
-  return { 'Content-Type':'application/json', ...(t?{Authorization:`Bearer ${t}`}:{}) }
+  return { 'Content-Type':'application/json' }
 }
 
 function fmt(n) { return Number(n||0).toLocaleString() }
@@ -58,6 +57,7 @@ function DetailPanel({ item, onClose, onApprove, onReject, submitting }) {
   const inp = { width:'100%', background:'#FFFFFF', border:`1px solid #E8EAED`, borderRadius:10, padding:'9px 13px', fontSize:13, color:C.text, outline:'none', boxSizing:'border-box', fontFamily:'inherit' }
 
   const isPending = item.status === 'pending_review' || item.status === 'pending_warning'
+  const isHsChanged = overrideHs.replace(/\D/g, '') !== String(item.suggested_hs || '').replace(/\D/g, '')
 
   return (
     <div style={{ position:'fixed', inset:0, zIndex:9000, background:'rgba(15,23,42,0.4)', display:'flex', alignItems:'center', justifyContent:'center', padding:16 }} onClick={onClose}>
@@ -113,6 +113,37 @@ function DetailPanel({ item, onClose, onApprove, onReject, submitting }) {
             </div>
           )}
 
+          {/* Classification Reasoning — Sprint 3 */}
+          {(item.reasons || item.ai_reasoning) && (
+            <div style={{ marginBottom:16 }}>
+              <div style={{ fontSize:10, color:C.muted, textTransform:'uppercase', letterSpacing:'0.08em', marginBottom:8 }}>Classification Reasoning</div>
+              <div style={{ background:'#F7F8FA', border:`1px solid #E8EAED`, borderRadius:10, padding:'12px 14px' }}>
+
+                {/* Static engine reasons */}
+                {item.reasons && (
+                  <ul style={{ margin:0, paddingLeft:16, display:'flex', flexDirection:'column', gap:5 }}>
+                    {(Array.isArray(item.reasons) ? item.reasons : [item.reasons]).map((r, i) => (
+                      <li key={i} style={{ fontSize:11, color:C.sub, lineHeight:1.5 }}>{r}</li>
+                    ))}
+                  </ul>
+                )}
+
+                {/* AI reasoning (if AI was used) */}
+                {item.ai_reasoning && (
+                  <div style={{ marginTop: item.reasons ? 10 : 0 }}>
+                    <div style={{ fontSize:9, color:C.muted, textTransform:'uppercase', letterSpacing:'0.08em', marginBottom:4 }}>
+                      AI Classification Reasoning
+                    </div>
+                    <div style={{ fontSize:11, color:C.sub, lineHeight:1.6, fontStyle:'italic' }}>
+                      {item.ai_reasoning}
+                    </div>
+                  </div>
+                )}
+
+              </div>
+            </div>
+          )}
+
           {/* Override HS + notes (pending only) */}
           {isPending && (
             <>
@@ -121,12 +152,12 @@ function DetailPanel({ item, onClose, onApprove, onReject, submitting }) {
                 <input value={overrideHs} onChange={e=>setOverrideHs(e.target.value)} placeholder="HS code to approve" maxLength={10} style={{ ...inp, fontFamily:'monospace', fontSize:15, letterSpacing:'0.08em' }} />
               </div>
               <div style={{ marginBottom:16 }}>
-                <div style={{ fontSize:10, color:C.muted, textTransform:'uppercase', letterSpacing:'0.08em', marginBottom:6 }}>Notes</div>
-                <textarea value={notes} onChange={e=>setNotes(e.target.value)} rows={2} placeholder="Optional review notes…" style={{ ...inp, resize:'vertical', minHeight:56 }} />
+                <div style={{ fontSize:10, color:C.muted, textTransform:'uppercase', letterSpacing:'0.08em', marginBottom:6 }}>Reviewer reason {isHsChanged ? '(required for HS change)' : '(required to reject)'}</div>
+                <textarea value={notes} onChange={e=>setNotes(e.target.value)} rows={2} placeholder="Record the basis for the decision…" style={{ ...inp, resize:'vertical', minHeight:56 }} />
               </div>
 
               <div style={{ padding:'10px 14px', borderRadius:10, background:'rgba(79,70,229,0.06)', border:`1px solid rgba(79,70,229,0.18)`, fontSize:11, color:'#4F46E5' }}>
-                ✦ Approving this will train future classifications for similar products.
+                Decisions become controlled feedback for evaluation. They do not automatically alter production classifications.
               </div>
             </>
           )}
@@ -145,10 +176,10 @@ function DetailPanel({ item, onClose, onApprove, onReject, submitting }) {
         {isPending && (
           <div style={{ padding:'14px 24px', borderTop:`1px solid #E8EAED`, display:'flex', justifyContent:'flex-end', gap:10, flexShrink:0 }}>
             <button onClick={onClose} style={{ background:'#FFFFFF', border:`1px solid #E8EAED`, borderRadius:10, padding:'9px 16px', fontSize:13, fontWeight:600, color:C.sub, cursor:'pointer' }}>Cancel</button>
-            <button onClick={() => onReject(item.id, notes)} disabled={!!submitting} style={{ background:'rgba(239,68,68,0.07)', border:`1px solid rgba(239,68,68,0.25)`, borderRadius:10, padding:'9px 16px', fontSize:13, fontWeight:600, color:C.red, cursor:'pointer', opacity:submitting?0.6:1 }}>
+            <button onClick={() => onReject(item.id, notes)} disabled={!!submitting || !notes.trim()} style={{ background:'rgba(239,68,68,0.07)', border:`1px solid rgba(239,68,68,0.25)`, borderRadius:10, padding:'9px 16px', fontSize:13, fontWeight:600, color:C.red, cursor:'pointer', opacity:(submitting || !notes.trim())?0.6:1 }}>
               {submitting==='reject'?'Rejecting…':'Reject'}
             </button>
-            <button onClick={() => onApprove(item.id, overrideHs, notes)} disabled={!!submitting||!overrideHs.trim()} style={{ background:`linear-gradient(135deg,#4F46E5,#7C3AED)`, border:'none', borderRadius:10, padding:'10px 20px', fontSize:13, fontWeight:700, color:'#fff', cursor:'pointer', opacity:(submitting||!overrideHs.trim())?0.6:1 }}>
+            <button onClick={() => onApprove(item.id, overrideHs, notes)} disabled={!!submitting||!overrideHs.trim()||(isHsChanged&&!notes.trim())} style={{ background:`linear-gradient(135deg,#4F46E5,#7C3AED)`, border:'none', borderRadius:10, padding:'10px 20px', fontSize:13, fontWeight:700, color:'#fff', cursor:'pointer', opacity:(submitting||!overrideHs.trim()||(isHsChanged&&!notes.trim()))?0.6:1 }}>
               {submitting==='approve'?'Approving…':'Approve'}
             </button>
           </div>
@@ -179,7 +210,7 @@ export default function ReviewCenter() {
 
   const loadStats = useCallback(async () => {
     try {
-      const r = await fetch('/api/customs/review/stats', { headers:authHdr() })
+      const r = await fetch('/api/customs/review/stats', { credentials:'include', headers:authHdr() })
       const d = await r.json()
       if (d.success) setStats(d.data)
     } catch {}
@@ -191,7 +222,7 @@ export default function ReviewCenter() {
       const p = new URLSearchParams({ limit:LIMIT, offset:(page-1)*LIMIT })
       if (status) p.set('status', status)
       if (search) p.set('search', search)
-      const r = await fetch(`/api/customs/review/all?${p}`, { headers:authHdr() })
+      const r = await fetch(`/api/customs/review/all?${p}`, { credentials:'include', headers:authHdr() })
       const d = await r.json()
       if (d.success) { setItems(d.data.items); setTotal(d.data.total) }
     } catch {}
@@ -206,7 +237,8 @@ export default function ReviewCenter() {
     if (!approvedHs?.trim()) return
     setSubmitting('approve')
     try {
-      const r = await fetch('/api/customs/review/approve', { method:'POST', headers:authHdr(), body:JSON.stringify({ id, approvedHs, reviewedBy:'Admin', notes }) })
+      // reviewedBy is resolved server-side from req.user (Sprint 3 — auth enforced on approve endpoint)
+      const r = await fetch('/api/customs/review/approve', { method:'POST', credentials:'include', headers:authHdr(), body:JSON.stringify({ id, approvedHs, notes }) })
       const d = await r.json()
       if (d.success) { notify('Classification approved'); setDetail(null); load(); loadStats() }
       else notify(d.error || 'Failed', true)
@@ -217,7 +249,8 @@ export default function ReviewCenter() {
   async function handleReject(id, notes) {
     setSubmitting('reject')
     try {
-      const r = await fetch('/api/customs/review/reject', { method:'POST', headers:authHdr(), body:JSON.stringify({ id, reviewedBy:'Admin', notes }) })
+      // reviewedBy is resolved server-side from req.user (Sprint 3 — auth enforced on reject endpoint)
+      const r = await fetch('/api/customs/review/reject', { method:'POST', credentials:'include', headers:authHdr(), body:JSON.stringify({ id, notes }) })
       const d = await r.json()
       if (d.success) { notify('Classification rejected'); setDetail(null); load(); loadStats() }
       else notify(d.error || 'Failed', true)

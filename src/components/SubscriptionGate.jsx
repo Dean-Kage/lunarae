@@ -21,8 +21,7 @@ const PLAN_META = {
 }
 
 function authHeaders() {
-  const t = localStorage.getItem('lunarae_auth_token')
-  return t ? { Authorization: `Bearer ${t}` } : {}
+  return {}
 }
 
 /* ── Mini progress bar ──────────────────────────────────── */
@@ -225,7 +224,7 @@ export default function SubscriptionGate({ children, onNavigate }) {
 
   const fetchSub = useCallback(async () => {
     try {
-      const res  = await fetch('/api/subscription', { headers: authHeaders() })
+      const res  = await fetch('/api/subscription', { credentials: 'include', headers: authHeaders() })
       const data = await res.json()
       if (res.ok) setSub(data)
     } catch {}
@@ -237,7 +236,8 @@ export default function SubscriptionGate({ children, onNavigate }) {
     try {
       await fetch('/api/subscription/upgrade-request', {
         method: 'POST',
-        headers: { ...authHeaders(), 'Content-Type': 'application/json' },
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ requested_plan: plan }),
       })
       setReqSent(true)

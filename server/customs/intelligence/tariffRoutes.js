@@ -4,6 +4,7 @@ const router = require('express').Router();
 const db     = require('../../db');
 const verify = require('../../middleware/auth');
 const { logTimeline } = require('./timelineLog');
+const { ZW_VAT_RATE } = require('../../constants');
 
 // GET /api/customs/intelligence/tariff
 router.get('/', verify, async (req, res) => {
@@ -75,7 +76,7 @@ router.post('/', verify, async (req, res) => {
     const [result] = await db.query(
       `INSERT INTO tariff_rules (hs_code, description, duty_rate, vat_rate, surtax_rate, cbca_required, licence_required)
        VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      [hs_code, description || null, duty_rate ?? 0, vat_rate ?? 15, surtax_rate ?? 0, cbca_required ? 1 : 0, licence_required ? 1 : 0]
+      [hs_code, description || null, duty_rate ?? 0, vat_rate ?? ZW_VAT_RATE, surtax_rate ?? 0, cbca_required ? 1 : 0, licence_required ? 1 : 0]
     );
     const ruleId = result.insertId;
 
@@ -83,7 +84,7 @@ router.post('/', verify, async (req, res) => {
     await db.query(
       `INSERT INTO tariff_versions (tariff_rule_id, version_number, effective_from, duty_rate, vat_rate, surtax_rate, cbca_required, licence_required, status, approved_by, change_reason)
        VALUES (?, 1, CURDATE(), ?, ?, ?, ?, ?, 'active', ?, 'Initial creation')`,
-      [ruleId, duty_rate ?? 0, vat_rate ?? 15, surtax_rate ?? 0, cbca_required ? 1 : 0, licence_required ? 1 : 0, actor]
+      [ruleId, duty_rate ?? 0, vat_rate ?? ZW_VAT_RATE, surtax_rate ?? 0, cbca_required ? 1 : 0, licence_required ? 1 : 0, actor]
     );
 
     const [[row]] = await db.query('SELECT * FROM tariff_rules WHERE id = ?', [ruleId]);

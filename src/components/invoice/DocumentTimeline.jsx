@@ -99,21 +99,19 @@ function TimelineEvent({ event, isLast }) {
  *   inline    — if true, don't fetch (use events prop)
  *   events    — pre-loaded events array (when inline=true)
  */
-export default function DocumentTimeline({ uploadId, token, inline, events: propEvents }) {
+export default function DocumentTimeline({ uploadId, inline, events: propEvents }) {
   const [timeline, setTimeline] = useState(null)
   const [loading,  setLoading]  = useState(false)
 
   useEffect(() => {
     if (!uploadId || inline) return
     setLoading(true)
-    fetch(`/api/invoice/timeline/${uploadId}`, {
-      headers: { Authorization: `Bearer ${token}` },
-    })
+    fetch(`/api/invoice/timeline/${uploadId}`, { credentials: 'include' })
       .then(r => r.json())
       .then(data => setTimeline(data.timeline))
       .catch(() => {})
       .finally(() => setLoading(false))
-  }, [uploadId, token, inline])
+  }, [uploadId, inline])
 
   const events = inline ? (propEvents || []) : (timeline?.events || [])
 

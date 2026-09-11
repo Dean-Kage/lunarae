@@ -4,8 +4,7 @@ import { Download, ChevronDown } from 'lucide-react'
 import { API } from '../../config/api.js'
 
 function authHdr() {
-  const t = localStorage.getItem('lunarae_auth_token')
-  return t ? { Authorization: `Bearer ${t}` } : {}
+  return {}
 }
 
 export default function ActivityExportButton({ filters = {} }) {
@@ -18,7 +17,7 @@ export default function ActivityExportButton({ filters = {} }) {
     try {
       const params = new URLSearchParams({ format })
       Object.entries(filters).forEach(([k, v]) => { if (v) params.set(k, v) })
-      const res  = await fetch(`${API}/api/audit/export?${params}`, { headers: authHdr() })
+      const res  = await fetch(`${API}/api/audit/export?${params}`, { credentials: 'include', headers: authHdr() })
       if (!res.ok) throw new Error('Export failed')
       const blob = await res.blob()
       const url  = URL.createObjectURL(blob)
