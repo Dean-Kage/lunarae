@@ -43,12 +43,17 @@ function audit(action, entityType) {
             body?.user?.id   ?? body?.invoice?.id ?? body?.payment_id ??
             body?.payment?.id ?? null;
 
+          // Who acted, and for which company. On routes where nobody is signed in yet
+          // (login, register, accepting an invite, Google sign-in) the acting user is the
+          // one returned in the response, so take it from there; otherwise these events
+          // were saved without a company and never appeared in the company's Activity log.
+          const actor = req.user || (body && body.user) || null;
           auditService.log({
             action:      req._audit.action,
             entity_type: req._audit.entity_type,
             entity_id:   eid,
-            company_id:  req.user?.company_id || null,
-            user_id:     req.user?.id         || null,
+            company_id:  req._audit.company_id ?? actor?.company_id ?? null,
+            user_id:     req._audit.user_id    ?? actor?.id         ?? null,
             before:      req._audit.before,
             after:       req._audit.after,
             ip:          auditService.extractIp(req),

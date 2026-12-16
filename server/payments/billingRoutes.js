@@ -12,6 +12,7 @@ const {
   processWebhook,
 } = require('./paynowService');
 const { getInvoiceMetadata } = require('./invoiceGenerator');
+const { rawBody: paynowRawBody } = require('./paynowProtocol');
 
 /* ── POST /api/payments/create ─────────────────────────────────────────────
    Create a Paynow-hosted payment for a subscription plan upgrade.
@@ -75,13 +76,16 @@ router.post('/verify', verify, audit('PAYMENT_CONFIRMED', 'payment'), async (req
    No auth required (called by Paynow servers).
    Always responds 200 so Paynow doesn't retry unnecessarily.
 ───────────────────────────────────────────────────────────────────────────── */
-router.post('/paynow/webhook', async (req, res) => {
+router.post('/paynow/webhook', paynowRawBody, async (req, res) => {
   try {
-    await processWebhook({ body: req.body });
+    const outcome = await processWebhook({ rawBody: req.body });
+    // A rejected (unsigned / tampered) message is not from Paynow — say so.
+    return outcome.accepted ? res.status(200).send('OK') : res.status(400).send('Rejected');
   } catch (err) {
+    // Processing is idempotent, so let Paynow retry after a transient failure.
     console.warn('[billing] webhook error:', err.message);
+    return res.status(500).send('Error');
   }
-  return res.status(200).send('OK');
 });
 
 /* ── GET /api/payments/paynow/return/:invoiceId ────────────────────────────

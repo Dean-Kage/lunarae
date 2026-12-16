@@ -252,10 +252,10 @@ function DutyEstimator() {
     const cif      = parseFloat(cifValue)
     const rate     = origin === 'sadc' ? dutyEntry.sadc : origin === 'comesa' ? dutyEntry.comesa : dutyEntry.general
     const surtax   = dutyEntry.surtax || 0
-    const vatRate  = dutyEntry.vat || 0
+    const vatRate  = dutyEntry.vat ?? 15.5   // standard rate when missing (was 0 — understated VAT)
     const importDuty = cif * rate / 100
     const surtaxAmt  = cif * surtax / 100
-    const vatBase    = cif + importDuty + surtaxAmt
+    const vatBase    = cif + importDuty   // VTP = VDP + duty + excise; surtax excluded (server/customs/vatRule.js)
     const vatAmt     = vatBase * vatRate / 100
     const zimdef     = cif * 0.01
     const aidsLevy   = importDuty * 0.03

@@ -3,15 +3,17 @@
 const db    = require('../db');
 const store = require('./onboardingStore');
 
-// Required steps — onboarding completes automatically when both are done.
-// team_invited and first_xml_downloaded are optional (bonus steps).
-const REQUIRED = ['company_created', 'first_boe_generated'];
+// Required steps — onboarding completes automatically when all required steps are done.
+const REQUIRED = ['company_created', 'profile_completed', 'first_boe_generated'];
 
 const STEP_META = [
-  { key: 'company_created',      label: 'Create Company',          optional: false },
-  { key: 'team_invited',          label: 'Invite Team',             optional: true  },
-  { key: 'first_boe_generated',  label: 'Generate Your First BOE', optional: false },
-  { key: 'first_xml_downloaded', label: 'Download First XML',       optional: true  },
+  { key: 'company_created',        label: 'Welcome',                 optional: false },
+  { key: 'profile_completed',      label: 'Complete Your Profile',   optional: false },
+  { key: 'first_invoice_uploaded', label: 'Upload an Invoice',       optional: true  },
+  { key: 'ai_reviewed',            label: 'Review AI Extraction',    optional: true  },
+  { key: 'first_boe_generated',    label: 'Generate Your First BOE', optional: false },
+  { key: 'first_xml_downloaded',   label: 'Download ASYCUDA XML',    optional: true  },
+  { key: 'team_invited',           label: 'Invite Your Team',        optional: true  },
 ];
 
 function buildStatus(record) {
@@ -53,7 +55,21 @@ async function _autoSync(record, user_id, company_id) {
     record.company_created = new Date();
   }
 
-  // Step 2 — Team: any other user in the same company
+  // Step 2 — Profile: company has zimra_code or tin_number filled in
+  if (!record.profile_completed && company_id) {
+    try {
+      const [[co]] = await db.query(
+        'SELECT zimra_code, tin_number, physical_address FROM companies WHERE id = ?',
+        [company_id]
+      );
+      if (co && (co.zimra_code || co.tin_number || co.physical_address)) {
+        updates.push('profile_completed');
+        record.profile_completed = new Date();
+      }
+    } catch { /* schema may not have columns yet — skip */ }
+  }
+
+  // Step 7 — Team: any other user in the same company
   if (!record.team_invited && company_id) {
     try {
       const [[{ cnt }]] = await db.query(

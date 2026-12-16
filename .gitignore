@@ -46,3 +46,6 @@ coverage/
 
 # Claude agent worktrees (internal tooling)
 .claude/worktrees/
+
+# Shipment-file uploads (customer documents) — never commit
+data/shipment-docs/

@@ -1,13 +1,15 @@
 'use strict';
 
 const db = require('../db');
+const { monitor: failOpenMonitor } = require('./usageFailOpenMonitor');
 
 // ── Legacy fallback limits (for subscriptions without plan_id) ────────────────
+const { PLANS } = require('../config/plans');
 const LEGACY_LIMITS = {
-  free:         { max_boes_per_month: 5,    max_users: 5,    features: {} },
-  starter:      { max_boes_per_month: 50,   max_users: 10,   features: { export_xml: true } },
-  professional: { max_boes_per_month: null, max_users: 25,   features: { export_xml: true, history: true, api_access: true } },
-  enterprise:   { max_boes_per_month: null, max_users: null, features: { export_xml: true, history: true, audit_logs: true, api_access: true, priority_support: true } },
+  free:         { max_boes_per_month: PLANS.free.boes_per_month,         max_users: PLANS.free.max_users,         features: {} },
+  starter:      { max_boes_per_month: PLANS.starter.boes_per_month,      max_users: PLANS.starter.max_users,      features: { export_xml: true } },
+  professional: { max_boes_per_month: PLANS.professional.boes_per_month, max_users: PLANS.professional.max_users, features: { export_xml: true, history: true, api_access: true } },
+  enterprise:   { max_boes_per_month: PLANS.enterprise.boes_per_month,   max_users: PLANS.enterprise.max_users,   features: { export_xml: true, history: true, audit_logs: true, api_access: true, priority_support: true } },
 };
 
 // ── Subscription resolver ─────────────────────────────────────────────────────
@@ -21,6 +23,8 @@ const LEGACY_LIMITS = {
  * @returns {Promise<object|null>}
  */
 async function resolveSubscription(company_id) {
+  // A welcome gift (30 days of Starter) whose date has passed steps aside so the Free plan applies again
+  await require('../welcome/welcomeService').retireExpiredGifts(db, company_id);
   let rows;
   try {
     [rows] = await db.query(
@@ -42,7 +46,7 @@ async function resolveSubscription(company_id) {
     // subscription_plans may not exist yet — fall back to basic query
     [rows] = await db.query(
       `SELECT * FROM subscriptions
-       WHERE company_id = ? AND s.status = 'active'
+       WHERE company_id = ? AND status = 'active'
        ORDER BY created_at DESC LIMIT 1`,
       [company_id]
     );
@@ -164,8 +168,11 @@ function requireActiveSubscription(req, res, next) {
       next();
     })
     .catch(err => {
-      console.warn('[requireActiveSubscription] DB error — failing open:', err.message);
-      next(); // Never block users on DB failure
+      // Fail open (owner decision), but logged, alerted and capped: see usageFailOpenMonitor.js
+      const r = failOpenMonitor.record({ company_id, user_id: req.user?.id, resource: 'subscription_status', path: req.originalUrl, error: err.message });
+      if (!r.allow) return res.status(503).json({ error: 'Your plan cannot be verified right now. Please try again in a few minutes.', code: 'USAGE_CHECK_UNAVAILABLE' });
+      res.set('X-Usage-Check', 'unavailable');
+      next();
     });
 }
 
@@ -197,7 +204,12 @@ function requireFeature(featureName) {
           req.subscription = resolved;
           next();
         })
-        .catch(() => next());
+        .catch(err => {
+          const r = failOpenMonitor.record({ company_id, user_id: req.user?.id, resource: `feature:${featureName}`, path: req.originalUrl, error: err.message });
+          if (!r.allow) return res.status(503).json({ error: 'Your plan cannot be verified right now. Please try again in a few minutes.', code: 'USAGE_CHECK_UNAVAILABLE' });
+          res.set('X-Usage-Check', 'unavailable');
+          next();
+        });
     }
 
     if (!sub.features?.[featureName]) {
@@ -232,7 +244,8 @@ function requireUsageLimit(resource) {
       let limit, used;
 
       if (resource === 'boes') {
-        limit = sub?.max_boes_per_month ?? null;
+        // No active subscription row = Free plan limits (not unlimited).
+        limit = sub ? (sub.max_boes_per_month ?? null) : LEGACY_LIMITS.free.max_boes_per_month;
         used  = await getBoesUsed(company_id);
       } else {
         // Other resources — always allowed until specific limits are configured
@@ -268,10 +281,22 @@ function requireUsageLimit(resource) {
         warning:   used >= Math.ceil(limit * 0.8),
       };
 
+      failOpenMonitor.flush().catch(() => {}); // DB is healthy again: persist any queued fail-open events
       next();
     } catch (err) {
-      console.warn('[requireUsageLimit] DB error — failing open:', err.message);
-      next(); // Never block users on DB failure
+      // Fail open so customers can still save (owner decision 2026-11-21), but never silently
+      // or without limit: every occurrence is logged, repeats alert admins, and unchecked saves
+      // are capped per company per hour. See usageFailOpenMonitor.js.
+      const r = failOpenMonitor.record({ company_id, user_id: req.user?.id, resource, path: req.originalUrl, error: err.message });
+      if (!r.allow) {
+        return res.status(503).json({
+          error: 'We cannot verify your plan usage right now. Your work has not been saved yet; please try again in a few minutes.',
+          code: 'USAGE_CHECK_UNAVAILABLE', resource,
+        });
+      }
+      req.usage = { resource, allowed: true, unverified: true };
+      res.set('X-Usage-Check', 'unavailable');
+      next();
     }
   };
 }

@@ -8,6 +8,8 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg'],
+      // Never answer /api/* navigations (e.g. document downloads opened by a link) with the cached app shell.
+      workbox: { navigateFallbackDenylist: [/^\/api\//] },
       manifest: {
         name: 'Lunarae BOE Intelligence',
         short_name: 'Lunarae',

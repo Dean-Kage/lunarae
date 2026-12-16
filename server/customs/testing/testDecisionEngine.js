@@ -12,7 +12,7 @@
  *   3. Fertiliser            → 0% duty, 0% VAT, no surtax
  *   4. Beer (CBCA triggered) → FOB 4,800 ≥ 1,000 → triggered
  *   5. Beer (CBCA not triggered) → FOB 500 → not triggered
- *   6. Clothing (surtax)     → 40% duty + surtax under SI 50A/2025
+ *   6. Clothing              → 40% duty, no surtax (not in SI 112/2012 or SI 50A/2025)
  *   7. Low-confidence item   → reviewRequired = true
  *   8. Missing description   → error returned, no crash
  */
@@ -89,8 +89,12 @@ async function run() {
   assert('reasons is non-empty',         r2.classification.reasons.length > 0);
   console.log(`     → HS ${r2.classification.hsCode}, duty: ${r2.tariff.found ? r2.tariff.duty.general + '%' : 'N/A'}, CBCA triggered: ${r2.cbca.triggered}`);
 
-  // ── 3. Urea fertiliser (0% duty, VAT exempt) ──────────────────────────────
-  section('3. Urea fertiliser — 0% duty, zero VAT, no surtax');
+  // ── 3. Urea fertiliser ────────────────────────────────────────────────────
+  // SI 203/2022 First Schedule: 3102.10.00 urea = 25% (General and MFN). The earlier 0% came
+  // from tariffCodes.json applying the SI 178/2024 duty suspension unconditionally; that
+  // suspension covers only Ministry of Agriculture-approved importers within a tonnage cap,
+  // so it must be claimed, not assumed (changed 2026-12-10 with the tariff-book source).
+  section('3. Urea fertiliser — 25% general duty (suspension is conditional), no surtax');
   const r3 = await evaluate({
     description: 'Urea, whether or not in aqueous solution, for agricultural use as fertiliser',
     quantity: 5000,
@@ -100,7 +104,8 @@ async function run() {
   });
   assert('returns HS code',              !!r3.classification.hsCode);
   if (r3.tariff.found) {
-    assert('duty is 0%',                 r3.tariff.duty.general === 0, `got: ${r3.tariff.duty.general}`);
+    assert('duty is 25% (SI 203/2022)',  r3.tariff.duty.general === 25, `got: ${r3.tariff.duty.general}`);
+    assert('rate is cited to the tariff book', r3.tariff.duty.source && r3.tariff.duty.source.instrument === 'SI 203 of 2022');
   }
   if (r3.surtax.found) {
     assert('surtax not applicable',      !r3.surtax.surtaxApplicable, `surtaxRate: ${r3.surtax.surtaxRate}`);
@@ -146,8 +151,8 @@ async function run() {
   }
   console.log(`     → HS ${r5.classification.hsCode}, CBCA always: ${r5.cbca.cbcaAlways}, triggered: ${r5.cbca.triggered}`);
 
-  // ── 6. T-shirts — surtax under SI 50A/2025 ──────────────────────────────
-  section('6. T-shirts — surtax expected under SI 50A/2025');
+  // ── 6. T-shirts — not in the surtax schedules (SI 112/2012, SI 50A/2025) ──
+  section('6. T-shirts — no surtax (not in SI 112/2012 or SI 50A/2025)');
   const r6 = await evaluate({
     description: 'T-shirts, singlets and vests of cotton, knitted or crocheted, mens',
     quantity: 1200,
@@ -158,9 +163,9 @@ async function run() {
   assert('returns HS code',                  !!r6.classification.hsCode);
   assert('surtax block present',             !!r6.surtax);
   if (r6.surtax.found) {
-    assert('surtax applicable',              r6.surtax.surtaxApplicable, `rate: ${r6.surtax.surtaxRate}`);
-    assert('surtax rate > 0',               r6.surtax.surtaxRate > 0, `rate: ${r6.surtax.surtaxRate}`);
-    assert('SI 50A/2025 referenced',         r6.surtax.si === 'SI 50A/2025');
+    assert('surtax not applicable',          !r6.surtax.surtaxApplicable, `rate: ${r6.surtax.surtaxRate}`);
+    assert('surtax rate 0',                 r6.surtax.surtaxRate === 0, `rate: ${r6.surtax.surtaxRate}`);
+    assert('no surtax SI cited',             r6.surtax.si === null);
   }
   if (r6.tariff.found) {
     assert('duty > 0 (clothing)',            r6.tariff.duty.general > 0);
@@ -205,7 +210,16 @@ async function run() {
   console.log('');
 }
 
-run().catch(err => {
+// The engine lazily opens the shared MySQL pool (server/db.js). Close it so the process
+// exits when a database is reachable (otherwise idle connections keep Node alive).
+async function closePool() {
+  try {
+    const id = require.resolve('../../db');
+    if (require.cache[id] && typeof require.cache[id].exports.end === 'function') await require.cache[id].exports.end();
+  } catch { /* pool never opened */ }
+}
+
+run().then(closePool).catch(err => {
   console.error(R('\nFatal error in test runner:'), err.message);
   process.exit(1);
 });

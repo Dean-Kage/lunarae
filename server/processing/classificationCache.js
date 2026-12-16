@@ -23,9 +23,18 @@ function evictL1() {
   if (L1.size >= L1_MAX) L1.delete(L1.keys().next().value);
 }
 
-async function getCache(description) {
+/*
+ * The cache stores the classification DECISION only (HS code, confidence, source),
+ * scoped to one company. Rates, VAT, excise, surtax and controls are never served from
+ * here: the caller always looks them up fresh for the cached code and the line's own
+ * value (D1/D9, 2026-12-10). Rows written before this change used an unscoped key and
+ * are simply no longer matched.
+ */
+const scopeKey = (norm, companyId) => `c${companyId != null ? companyId : 0}|${norm}`;
+
+async function getCache(description, companyId) {
   const norm = normalizeDesc(description);
-  const hash = hashDesc(norm);
+  const hash = hashDesc(scopeKey(norm, companyId));
 
   // L1 hit
   if (L1.has(hash)) return L1.get(hash);
@@ -40,9 +49,6 @@ async function getCache(description) {
       const row = rows[0];
       const entry = {
         hs_code:          row.hs_code,
-        duty_rate:        row.duty_rate != null ? parseFloat(row.duty_rate) : null,
-        cbca_required:    !!row.cbca_required,
-        licence_required: !!row.licence_required,
         confidence:       parseFloat(row.confidence),
         source:           row.source,
       };
@@ -55,14 +61,11 @@ async function getCache(description) {
   return null;
 }
 
-async function setCache(description, data) {
+async function setCache(description, data, companyId) {
   const norm  = normalizeDesc(description);
-  const hash  = hashDesc(norm);
+  const hash  = hashDesc(scopeKey(norm, companyId));
   const entry = {
     hs_code:          data.hs_code          || null,
-    duty_rate:        data.duty_rate         ?? null,
-    cbca_required:    data.cbca_required     ?? false,
-    licence_required: data.licence_required  ?? false,
     confidence:       data.confidence        ?? 0,
     source:           data.source            || 'engine',
   };
@@ -87,9 +90,9 @@ async function setCache(description, data) {
         hash,
         norm.slice(0, 500),
         entry.hs_code,
-        entry.duty_rate,
-        entry.cbca_required    ? 1 : 0,
-        entry.licence_required ? 1 : 0,
+        null,   // duty_rate: rates are never cached
+        0,      // cbca_required: controls are never cached
+        0,      // licence_required
         entry.confidence,
         entry.source,
       ]

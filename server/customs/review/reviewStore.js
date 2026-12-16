@@ -95,7 +95,16 @@ async function insertReview({ description, suggestedHs, confidence, allPredictio
   return result.insertId;
 }
 
-async function approve(id, { approvedHs, reviewedBy, reviewerId, notes, companyId } = {}) {
+// Tenant guard: omitting the company filter requires an explicit allTenants flag
+// (platform super_admin). A merely-missing companyId must never widen the query.
+function assertScope(companyId, allTenants) {
+  if (companyId == null && allTenants !== true) {
+    const e = new Error('Tenant scope required'); e.code = 'TENANT_SCOPE_REQUIRED'; throw e;
+  }
+}
+
+async function approve(id, { approvedHs, reviewedBy, reviewerId, notes, companyId, allTenants } = {}) {
+  assertScope(companyId, allTenants);
   // companyId guard: if provided, the row must belong to this company
   const companyClause = companyId != null ? ' AND company_id = ?' : '';
   const params = [approvedHs, reviewedBy || null, notes || null, id];
@@ -108,13 +117,14 @@ async function approve(id, { approvedHs, reviewedBy, reviewerId, notes, companyI
     params
   );
   if (result.affectedRows === 0) throw new Error(`Review ${id} not found or already actioned`);
-  const review = await getById(id, companyId);
+  const review = await getById(id, companyId, allTenants);
   const changed = String(approvedHs).replace(/\D/g, '') !== String(review.suggested_hs).replace(/\D/g, '');
   await recordDecision(review, { outcome: changed ? 'changed' : 'approved', approvedHs, reviewedBy, reviewerId, notes, companyId });
   return review;
 }
 
-async function reject(id, { reviewedBy, reviewerId, notes, companyId } = {}) {
+async function reject(id, { reviewedBy, reviewerId, notes, companyId, allTenants } = {}) {
+  assertScope(companyId, allTenants);
   const companyClause = companyId != null ? ' AND company_id = ?' : '';
   const params = [reviewedBy || null, notes || null, id];
   if (companyId != null) params.push(companyId);
@@ -126,7 +136,7 @@ async function reject(id, { reviewedBy, reviewerId, notes, companyId } = {}) {
     params
   );
   if (result.affectedRows === 0) throw new Error(`Review ${id} not found or already actioned`);
-  const review = await getById(id, companyId);
+  const review = await getById(id, companyId, allTenants);
   await recordDecision(review, { outcome: 'rejected', approvedHs: null, reviewedBy, reviewerId, notes, companyId });
   return review;
 }
@@ -158,7 +168,8 @@ async function getEvents(id, companyId) {
 
 // ── Read ──────────────────────────────────────────────────────────────────────
 
-async function getById(id, companyId) {
+async function getById(id, companyId, allTenants) {
+  assertScope(companyId, allTenants);
   // companyId guard: when provided, only return the row if it belongs to this tenant
   const companyClause = companyId != null ? ' AND company_id = ?' : '';
   const params = companyId != null ? [id, companyId] : [id];
@@ -169,7 +180,8 @@ async function getById(id, companyId) {
   return rows[0] ? parseRow(rows[0]) : null;
 }
 
-async function getPending({ limit = 50, offset = 0, status, companyId } = {}) {
+async function getPending({ limit = 50, offset = 0, status, companyId, allTenants } = {}) {
+  assertScope(companyId, allTenants);
   const VALID = ['pending_warning', 'pending_review'];
   const filter = status
     ? [status].filter(s => VALID.includes(s))
@@ -195,7 +207,8 @@ async function getPending({ limit = 50, offset = 0, status, companyId } = {}) {
   return rows.map(parseRow);
 }
 
-async function getStats(companyId) {
+async function getStats(companyId, allTenants) {
+  assertScope(companyId, allTenants);
   const companyClause = companyId != null
     ? 'WHERE company_id = ?'
     : '';
@@ -228,7 +241,8 @@ async function getStats(companyId) {
 }
 
 // All reviews with optional status/search filter — used by admin review center
-async function getAll({ limit = 50, offset = 0, status, search, companyId } = {}) {
+async function getAll({ limit = 50, offset = 0, status, search, companyId, allTenants } = {}) {
+  assertScope(companyId, allTenants);
   const params = [];
   // Tenant isolation: legacy rows without a verified owner are intentionally hidden.
   let where = companyId != null

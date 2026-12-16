@@ -3,6 +3,7 @@
 const router = require('express').Router();
 const db     = require('../../db');
 const verify = require('../../middleware/auth');
+const requireRole = require('../../middleware/requireRole');
 const { runIntelligenceInstall, verifySelfHeal, REQUIRED_TABLES } = require('./installer');
 
 const COUNT_TABLES = [
@@ -104,7 +105,7 @@ router.get('/', verify, async (req, res) => {
 });
 
 // POST /api/customs/intelligence/health/repair
-router.post('/repair', verify, async (req, res) => {
+router.post('/repair', verify, requireRole('super_admin'), async (req, res) => {
   try {
     const result = await runIntelligenceInstall();
     const { present, missing } = await verifySelfHeal();

@@ -8,289 +8,9 @@ import RepairSuggestions from '../components/invoice/RepairSuggestions.jsx'
 import DebugPanel from '../components/invoice/DebugPanel.jsx'
 import DocumentTimeline from '../components/invoice/DocumentTimeline.jsx'
 
-/* ═══════════════════════════════════════════════════════════════════
-   ZIMBABWE HS CODE + CBCA/LICENCE KNOWLEDGE BASE
-   Trained from the EDA HOME invoice reference document
-   ═══════════════════════════════════════════════════════════════════ */
-
-// CBCA = Cross Border Currency Act (SI 35/2024) — required for goods in
-// 4th Schedule when FOB > USD 1,000 per consignment, or ALWAYS for certain
-// categories regardless of value when marked with CBCA ALWAYS flag.
-// Import Licence = required per SI 122/2017 for specific controlled goods.
-
-const HS_KNOWLEDGE = {
-  // ── Chapter 18 ─────────────────────────────────────────────────
-  "18069010": { cbca: true, licence: false, duty: 0.40, desc: "Chocolate products" },
-  // ── Chapter 30 ─────────────────────────────────────────────────
-  "30051000": { cbca: true, licence: false, duty: 0.25, desc: "Adhesive dressings/medical" },
-  // ── Chapter 32 ─────────────────────────────────────────────────
-  "32091010": { cbca: true, licence: false, duty: 0.40, desc: "Paints/varnishes water-based" },
-  // ── Chapter 33 ─────────────────────────────────────────────────
-  "33011900": { cbca: true, licence: false, duty: 0.25, desc: "Essential oils" },
-  "33019090": { cbca: true, licence: false, duty: 0.25, desc: "Concentrates/resinoids" },
-  "33030000": { cbca: true, licence: false, duty: 0.40, desc: "Perfumes/toilet waters" },
-  "33042000": { cbca: true, licence: false, duty: 0.40, desc: "Eye make-up preparations" },
-  "33043000": { cbca: true, licence: false, duty: 0.40, desc: "Manicure/pedicure preparations" },
-  "33049100": { cbca: true, licence: false, duty: 0.40, desc: "Powders for beauty/make-up" },
-  "33049900": { cbca: true, licence: false, duty: 0.40, desc: "Beauty/make-up preparations" },
-  "33049990": { cbca: true, licence: false, duty: 0.40, desc: "Cosmetics/skin care preparations" },
-  "33059000": { cbca: true, licence: false, duty: 0.40, desc: "Hair preparations n.e.s." },
-  "33071000": { cbca: true, licence: false, duty: 0.40, desc: "Pre-shave/shaving preparations" },
-  "33074900": { cbca: true, licence: false, duty: 0.40, desc: "Room/car deodorisers/perfumes" },
-  // ── Chapter 34 ─────────────────────────────────────────────────
-  "34022000": { cbca: true, licence: true,  duty: 0.40, desc: "Surface-active preparations/detergents" },
-  "34040000": { cbca: true, licence: false, duty: 0.25, desc: "Artificial waxes" },
-  "34059000": { cbca: true, licence: false, duty: 0.40, desc: "Polishes/creams for glass" },
-  "34060000": { cbca: true, licence: false, duty: 0.40, desc: "Candles/tapers" },
-  // ── Chapter 38 ─────────────────────────────────────────────────
-  "38029000": { cbca: true, licence: false, duty: 0.25, desc: "Activated natural mineral products" },
-  "38089190": { cbca: true, licence: false, duty: 0.40, desc: "Insecticides/repellents" },
-  "38229000": { cbca: true, licence: false, duty: 0.25, desc: "Diagnostic/lab reagents" },
-  // ── Chapter 39 ─────────────────────────────────────────────────
-  "39173290": { cbca: true, licence: false, duty: 0.25, desc: "Plastic pipes/tubing" },
-  "39199090": { cbca: true, licence: false, duty: 0.40, desc: "Self-adhesive plates/tape of plastics" },
-  "39206200": { cbca: true, licence: false, duty: 0.40, desc: "Polyethylene terephthalate film" },
-  "39221000": { cbca: true, licence: false, duty: 0.40, desc: "Baths/showers of plastics" },
-  "39222000": { cbca: true, licence: false, duty: 0.40, desc: "Lavatory seats/covers of plastics" },
-  "39241090": { cbca: true, licence: false, duty: 0.40, desc: "Tableware/kitchenware of plastics" },
-  "39249090": { cbca: true, licence: false, duty: 0.40, desc: "Household articles of plastics" },
-  "39259000": { cbca: true, licence: false, duty: 0.40, desc: "Builders' ware of plastics n.e.s." },
-  "39261000": { cbca: true, licence: false, duty: 0.40, desc: "Office/school supplies of plastics" },
-  "39262010": { cbca: true, licence: false, duty: 0.40, desc: "Gloves of plastics" },
-  "39269090": { cbca: true, licence: false, duty: 0.40, desc: "Other articles of plastics" },
-  // ── Chapter 40 ─────────────────────────────────────────────────
-  "40091100": { cbca: true, licence: false, duty: 0.25, desc: "Rubber tubes/pipes without fittings" },
-  "40169900": { cbca: true, licence: false, duty: 0.40, desc: "Other articles of vulcanised rubber" },
-  // ── Chapter 42 ─────────────────────────────────────────────────
-  "42021990": { cbca: true, licence: false, duty: 0.40, desc: "Trunks/suitcases/bags" },
-  "42022900": { cbca: true, licence: false, duty: 0.40, desc: "Handbags/purses" },
-  "42033000": { cbca: true, licence: false, duty: 0.40, desc: "Belts of leather" },
-  "42050000": { cbca: true, licence: false, duty: 0.40, desc: "Other articles of leather" },
-  // ── Chapter 44 ─────────────────────────────────────────────────
-  "44149000": { cbca: true, licence: false, duty: 0.40, desc: "Wooden frames for pictures/mirrors" },
-  "44152000": { cbca: true, licence: false, duty: 0.40, desc: "Wooden pallets/box-pallets" },
-  "44160000": { cbca: true, licence: false, duty: 0.40, desc: "Casks/barrels/tubs of wood" },
-  "44209091": { cbca: true, licence: false, duty: 0.40, desc: "Wooden caskets/jewellery boxes" },
-  "44219090": { cbca: true, licence: false, duty: 0.40, desc: "Other articles of wood" },
-  // ── Chapter 46 ─────────────────────────────────────────────────
-  "46021900": { cbca: true, licence: false, duty: 0.40, desc: "Basketwork/wickerwork" },
-  // ── Chapter 48 ─────────────────────────────────────────────────
-  "48114000": { cbca: true, licence: false, duty: 0.25, desc: "Gummed/adhesive paper" },
-  "48114100": { cbca: true, licence: false, duty: 0.25, desc: "Self-adhesive paper" },
-  "48114900": { cbca: true, licence: false, duty: 0.25, desc: "Other gummed paper" },
-  "48191000": { cbca: true, licence: false, duty: 0.25, desc: "Cartons/boxes of paper" },
-  "48196000": { cbca: true, licence: false, duty: 0.25, desc: "Box files/document holders" },
-  "48201000": { cbca: true, licence: false, duty: 0.25, desc: "Registers/account books/notebooks" },
-  // ── Chapter 52/54/56 ───────────────────────────────────────────
-  "52010091": { cbca: true, licence: false, duty: 0.00, desc: "Cotton, not carded or combed" },
-  "54076900": { cbca: true, licence: false, duty: 0.40, desc: "Woven fabrics of synthetic filament yarn" },
-  "56012100": { cbca: true, licence: false, duty: 0.40, desc: "Wadding/articles of cotton" },
-  "56075000": { cbca: true, licence: false, duty: 0.40, desc: "Nylon rope/cordage" },
-  // ── Chapter 57/58 ───────────────────────────────────────────────
-  "57050000": { cbca: true, licence: false, duty: 0.40, desc: "Carpets/rugs of textile materials" },
-  "58109900": { cbca: true, licence: false, duty: 0.40, desc: "Embroidery n.e.s." },
-  // ── Chapter 61-63 ──────────────────────────────────────────────
-  "61049000": { cbca: true, licence: false, duty: 0.40, desc: "Women's suits/dresses knitted" },
-  "62049600": { cbca: true, licence: false, duty: 0.40, desc: "Women's trousers of synthetic fibres" },
-  "62113200": { cbca: true, licence: false, duty: 0.40, desc: "Aprons/overalls of cotton" },
-  "62141000": { cbca: true, licence: false, duty: 0.40, desc: "Shawls/scarves of silk" },
-  "62149000": { cbca: true, licence: false, duty: 0.40, desc: "Shawls/scarves of other textiles" },
-  "62179010": { cbca: true, licence: true,  duty: 0.40, desc: "Clothing accessories (controlled)" },
-  "62179090": { cbca: true, licence: false, duty: 0.40, desc: "Other made-up clothing accessories" },
-  "63039900": { cbca: true, licence: false, duty: 0.40, desc: "Curtains/net curtains of other textiles" },
-  "63049990": { cbca: true, licence: false, duty: 0.40, desc: "Furnishing articles n.e.s." },
-  "63079000": { cbca: true, licence: false, duty: 0.40, desc: "Made-up articles of textile n.e.s." },
-  "63079090": { cbca: true, licence: false, duty: 0.40, desc: "Other made-up textile articles" },
-  // ── Chapter 64 ─────────────────────────────────────────────────
-  "64039900": { cbca: true, licence: false, duty: 0.40, desc: "Footwear with leather uppers" },
-  "64069000": { cbca: true, licence: false, duty: 0.40, desc: "Parts of footwear" },
-  "64069090": { cbca: true, licence: false, duty: 0.40, desc: "Other footwear parts" },
-  // ── Chapter 65 ─────────────────────────────────────────────────
-  "65070000": { cbca: true, licence: false, duty: 0.40, desc: "Hat-shapes/hat-forms" },
-  // ── Chapter 67 ─────────────────────────────────────────────────
-  "67021000": { cbca: true, licence: false, duty: 0.40, desc: "Artificial flowers/foliage" },
-  "67030000": { cbca: true, licence: false, duty: 0.40, desc: "Human hair preparations" },
-  "67049000": { cbca: true, licence: false, duty: 0.40, desc: "Wigs/false beards/eyelashes" },
-  // ── Chapter 68/69 ──────────────────────────────────────────────
-  "68042100": { cbca: true, licence: false, duty: 0.25, desc: "Grinding/sharpening wheels" },
-  "69111000": { cbca: true, licence: false, duty: 0.40, desc: "Tableware of porcelain/china" },
-  "69119000": { cbca: true, licence: false, duty: 0.40, desc: "Tableware of other ceramics" },
-  "69120000": { cbca: true, licence: false, duty: 0.40, desc: "Ceramic tableware n.e.s." },
-  "69139000": { cbca: true, licence: false, duty: 0.40, desc: "Ceramic statuettes/ornaments" },
-  // ── Chapter 70 ─────────────────────────────────────────────────
-  "70099200": { cbca: true, licence: false, duty: 0.40, desc: "Mirrors of glass, framed" },
-  "70109000": { cbca: true, licence: false, duty: 0.40, desc: "Glass containers" },
-  "70133700": { cbca: true, licence: false, duty: 0.40, desc: "Glassware for table use, other" },
-  "70139900": { cbca: true, licence: false, duty: 0.40, desc: "Other glassware" },
-  "70181000": { cbca: true, licence: false, duty: 0.40, desc: "Glass beads/imitation pearls" },
-  // ── Chapter 71 ─────────────────────────────────────────────────
-  "71132090": { cbca: true, licence: false, duty: 0.25, desc: "Jewellery of base metal" },
-  "71179090": { cbca: true, licence: false, duty: 0.25, desc: "Imitation jewellery n.e.s." },
-  // ── Chapter 73 ─────────────────────────────────────────────────
-  "73042900": { cbca: true, licence: false, duty: 0.25, desc: "Seamless iron/steel tubes" },
-  "73072200": { cbca: true, licence: false, duty: 0.25, desc: "Steel threaded elbows/fittings" },
-  "73144100": { cbca: true, licence: false, duty: 0.25, desc: "Iron/steel wire cloth/grill" },
-  "73170000": { cbca: true, licence: false, duty: 0.25, desc: "Nails/tacks/staples of iron/steel" },
-  "73211190": { cbca: true, licence: false, duty: 0.40, desc: "Cooking appliances/bbq grills of iron" },
-  "73218900": { cbca: true, licence: false, duty: 0.40, desc: "Other stoves/ranges of iron" },
-  "73231000": { cbca: true, licence: false, duty: 0.40, desc: "Iron/steel wool/scourers" },
-  "73239199": { cbca: true, licence: false, duty: 0.40, desc: "Household articles of iron/steel" },
-  "73249000": { cbca: true, licence: false, duty: 0.40, desc: "Sanitary ware of iron/steel" },
-  "73262090": { cbca: true, licence: false, duty: 0.25, desc: "Articles of iron/steel wire" },
-  "73269099": { cbca: true, licence: false, duty: 0.25, desc: "Other articles of iron/steel" },
-  // ── Chapter 76 ─────────────────────────────────────────────────
-  "76071910": { cbca: true, licence: false, duty: 0.25, desc: "Aluminium foil" },
-  "76121000": { cbca: true, licence: false, duty: 0.25, desc: "Aluminium containers for gas" },
-  "76151000": { cbca: true, licence: false, duty: 0.40, desc: "Aluminium household articles" },
-  "76169999": { cbca: true, licence: false, duty: 0.25, desc: "Other aluminium articles" },
-  // ── Chapter 82 ─────────────────────────────────────────────────
-  "82055100": { cbca: true, licence: false, duty: 0.40, desc: "Household tools — garlic press" },
-  "82055190": { cbca: true, licence: false, duty: 0.40, desc: "Other household hand tools" },
-  "82059090": { cbca: true, licence: false, duty: 0.40, desc: "Other hand tools n.e.s." },
-  "82060010": { cbca: true, licence: false, duty: 0.25, desc: "Sets of hand tools" },
-  "82072000": { cbca: true, licence: false, duty: 0.25, desc: "Dies for drawing/extruding metal" },
-  "82130000": { cbca: true, licence: false, duty: 0.40, desc: "Scissors/tailors' shears" },
-  "82141000": { cbca: true, licence: false, duty: 0.40, desc: "Paper knives/openers/pencil sharpeners" },
-  "82142000": { cbca: true, licence: false, duty: 0.40, desc: "Manicure/pedicure instruments" },
-  "82149090": { cbca: true, licence: false, duty: 0.40, desc: "Other articles for manicure" },
-  "82152000": { cbca: true, licence: false, duty: 0.40, desc: "Spoons/ladles/forks of base metal" },
-  "82159900": { cbca: true, licence: false, duty: 0.40, desc: "Other cutlery" },
-  // ── Chapter 83 ─────────────────────────────────────────────────
-  "83024110": { cbca: true, licence: false, duty: 0.40, desc: "Door hinges of base metal" },
-  "83024900": { cbca: true, licence: false, duty: 0.40, desc: "Other mountings/fittings for furniture" },
-  "83025000": { cbca: true, licence: false, duty: 0.40, desc: "Hat-racks/hat-pegs/brackets" },
-  "83030000": { cbca: true, licence: false, duty: 0.40, desc: "Armoured safes/strong-boxes" },
-  "83063000": { cbca: true, licence: false, duty: 0.40, desc: "Photo/picture/similar frames" },
-  "83081000": { cbca: true, licence: false, duty: 0.25, desc: "Hooks/eyes/eyelets of base metal" },
-  "83089000": { cbca: true, licence: false, duty: 0.25, desc: "Clasps/buckles/hooks n.e.s." },
-  // ── Chapter 84 ─────────────────────────────────────────────────
-  "84137000": { cbca: true, licence: false, duty: 0.25, desc: "Centrifugal pumps" },
-  "84138100": { cbca: true, licence: false, duty: 0.25, desc: "Pumps for liquids" },
-  "84139000": { cbca: true, licence: false, duty: 0.25, desc: "Parts of pumps" },
-  "84142000": { cbca: true, licence: false, duty: 0.25, desc: "Hand/foot-operated air pumps" },
-  "84145990": { cbca: true, licence: false, duty: 0.25, desc: "Fans/ventilating equipment" },
-  "84186190": { cbca: true, licence: false, duty: 0.25, desc: "Refrigerating/freezing equipment" },
-  "84198900": { cbca: true, licence: false, duty: 0.25, desc: "Machinery for treating materials by temp" },
-  "84223000": { cbca: true, licence: false, duty: 0.25, desc: "Filling/sealing/capping machines" },
-  "84231010": { cbca: true, licence: false, duty: 0.25, desc: "Personal weighing scales" },
-  "84231090": { cbca: true, licence: false, duty: 0.25, desc: "Other personal weighing machines" },
-  "84238190": { cbca: true, licence: false, duty: 0.25, desc: "Weighing machinery — kitchen scales" },
-  "84242000": { cbca: true, licence: false, duty: 0.25, desc: "Spray guns/similar appliances" },
-  "84243000": { cbca: true, licence: false, duty: 0.25, desc: "Steam/sand blasting machines" },
-  "84314900": { cbca: true, licence: false, duty: 0.25, desc: "Parts for lifting/handling machinery" },
-  "84381000": { cbca: true, licence: false, duty: 0.25, desc: "Bakery/pasta/confectionery machinery" },
-  "84385000": { cbca: true, licence: false, duty: 0.25, desc: "Food/beverage processing machinery" },
-  "84388000": { cbca: true, licence: false, duty: 0.25, desc: "Other food processing machinery" },
-  "84401000": { cbca: true, licence: false, duty: 0.25, desc: "Bookbinding machinery" },
-  "84482000": { cbca: true, licence: false, duty: 0.25, desc: "Textile machinery auxiliaries" },
-  "84501900": { cbca: true, licence: false, duty: 0.25, desc: "Washing machines <= 10kg" },
-  "84513000": { cbca: true, licence: false, duty: 0.25, desc: "Ironing machines" },
-  "84521000": { cbca: true, licence: false, duty: 0.25, desc: "Sewing machines — household" },
-  "84603900": { cbca: true, licence: false, duty: 0.25, desc: "Knife/tool sharpening machines" },
-  "84659300": { cbca: true, licence: false, duty: 0.25, desc: "Grinding/sanding machines" },
-  "84716000": { cbca: true, licence: false, duty: 0.25, desc: "Input/output units — keyboard/mouse" },
-  "84735000": { cbca: true, licence: false, duty: 0.25, desc: "Computer parts/accessories" },
-  "84798900": { cbca: true, licence: false, duty: 0.25, desc: "Machines/mechanical appliances n.e.s." },
-  "84798990": { cbca: true, licence: false, duty: 0.25, desc: "Other mechanical appliances" },
-  "84818000": { cbca: true, licence: false, duty: 0.25, desc: "Taps/cocks/valves n.e.s." },
-  // ── Chapter 85 ─────────────────────────────────────────────────
-  "85044000": { cbca: true, licence: false, duty: 0.25, desc: "Static converters/chargers" },
-  "85068000": { cbca: true, licence: true,  duty: 0.25, desc: "Dry batteries (controlled)" },
-  "85079010": { cbca: true, licence: true,  duty: 0.25, desc: "Battery storage parts (controlled)" },
-  "85081100": { cbca: true, licence: false, duty: 0.25, desc: "Vacuum cleaners <= 1500W" },
-  "85086000": { cbca: true, licence: false, duty: 0.25, desc: "Vacuum cleaners, other" },
-  "85094000": { cbca: true, licence: false, duty: 0.25, desc: "Food grinders/mixers/juicers" },
-  "85098000": { cbca: true, licence: false, duty: 0.25, desc: "Electromechanical domestic appliances" },
-  "85099000": { cbca: true, licence: false, duty: 0.25, desc: "Parts of electromechanical appliances" },
-  "85101000": { cbca: true, licence: false, duty: 0.25, desc: "Shavers/hair clippers" },
-  "85102000": { cbca: true, licence: false, duty: 0.25, desc: "Hair removing appliances" },
-  "85102090": { cbca: true, licence: false, duty: 0.25, desc: "Hair clippers electric" },
-  "85103000": { cbca: true, licence: false, duty: 0.25, desc: "Hair-removing/epilating appliances" },
-  "85104000": { cbca: true, licence: false, duty: 0.25, desc: "Facial skincare appliances" },
-  "85109000": { cbca: true, licence: false, duty: 0.25, desc: "Parts of shavers/hair clippers" },
-  "85122000": { cbca: true, licence: false, duty: 0.25, desc: "Lighting/visual signalling equipment" },
-  "85163100": { cbca: true, licence: false, duty: 0.25, desc: "Hair dryers" },
-  "85163200": { cbca: true, licence: false, duty: 0.25, desc: "Hair dressing appliances" },
-  "85164000": { cbca: true, licence: false, duty: 0.25, desc: "Electric smoothing irons" },
-  "85165000": { cbca: true, licence: false, duty: 0.25, desc: "Microwave ovens" },
-  "85166000": { cbca: true, licence: false, duty: 0.25, desc: "Other ovens/cookers/grills" },
-  "85167100": { cbca: true, licence: false, duty: 0.25, desc: "Coffee/tea making machines" },
-  "85167900": { cbca: true, licence: false, duty: 0.25, desc: "Other electrothermic appliances" },
-  "85168000": { cbca: true, licence: false, duty: 0.25, desc: "Electric heating resistors" },
-  "85169000": { cbca: true, licence: false, duty: 0.25, desc: "Parts of electric heating appliances" },
-  "85181000": { cbca: true, licence: false, duty: 0.25, desc: "Microphones/earphones" },
-  "85182100": { cbca: true, licence: false, duty: 0.25, desc: "Single loudspeakers" },
-  "85183000": { cbca: true, licence: false, duty: 0.25, desc: "Headphones/earphones" },
-  "85198900": { cbca: true, licence: false, duty: 0.25, desc: "Sound recording apparatus" },
-  "85256000": { cbca: true, licence: false, duty: 0.25, desc: "Transmit-receive apparatus (walkie-talkie)" },
-  "85269290": { cbca: true, licence: false, duty: 0.25, desc: "Remote control apparatus" },
-  "85369000": { cbca: true, licence: false, duty: 0.25, desc: "Electrical connectors n.e.s." },
-  "85414200": { cbca: true, licence: false, duty: 0.25, desc: "Photovoltaic cells/panels" },
-  "85423900": { cbca: true, licence: false, duty: 0.25, desc: "Electronic integrated circuits" },
-  "85437000": { cbca: true, licence: false, duty: 0.25, desc: "Electronic machines n.e.s." },
-  "85438900": { cbca: true, licence: false, duty: 0.25, desc: "Electrical machines n.e.s." },
-  "85444200": { cbca: true, licence: false, duty: 0.25, desc: "Electric conductors <= 80V" },
-  "85469000": { cbca: true, licence: false, duty: 0.25, desc: "Electrical insulators" },
-  // ── Chapter 87 ─────────────────────────────────────────────────
-  "87089990": { cbca: true, licence: false, duty: 0.25, desc: "Parts/accessories of motor vehicles" },
-  "87120000": { cbca: true, licence: false, duty: 0.40, desc: "Bicycles" },
-  "87149600": { cbca: true, licence: false, duty: 0.40, desc: "Bicycle parts/accessories" },
-  // ── Chapter 90 ─────────────────────────────────────────────────
-  "90022000": { cbca: true, licence: false, duty: 0.25, desc: "Optical lenses/filters" },
-  "90069900": { cbca: true, licence: false, duty: 0.25, desc: "Camera parts/accessories" },
-  "90106000": { cbca: true, licence: false, duty: 0.25, desc: "Projectors/projection equipment" },
-  "90181000": { cbca: true, licence: false, duty: 0.15, desc: "Electro-diagnostic apparatus (MCAZ licence)" },
-  "90183900": { cbca: true, licence: true,  duty: 0.15, desc: "Medical syringes/needles (MCAZ licence)" },
-  "90184900": { cbca: true, licence: true,  duty: 0.15, desc: "Dental instruments (MCAZ licence)" },
-  "90189000": { cbca: true, licence: true,  duty: 0.15, desc: "Medical instruments n.e.s. (MCAZ licence)" },
-  "90191000": { cbca: true, licence: false, duty: 0.25, desc: "Mechano-therapy/massage apparatus" },
-  "90191010": { cbca: true, licence: false, duty: 0.25, desc: "Massage apparatus — fitness" },
-  "90211000": { cbca: true, licence: true,  duty: 0.15, desc: "Orthopaedic appliances (MCAZ licence)" },
-  "90213100": { cbca: true, licence: true,  duty: 0.15, desc: "Artificial joints (MCAZ licence)" },
-  "90213900": { cbca: true, licence: true,  duty: 0.15, desc: "Orthopaedic splints/braces" },
-  "90219000": { cbca: true, licence: false, duty: 0.15, desc: "Other orthopaedic devices" },
-  "90229000": { cbca: true, licence: false, duty: 0.15, desc: "X-ray/radiation apparatus parts" },
-  "90248000": { cbca: true, licence: false, duty: 0.25, desc: "Testing/measuring machines" },
-  // ── Chapter 91 ─────────────────────────────────────────────────
-  "91019900": { cbca: true, licence: false, duty: 0.40, desc: "Wrist-watches" },
-  "91144000": { cbca: true, licence: false, duty: 0.40, desc: "Clock parts" },
-  // ── Chapter 92 ─────────────────────────────────────────────────
-  "92059000": { cbca: true, licence: false, duty: 0.40, desc: "Other musical instruments" },
-  // ── Chapter 94 ─────────────────────────────────────────────────
-  "94016100": { cbca: true, licence: false, duty: 0.40, desc: "Upholstered seats of wood" },
-  "94018000": { cbca: true, licence: false, duty: 0.40, desc: "Other seats" },
-  "94019000": { cbca: true, licence: false, duty: 0.40, desc: "Parts of seats" },
-  "94033000": { cbca: true, licence: false, duty: 0.40, desc: "Wooden office furniture" },
-  "94036000": { cbca: true, licence: false, duty: 0.40, desc: "Other wooden furniture" },
-  "94038900": { cbca: true, licence: false, duty: 0.40, desc: "Other furniture" },
-  "94049000": { cbca: true, licence: false, duty: 0.40, desc: "Mattress supports/bedding" },
-  "94052190": { cbca: true, licence: false, duty: 0.40, desc: "Ceiling/wall lamps — LED" },
-  // ── Chapter 95 ─────────────────────────────────────────────────
-  "95030000": { cbca: true, licence: false, duty: 0.40, desc: "Tricycles/scooters/toy wheeled vehicles" },
-  "95032000": { cbca: true, licence: false, duty: 0.40, desc: "Toy dolls/electric trains" },
-  "95045000": { cbca: true, licence: false, duty: 0.40, desc: "Video game consoles" },
-  "95049000": { cbca: true, licence: false, duty: 0.40, desc: "Games/toys n.e.s." },
-  "95066200": { cbca: true, licence: false, duty: 0.40, desc: "Balls for tennis/volleyball etc." },
-  "95069100": { cbca: true, licence: false, duty: 0.40, desc: "Articles for gym/athletics" },
-  "95069900": { cbca: true, licence: false, duty: 0.40, desc: "Other sports articles" },
-  "95079000": { cbca: true, licence: false, duty: 0.40, desc: "Fishing equipment n.e.s." },
-  // ── Chapter 96 ─────────────────────────────────────────────────
-  "96031000": { cbca: true, licence: false, duty: 0.40, desc: "Brooms/brushes of vegetable material" },
-  "96032100": { cbca: true, licence: false, duty: 0.40, desc: "Toothbrushes/shaving brushes" },
-  "96033000": { cbca: true, licence: false, duty: 0.40, desc: "Artists' brushes/make-up brushes" },
-  "96039000": { cbca: true, licence: false, duty: 0.40, desc: "Other brushes/brooms" },
-  "96081000": { cbca: true, licence: false, duty: 0.40, desc: "Ballpoint pens" },
-  "96086000": { cbca: true, licence: false, duty: 0.40, desc: "Felt pens/marker pens" },
-  "96100000": { cbca: true, licence: false, duty: 0.40, desc: "Slates/boards for writing/drawing" },
-  "96138000": { cbca: true, licence: false, duty: 0.40, desc: "Lighters n.e.s." },
-  "96151100": { cbca: true, licence: false, duty: 0.40, desc: "Combs/hair-slides of hard rubber" },
-  "96159000": { cbca: true, licence: false, duty: 0.40, desc: "Combs/barrettes/hair accessories" },
-  "96161000": { cbca: true, licence: false, duty: 0.40, desc: "Scent sprays/mounts" },
-  "96162000": { cbca: true, licence: false, duty: 0.40, desc: "Powder puffs/cosmetic pads" },
-  "96170000": { cbca: true, licence: false, duty: 0.40, desc: "Vacuum flasks/insulated vessels" },
-  // ── Chapter 97 ─────────────────────────────────────────────────
-  "97019100": { cbca: true, licence: false, duty: 0.10, desc: "Paintings/drawings/pastels originals" },
-};
+/* Duty, VAT, excise, surtax, CBCA, licences and prohibitions all come from the server
+   (SI 203/2022 tariff + supplied SIs). This page no longer holds its own HS table: the
+   local 236-code table used to override the server's rates and controls (defect D2). */
 
 // Normalise HS code — strip dots, pad to 8 digits
 function normaliseHS(raw) {
@@ -298,18 +18,6 @@ function normaliseHS(raw) {
   const s = String(raw).replace(/\./g, "").replace(/[^0-9]/g, "");
   if (s.length < 6) return null;
   return s.padEnd(8, "0").slice(0, 8);
-}
-
-function lookupHS(raw) {
-  const hs = normaliseHS(raw);
-  if (!hs) return null;
-  // exact 8-digit lookup first
-  if (HS_KNOWLEDGE[hs]) return { ...HS_KNOWLEDGE[hs], code: hs };
-  // fall back to 6-digit stem
-  const stem6 = hs.slice(0, 6) + "00";
-  if (HS_KNOWLEDGE[stem6]) return { ...HS_KNOWLEDGE[stem6], code: hs };
-  // 4-digit chapter fallback
-  return null;
 }
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -386,179 +94,98 @@ async function fetchWithRetry(url, opts, maxAttempts = 3) {
 }
 
 /* ═══════════════════════════════════════════════════════════════════
-   CLAUDE SYSTEM PROMPT — trained with Zimbabwe regulatory context
+   BOE SUMMARY — totals and alerts from the server's line items
+   No rate, control or confidence is changed here (D2).
    ═══════════════════════════════════════════════════════════════════ */
+// Customs value (VDP) is computed by the server — POST /api/process/valuation (customs/valuation.js):
+// the invoice value is converted to FOB by its Incoterm, then freight and insurance come from the
+// documents or the statutory defaults (air 15% of FOB, capped; SADC neighbours 5%; rest of Africa
+// 7.5%; road/rail insurance 1%). Nothing is estimated in the browser (D4).
+const INCOTERMS = ["EXW","FCA","FAS","FOB","CFR","CPT","CIF","CIP","DAP","DPU","DDP"];
+const PRE_BOARD_TERMS = ["EXW","FCA","FAS"], DELIVERED_TERMS = ["DAP","DPU","DDP"];
 
-const SYSTEM = `You are Lunarae, a Zimbabwe customs AI expert specialising in ZIMRA Customs and Excise Act [Chapter 23:02].
+// Client-side placeholder for items whose batch failed (D6) — mirrors server unclassifiedLine.
+function unclassifiedLine(item, reason) {
+  const fob = Number(item.value) || 0;
+  return {
+    line_no: item.no, description: item.desc, hs_code: item.hs || "", quantity: item.qty || 1,
+    fob_value_usd: +fob.toFixed(2), cif_value_usd: 0, duty_rate: 0, customs_duty_usd: 0, excise_usd: 0,
+    surtax_usd: 0, vehicle_surcharge_usd: 0, presumptive_tax_usd: 0, vat_base_usd: 0, vat_usd: 0, total_duty_usd: 0, cbca_required: false,
+    import_licence_required: false, compliance_status: "FLAGGED", confidence: null,
+    review_required: true, unclassified: true,
+    duty_warnings: [`NOT CLASSIFIED: ${reason}. Duty and taxes for this line are not included in the totals.`],
+  };
+}
 
-CRITICAL RULES:
-1. Respond ONLY with valid JSON. No markdown, no explanation, no code fences.
-2. For EACH line item, you MUST provide an 8-digit HS code.
-3. If the document already has HS codes, USE THEM EXACTLY as given.
-4. If no HS codes are provided, classify using your Zimbabwe Tariff Book knowledge.
+// ASYCUDA Duty_tax_code per tax — server/export/asycudaTaxCodes.js (Admin → ASYCUDA tax codes).
+// A tax with a blank code is left out of the XML and flagged on the BOE.
+const DEFAULT_TAX_CODES = { duty:"101", vat:"102", surtax:"103", excise:"", vehicle_surcharge:"", presumptive_tax:"" };
+const TAX_FIELDS = [
+  ["excise", "excise_usd", "Excise duty"], ["surtax", "surtax_usd", "Surtax"],
+  ["vehicle_surcharge", "vehicle_surcharge_usd", "Vehicle surcharge"], ["presumptive_tax", "presumptive_tax_usd", "Presumptive tax"],
+];
 
-DUTY CALCULATIONS (Zimbabwe):
-- CIF Value = FOB + (Freight × FOB/Total_FOB) + (Insurance × FOB/Total_FOB)
-- Customs Duty = CIF Value × Duty Rate
-- VAT Base = CIF Value + Customs Duty
-- VAT = VAT Base × 14.5%
-- Total Duty = Customs Duty + VAT
-
-DEFAULT DUTY RATES BY CHAPTER (when not specified):
-- Ch 18 (Food/Chocolate): 40%
-- Ch 30 (Pharma/Medical): 15% + MCAZ licence required
-- Ch 32-34 (Cosmetics/Toiletries): 40%
-- Ch 33 (Essential oils/Perfumes): 25%
-- Ch 38-40 (Chemical products/Rubber): 25%
-- Ch 42 (Leather goods/Bags): 40%
-- Ch 44/46 (Wood/Wicker): 40%
-- Ch 48 (Paper/Stationery): 25%
-- Ch 52-63 (Textiles/Clothing): 40%
-- Ch 64 (Footwear): 40%
-- Ch 67-70 (Glass/Ceramic/Jewellery): 40%
-- Ch 71 (Jewellery): 25%
-- Ch 73-76 (Metal goods): 25%
-- Ch 82-83 (Tools/Hardware): 25-40%
-- Ch 84 (Machinery/Appliances): 25%
-- Ch 85 (Electronics): 25%
-- Ch 85068000 Batteries: 25% + IMPORT LICENCE
-- Ch 87 (Vehicles/Parts): 25%
-- Ch 90 (Medical/Optical): 15%
-- Ch 91 (Watches): 40%
-- Ch 94 (Furniture/Lamps): 40%
-- Ch 95 (Toys/Sports): 40%
-- Ch 96 (Miscellaneous manufactured): 40%
-- Ch 97 (Art/Paintings): 10%
-
-CBCA (Cross Border Currency Act SI 35/2024):
-- ALL goods from this type of mixed consignment invoice are subject to CBCA
-- Set cbca_required: true for ALL items
-
-IMPORT LICENCE requirements (SI 122/2017):
-- HS 3004.xx = MCAZ pharmaceutical licence
-- HS 3402.xx = Surface-active agent licence  
-- HS 6217.90 = Clothing accessories licence
-- HS 8506/8507 = Battery licence
-- HS 9018/9019/9021 = Medical devices = MCAZ licence
-
-Return JSON structure:
-{
-  "entry_type": "Home Consumption",
-  "importer": string,
-  "importer_tin": string,
-  "exporter": string,
-  "country_of_origin": string,
-  "port_of_entry": string,
-  "mode_of_transport": string,
-  "freight_usd": number,
-  "insurance_usd": number,
-  "line_items": [
-    {
-      "line_no": number,
-      "description": string,
-      "hs_code": string,
-      "quantity": number,
-      "unit": "PCS",
-      "unit_value_usd": number,
-      "fob_value_usd": number,
-      "cif_value_usd": number,
-      "duty_rate": number,
-      "customs_duty_usd": number,
-      "vat_base_usd": number,
-      "vat_usd": number,
-      "total_duty_usd": number,
-      "cbca_required": boolean,
-      "import_licence_required": boolean,
-      "licence_authority": string,
-      "compliance_status": "CLEAR"|"CBCA_REQUIRED"|"LICENCE_REQUIRED"|"CBCA+LICENCE"|"PROHIBITED",
-      "permit_notes": string
-    }
-  ],
-  "totals": {
-    "total_fob_usd": number,
-    "total_cif_usd": number,
-    "total_customs_duty_usd": number,
-    "total_vat_usd": number,
-    "total_duty_payable_usd": number,
-    "total_duty_payable_zwg": number
-  },
-  "compliance_alerts": [
-    { "severity": "HIGH"|"MEDIUM"|"INFO", "item": string, "alert": string, "action_required": string }
-  ],
-  "boe_notes": string,
-  "ready_to_register": boolean
-}`;
-
-/* ═══════════════════════════════════════════════════════════════════
-   LOCAL ENRICHMENT — apply our HS knowledge base to AI results
-   This corrects/supplements the AI's output using our training data
-   ═══════════════════════════════════════════════════════════════════ */
-function enrichWithKnowledgeBase(result, rbzRate) {
+function summariseBoe(result, rbzRate, basis = {}) {
   const rbz = parseFloat(rbzRate) || 13.5;
-  const totalFob = result.totals?.total_fob_usd || 1;
-  const freight = result.freight_usd || 0;
-  const insurance = result.insurance_usd || 0;
+  const lines = (result.line_items || []).slice().sort((a, b) => (a.line_no ?? 0) - (b.line_no ?? 0));
+  const sum = k => lines.reduce((s, i) => s + (Number(i[k]) || 0), 0);
+  const totalCustDuty = sum("customs_duty_usd"), totalVat = sum("vat_usd"), totalCif = sum("cif_value_usd");
+  const totalExcise = sum("excise_usd"), totalSurtax = sum("surtax_usd");
+  const totalSurcharge = sum("vehicle_surcharge_usd"), totalPresumptive = sum("presumptive_tax_usd");
+  const totalForex = sum("duty_forex_usd");
+  const totalPayable = totalCustDuty + totalExcise + totalSurtax + totalVat + totalSurcharge + totalPresumptive;
 
-  const enriched = (result.line_items || []).map(item => {
-    const kb = lookupHS(item.hs_code);
-    if (!kb) {
-      // Normalize AI-returned duty_rate: AI sometimes returns 40 (percent) instead of 0.40 (decimal)
-      const raw = Number(item.duty_rate || 0);
-      const normDuty = raw > 1.5 ? raw / 100 : raw;
-      return { ...item, duty_rate: normDuty, confidence: 70 };
-    }
-
-    // Recalculate with correct duty rate from KB
-    const fob = item.fob_value_usd || 0;
-    const itemFreight = freight * (fob / totalFob);
-    const itemInsurance = insurance * (fob / totalFob);
-    const cif = fob + itemFreight + itemInsurance;
-    const dutyAmt = cif * kb.duty;
-    const vatBase = cif + dutyAmt;
-    const vatAmt = vatBase * 0.145;
-
-    const cbca = kb.cbca;
-    const licence = kb.licence || item.import_licence_required;
-    let status = "CLEAR";
-    if (cbca && licence) status = "CBCA+LICENCE";
-    else if (cbca) status = "CBCA_REQUIRED";
-    else if (licence) status = "LICENCE_REQUIRED";
-
-    return {
-      ...item,
-      hs_code: kb.code || item.hs_code,
-      cif_value_usd: parseFloat(cif.toFixed(2)),
-      duty_rate: kb.duty,
-      customs_duty_usd: parseFloat(dutyAmt.toFixed(2)),
-      vat_base_usd: parseFloat(vatBase.toFixed(2)),
-      vat_usd: parseFloat(vatAmt.toFixed(2)),
-      total_duty_usd: parseFloat((dutyAmt + vatAmt).toFixed(2)),
-      cbca_required: cbca,
-      import_licence_required: licence,
-      compliance_status: status,
-      confidence: 97,
-    };
-  });
-
-  // Recalculate totals
-  const totalCustDuty = enriched.reduce((s, i) => s + (i.customs_duty_usd || 0), 0);
-  const totalVat = enriched.reduce((s, i) => s + (i.vat_usd || 0), 0);
-  const totalCif = enriched.reduce((s, i) => s + (i.cif_value_usd || 0), 0);
-  const totalPayable = totalCustDuty + totalVat;
+  const alerts = (result.compliance_alerts || []).filter(a => !a._auto);
+  const add = (severity, item, alert, action_required) => alerts.push({ severity, item, alert, action_required, _auto: true });
+  const unclassified = lines.filter(l => l.unclassified);
+  if (unclassified.length) add("HIGH", `${unclassified.length} line(s)`, "Some items were not classified (batch failed); their duty is NOT in the totals", "Re-run the BOE or classify these lines before registering");
+  lines.filter(l => l.compliance_status === "PROHIBITED").forEach(l => add("HIGH", `Line ${l.line_no}: ${l.description}`, (l.control_warnings || [])[0] || "Prohibited import", "Do not register — resolve the prohibition first"));
+  const review = lines.filter(l => l.review_required && !l.unclassified && l.compliance_status !== "PROHIBITED");
+  if (review.length) add("MEDIUM", `${review.length} line(s)`, "Lines need checking (rate, specific duty, excise, licence or classification) — see the warnings on each line", "Review the flagged lines");
+  (basis.warnings || []).forEach(w => add(w.level, "Customs value", w.text, w.level === "HIGH" ? "Enter the missing amount from the invoice / transport documents" : "Check against the invoice and transport documents"));
+  if (basis.taxClearance == null) add("MEDIUM", "Tax clearance (ITF 263)", "Not stated whether the importer holds a valid tax clearance certificate", "Select it in the sidebar — commercial importers without one pay 20% presumptive tax on the customs value");
+  const taxCodes = result.asycuda_tax_codes || DEFAULT_TAX_CODES;
+  const noCode = TAX_FIELDS.filter(([key, field]) => !taxCodes[key] && sum(field) > 0).map(([, , label]) => label);
+  if (noCode.length) add("MEDIUM", "ASYCUDA XML", `${noCode.join(", ")} ${noCode.length > 1 ? "are" : "is"} in the totals but not in the XML taxation lines — no ASYCUDA tax code is set`, "Add the line when capturing the entry in ASYCUDA, or ask an administrator to set the code (Admin → ASYCUDA tax codes)");
+  if (!result.country_of_origin) add("HIGH", "Country of origin", "Country of origin not entered", "Select the country of origin (affects preferential duty and the ASYCUDA XML)");
 
   return {
     ...result,
-    line_items: enriched,
+    line_items: lines,
+    compliance_alerts: alerts,
+    ready_to_register: !alerts.some(a => a.severity === "HIGH") && !review.length,
     totals: {
       ...result.totals,
       total_cif_usd: parseFloat(totalCif.toFixed(2)),
       total_customs_duty_usd: parseFloat(totalCustDuty.toFixed(2)),
       total_vat_usd: parseFloat(totalVat.toFixed(2)),
+      total_excise_usd: parseFloat(totalExcise.toFixed(2)),
+      total_surtax_usd: parseFloat(totalSurtax.toFixed(2)),
+      total_vehicle_surcharge_usd: parseFloat(totalSurcharge.toFixed(2)),
+      total_presumptive_tax_usd: parseFloat(totalPresumptive.toFixed(2)),
+      total_duty_forex_usd: parseFloat(totalForex.toFixed(2)),
       total_duty_payable_usd: parseFloat(totalPayable.toFixed(2)),
       total_duty_payable_zwg: parseFloat((totalPayable * rbz).toFixed(2)),
     },
   };
 }
+
+const COUNTRY_CODES = {
+    "Afghanistan":"AF","Albania":"AL","Algeria":"DZ","Angola":"AO","Argentina":"AR",
+    "Australia":"AU","Austria":"AT","Belgium":"BE","Botswana":"BW","Brazil":"BR",
+    "Canada":"CA","China":"CN","Congo (DRC)":"CD","Cote d'Ivoire":"CI","Denmark":"DK",
+    "Egypt":"EG","Ethiopia":"ET","Finland":"FI","France":"FR","Germany":"DE",
+    "Ghana":"GH","Greece":"GR","Hong Kong":"HK","India":"IN","Indonesia":"ID",
+    "Ireland":"IE","Israel":"IL","Italy":"IT","Japan":"JP","Kenya":"KE",
+    "Lesotho":"LS","Malawi":"MW","Malaysia":"MY","Mauritius":"MU","Mexico":"MX",
+    "Mozambique":"MZ","Namibia":"NA","Netherlands":"NL","New Zealand":"NZ","Nigeria":"NG",
+    "Norway":"NO","Pakistan":"PK","Portugal":"PT","Russian Federation":"RU","Rwanda":"RW",
+    "Saudi Arabia":"SA","Singapore":"SG","South Africa":"ZA","South Korea":"KR","Spain":"ES",
+    "Sri Lanka":"LK","Sudan":"SD","Eswatini":"SZ","Sweden":"SE","Switzerland":"CH",
+    "Taiwan":"TW","Tanzania":"TZ","Thailand":"TH","Uganda":"UG",
+    "United Arab Emirates":"AE","United Kingdom":"GB","United States":"US",
+    "Zambia":"ZM","Zimbabwe":"ZW",
+  };
 
 /* ═══════════════════════════════════════════════════════════════════
    ASYCUDA XML GENERATOR
@@ -576,23 +203,7 @@ function generateASYCUDAXml(boe, rbzRate) {
   const officeCode = portCodes[boe.port_of_entry] || "ZWBB";
   const officeName = `${(boe.port_of_entry || "BEITBRIDGE").toUpperCase()} CUSTOM HOUSE`;
   const modeCode = { Road:"30", Air:"40", Sea:"10", Rail:"20" }[boe.mode_of_transport] || "30";
-  const COUNTRY_CODES = {
-    "Afghanistan":"AF","Albania":"AL","Algeria":"DZ","Angola":"AO","Argentina":"AR",
-    "Australia":"AU","Austria":"AT","Belgium":"BE","Botswana":"BW","Brazil":"BR",
-    "Canada":"CA","China":"CN","Congo (DRC)":"CD","Cote d'Ivoire":"CI","Denmark":"DK",
-    "Egypt":"EG","Ethiopia":"ET","Finland":"FI","France":"FR","Germany":"DE",
-    "Ghana":"GH","Greece":"GR","Hong Kong":"HK","India":"IN","Indonesia":"ID",
-    "Ireland":"IE","Israel":"IL","Italy":"IT","Japan":"JP","Kenya":"KE",
-    "Lesotho":"LS","Malawi":"MW","Malaysia":"MY","Mauritius":"MU","Mexico":"MX",
-    "Mozambique":"MZ","Namibia":"NA","Netherlands":"NL","New Zealand":"NZ","Nigeria":"NG",
-    "Norway":"NO","Pakistan":"PK","Portugal":"PT","Russian Federation":"RU","Rwanda":"RW",
-    "Saudi Arabia":"SA","Singapore":"SG","South Africa":"ZA","South Korea":"KR","Spain":"ES",
-    "Sri Lanka":"LK","Sudan":"SD","Eswatini":"SZ","Sweden":"SE","Switzerland":"CH",
-    "Taiwan":"TW","Tanzania":"TZ","Thailand":"TH","Uganda":"UG",
-    "United Arab Emirates":"AE","United Kingdom":"GB","United States":"US",
-    "Zambia":"ZM","Zimbabwe":"ZW",
-  };
-  const originCode = COUNTRY_CODES[boe.country_of_origin] || "ZW";
+  const originCode = COUNTRY_CODES[boe.country_of_origin] || "";
   const totalFob = boe.totals?.total_fob_usd || 1;
   const freightUsd = boe.freight_usd || 0;
   const insuranceUsd = boe.insurance_usd || 0;
@@ -605,7 +216,23 @@ function generateASYCUDAXml(boe, rbzRate) {
     const cifZwg = cif * rbz;
     const dutyAmt = nn(item.customs_duty_usd) * rbz;
     const vatAmt = nn(item.vat_usd) * rbz;
-    const totalTax = dutyAmt + vatAmt;
+    const codes = boe.asycuda_tax_codes || DEFAULT_TAX_CODES;
+    const taxLines = [];
+    const pushTax = (key, base, rate, amount) => { if (codes[key]) taxLines.push({ code: codes[key], base, rate, amount }); };
+    pushTax("duty", cifZwg, nn(item.duty_rate)*100, dutyAmt);
+    pushTax("vat", (nn(item.vat_base_usd) || (cif + nn(item.customs_duty_usd))) * rbz, 15.5, vatAmt);
+    if (nn(item.excise_usd) > 0) pushTax("excise", cifZwg, nn(item.excise_rate)*100, nn(item.excise_usd)*rbz);
+    if (nn(item.surtax_usd) > 0) pushTax("surtax", cifZwg, nn(item.surtax_rate)*100, nn(item.surtax_usd)*rbz);
+    if (nn(item.vehicle_surcharge_usd) > 0) pushTax("vehicle_surcharge", cifZwg, nn(item.vehicle_surcharge_rate)*100, nn(item.vehicle_surcharge_usd)*rbz);
+    if (nn(item.presumptive_tax_usd) > 0) pushTax("presumptive_tax", cifZwg, 20, nn(item.presumptive_tax_usd)*rbz);
+    const totalTax = taxLines.reduce((t, l) => t + l.amount, 0);
+    const taxXml = taxLines.map(l => `      <Taxation_line>
+        <Duty_tax_code>${l.code}</Duty_tax_code>
+        <Duty_tax_Base>${n(l.base)}</Duty_tax_Base>
+        <Duty_tax_rate>${n(l.rate,1)}</Duty_tax_rate>
+        <Duty_tax_amount>${n(l.amount)}</Duty_tax_amount>
+        <Duty_tax_MP>1</Duty_tax_MP>
+      </Taxation_line>`).join("\n");
     const hs = normaliseHS(item.hs_code) || "00000000";
     return `  <Item>
     <Packages>
@@ -632,20 +259,7 @@ function generateASYCUDAXml(boe, rbzRate) {
     <Taxation>
       <Item_taxes_amount>${n(totalTax)}</Item_taxes_amount>
       <Item_taxes_mode_of_payment>1</Item_taxes_mode_of_payment>
-      <Taxation_line>
-        <Duty_tax_code>101</Duty_tax_code>
-        <Duty_tax_Base>${n(cifZwg)}</Duty_tax_Base>
-        <Duty_tax_rate>${n(nn(item.duty_rate)*100,1)}</Duty_tax_rate>
-        <Duty_tax_amount>${n(dutyAmt)}</Duty_tax_amount>
-        <Duty_tax_MP>1</Duty_tax_MP>
-      </Taxation_line>
-      <Taxation_line>
-        <Duty_tax_code>102</Duty_tax_code>
-        <Duty_tax_Base>${n((cif + nn(item.customs_duty_usd)) * rbz)}</Duty_tax_Base>
-        <Duty_tax_rate>15.5</Duty_tax_rate>
-        <Duty_tax_amount>${n(vatAmt)}</Duty_tax_amount>
-        <Duty_tax_MP>1</Duty_tax_MP>
-      </Taxation_line>
+${taxXml}
     </Taxation>
     <Valuation_item>
       <Weight_itm><Gross_weight_itm>1</Gross_weight_itm><Net_weight_itm>1</Net_weight_itm></Weight_itm>
@@ -702,7 +316,7 @@ function generateASYCUDAXml(boe, rbzRate) {
   </Declarant>
   <General_information>
     <Country>
-      <Export><Export_country_code>${originCode}</Export_country_code><Export_country_name>${boe.country_of_origin||"South Africa"}</Export_country_name></Export>
+      <Export><Export_country_code>${originCode}</Export_country_code><Export_country_name>${boe.country_of_origin||""}</Export_country_name></Export>
       <Destination><Destination_country_code>ZW</Destination_country_code><Destination_country_name>Zimbabwe</Destination_country_name></Destination>
     </Country>
     <Value_details>${n(totalFob*rbz)}</Value_details>
@@ -792,6 +406,48 @@ export default function LunaraeV2({ onNavigate }) {
   const [transport, setTransport] = useState("Road");
   const [rbzRate, setRbzRate]     = useState("13.50");
   const [portEntry, setPortEntry] = useState("Beitbridge");
+  const [incoterm, setIncoterm]             = useState("");   // Incoterm printed on the invoice
+  const [incotermAuto, setIncotermAuto]     = useState(false); // true = read from the invoice text, re-read for each run
+  const [incotermNote, setIncotermNote]     = useState("");
+  const [incotermPrompt, setIncotermPrompt] = useState(null);  // { rows, candidates, ambiguous } — asks the user
+  const [incotermPick, setIncotermPick]     = useState("");
+  // Invoice language (server/invoice/translate.js): detected locally; translated only on request
+  const [docLanguage, setDocLanguage]   = useState(null);
+  const [originalText, setOriginalText] = useState("");
+  const [translatedFrom, setTranslatedFrom] = useState("");
+  const [translating, setTranslating]   = useState(false);
+  const taxCodesRef = useRef(DEFAULT_TAX_CODES);
+  useEffect(() => {
+    fetch("/api/process/asycuda-tax-codes", { credentials: "include" })
+      .then(r => r.ok ? r.json() : null)
+      .then(d => { if (d && d.duty && d.vat) taxCodesRef.current = { ...DEFAULT_TAX_CODES, ...d }; })
+      .catch(() => {});
+  }, []);
+  const [freightInput, setFreightInput]     = useState("");   // USD, freight shown on the invoice (D4)
+  const [docFreightInput, setDocFreightInput] = useState(""); // USD, freight on the AWB / B/L / road manifest
+  const [insuranceInput, setInsuranceInput] = useState("");   // USD, premium from the certificate (D4)
+  const [chargesInput, setChargesInput]     = useState("");   // EXW/FCA/FAS: charges until on board
+  const [postImportInput, setPostImportInput] = useState(""); // D-terms: costs inside Zimbabwe
+  const [dutiesInPriceInput, setDutiesInPriceInput] = useState(""); // DDP: ZW duties in the price
+  const [taxClearance, setTaxClearance]     = useState("");   // "yes" | "no" | "" (ITF 263)
+  const [origin, setOrigin]                 = useState("");   // country of origin (D4)
+  // Parties read from the invoice text (server/invoice/parties.js); editable; blank → "SEE INVOICE"
+  const [importerName, setImporterName]     = useState("");
+  const [exporterName, setExporterName]     = useState("");
+  const [exporterCountry, setExporterCountry] = useState(""); // ISO-2, only to hint at origin
+  const [partiesNote, setPartiesNote]       = useState("");
+  // Route into Zimbabwe (server/customs/entryRoute.js). The declaration keeps ONE mode — at the border;
+  // routeLegs (e.g. ["Sea","Road"]) tells the valuation the main carriage was by sea.
+  const [routeSuggestion, setRouteSuggestion] = useState(null);
+  const [routeLegs, setRouteLegs]           = useState([]);
+  const [routeNote, setRouteNote]           = useState("");
+  const portTouchedRef = useRef(false);
+  const transportTouchedRef = useRef(false);
+  /* Shipment file this BOE is for (optional). Sent with the save only — not used in any calculation. */
+  const [shipmentId, setShipmentId] = useState(() => new URLSearchParams(window.location.search).get("shipment") || "");
+  const [shipmentFiles, setShipmentFiles] = useState([]);
+  const shipmentIdRef = useRef(shipmentId);
+  useEffect(() => { shipmentIdRef.current = shipmentId; }, [shipmentId]);
   const [loading, setLoading]     = useState(false);
   const [stageIdx, setStageIdx]   = useState(0);
   const [result, setResult]       = useState(null);
@@ -842,6 +498,14 @@ export default function LunaraeV2({ onNavigate }) {
       .catch(() => {});
   }, []);
 
+  /* ── Open shipment files for the "Shipment file" picker ── */
+  useEffect(() => {
+    fetch("/api/shipments", { credentials: 'include' })
+      .then(r => r.ok ? r.json() : null)
+      .then(d => { if (d && Array.isArray(d.shipments)) setShipmentFiles(d.shipments.filter(s => s.current_status !== "delivered")); })
+      .catch(() => {});
+  }, []);
+
   /* ── Fire-and-forget BOE save after generation ─────────────────── */
   function saveBoeAsync(finalResult, rbzRateValue) {
     if (!user?.company_id) return;
@@ -859,6 +523,7 @@ export default function LunaraeV2({ onNavigate }) {
           total_payable: finalResult.totals?.total_duty_payable_usd    || 0,
           xml_data:      xml,
           result_json:   JSON.stringify(finalResult),
+          ...(shipmentIdRef.current ? { shipment_id: Number(shipmentIdRef.current) } : {}),
         }),
       }).catch(() => {}); // swallow errors — save is best-effort
     } catch {}
@@ -872,9 +537,79 @@ export default function LunaraeV2({ onNavigate }) {
     return () => clearInterval(timerRef.current);
   }, [loading]);
 
+  useEffect(() => {
+    if (originalText || docText.trim().length < 40) { setDocLanguage(null); return; }
+    const t = setTimeout(() => {
+      fetch("/api/invoice/detect-language", { method:"POST", credentials:"include", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({ text: docText.slice(0, 20000) }) })
+        .then(r => r.ok ? r.json() : null).then(d => setDocLanguage(d)).catch(() => {});
+    }, 700);
+    return () => clearTimeout(t);
+  }, [docText, originalText]);
+
+  const translateDoc = async () => {
+    setTranslating(true); setFileWarning("");
+    try {
+      const r = await fetch("/api/invoice/translate", { method:"POST", credentials:"include", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({ text: docText }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || `Translation failed (${r.status})`);
+      setOriginalText(docText); setTranslatedFrom(d.from?.name || "another language");
+      setDocText(d.text); setDocLanguage(null);
+      setFileWarning((d.warnings || []).join(" · "));
+      // Re-read the translated text into the review grid
+      const pr = await fetch("/api/invoice/parse", { method:"POST", credentials:"include", headers:{ "Content-Type":"application/json" },
+        body: JSON.stringify({ text: d.text, tables: [], method: "translated", filename: fileName }) });
+      if (pr.ok) {
+        const pd = await pr.json();
+        if (pd.rows && pd.rows.length > 0) { setReviewData({ ...pd, filename: fileName }); setView("review"); }
+      }
+    } catch (e) { setFileWarning(e.message); }
+    setTranslating(false);
+  };
+
+  /* Incoterm + exporter/importer from the invoice text, as soon as it is loaded. Shown in the sidebar;
+     the user can change any of them. Nothing is guessed — a field not printed on the invoice stays blank. */
+  const readHeader = useCallback(async (text) => {
+    if (!text || !text.trim()) return null;
+    try {
+      const r = await fetch('/api/process/invoice-header', {
+        method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text }),
+      });
+      if (!r.ok) return null;
+      const d = await r.json();
+      const det = d.incoterm;
+      // a term the user picked by hand is kept
+      if (det && det.incoterm && (!incotermRef.current || incotermAutoRef.current)) {
+        setIncoterm(det.incoterm); setIncotermAuto(true);
+        setIncotermNote(`Read from the invoice: "${det.match}"`);
+      }
+      const rt = d.route || null;
+      setRouteSuggestion(rt);
+      if (rt && (rt.portOfEntry || rt.borderMode)) {
+        const auto = [];
+        if (rt.portOfEntry && !portTouchedRef.current) { setPortEntry(rt.portOfEntry); auto.push("port"); }
+        if (rt.borderMode && !transportTouchedRef.current) { setTransport(rt.borderMode); auto.push("mode"); }
+        if (auto.length) { setRouteLegs(rt.legs || []); setRouteNote(rt.confidence === "high" ? "Suggested from the invoice — change if the goods come another way" : "Suggested from the invoice — several routes are common, please confirm"); }
+      }
+      const p = d.parties || {};
+      setImporterName(p.importer?.name || "");
+      setExporterName(p.exporter?.name || "");
+      setExporterCountry(p.exporter?.country || "");
+      const got = [p.importer && "importer", p.exporter && "exporter"].filter(Boolean);
+      setPartiesNote(got.length ? `Read from the invoice: ${got.join(" and ")} — check before saving` : "");
+      return p;
+    } catch { return null; }
+  }, []);
+  const incotermRef = useRef(incoterm);
+  const incotermAutoRef = useRef(incotermAuto);
+  useEffect(() => { incotermRef.current = incoterm; incotermAutoRef.current = incotermAuto; }, [incoterm, incotermAuto]);
+
   const handleFile = useCallback(async (f) => {
     if (!f) return;
+    setImporterName(""); setExporterName(""); setExporterCountry(""); setPartiesNote("");
+    setRouteSuggestion(null); setRouteLegs([]); setRouteNote(""); portTouchedRef.current = false; transportTouchedRef.current = false;
     setFileName(f.name); setFileWarning(""); setFileLoading(true);
+    setOriginalText(""); setTranslatedFrom("");
     setReviewData(null); setConfirmedRows(null); setIngestData(null); setView("input");
 
     const ext = f.name.split('.').pop().toLowerCase();
@@ -917,6 +652,8 @@ export default function LunaraeV2({ onNavigate }) {
         if (data.text) { extractedText = data.text; setDocText(data.text); }
         parsePayload = { text: data.text || '', tables: data.tables || [], method: data.method || 'pdf_embedded', filename: f.name };
       }
+
+      if (extractedText && ext !== "xml") readHeader(extractedText); // non-blocking
 
       // ── Parse to structured rows — always go through Review ───────────
       if (parsePayload) {
@@ -962,8 +699,35 @@ export default function LunaraeV2({ onNavigate }) {
   }, []);
 
   /* ── Run analysis — 4-path routing based on parsed item count ── */
-  const run = useCallback(async (rowsOverride = null) => {
+  const run = useCallback(async (rowsOverride = null, incotermOverride = null) => {
     if (!docText.trim() && !rowsOverride) return;
+    // Incoterm: as selected; otherwise read from the invoice text; otherwise ask — never assumed
+    let term = incotermOverride || (incotermAuto ? "" : incoterm);
+    if (!term) {
+      let det = null;
+      try {
+        const r = await fetch('/api/process/detect-incoterm', {
+          method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: docText }),
+        });
+        if (r.ok) det = await r.json();
+      } catch { det = null; }
+      if (det && det.incoterm) {
+        term = det.incoterm;
+        setIncoterm(term); setIncotermAuto(true);
+        setIncotermNote(`Read from the invoice: "${det.match}"`);
+      } else {
+        setIncotermPick((det && det.candidates && det.candidates[0]) || "");
+        setIncotermPrompt({ rows: rowsOverride, candidates: (det && det.candidates) || [], ambiguous: !!(det && det.ambiguous) });
+        return;
+      }
+    }
+    // Pasted text (no file load): read the parties now if none are filled in
+    let impName = importerName.trim(), expName = exporterName.trim();
+    if (!impName && !expName && docText.trim()) {
+      const p = await readHeader(docText);
+      impName = p?.importer?.name || ""; expName = p?.exporter?.name || "";
+    }
     setLoading(true);
     setResult(null);
     setError(null);
@@ -995,8 +759,40 @@ export default function LunaraeV2({ onNavigate }) {
         }
       }
 
-      const totalItems  = parsedLines.length;
-      const totalFob    = parsedLines.reduce((s, l) => s + l.value, 0);
+      const totalItems   = parsedLines.length;
+      const totalInvoice = parsedLines.reduce((s, l) => s + l.value, 0);
+      const originIso    = COUNTRY_CODES[origin] || "";
+      setProgress({ step: 'value', text: 'Working out the customs value (Incoterm, freight, insurance)…', pct: 3 });
+      const valuation = await fetchWithRetry('/api/process/valuation', {
+        method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          invoiceTotal: totalInvoice, incoterm: term, mode: routeLegs.includes("Sea") ? "Sea" : transport, origin: originIso,
+          chargesToOnBoard: chargesInput, invoiceFreight: freightInput, transportDocFreight: docFreightInput,
+          insurance: insuranceInput, postImportationCosts: postImportInput, dutiesInPrice: dutiesInPriceInput,
+        }),
+      });
+      const taxClearanceFlag = taxClearance === "yes" ? true : taxClearance === "no" ? false : null;
+      const basis   = { warnings: valuation.warnings || [], taxClearance: taxClearanceFlag };
+      // Sent with every pricing request so each line is valued the same way
+      const pricing = { fobFactor: valuation.fobFactor, freightShare: valuation.freightShare, insuranceShare: valuation.insuranceShare, taxClearance: taxClearanceFlag, origin: originIso };
+      const totalFob = valuation.fob;
+      const header = {
+        entry_type: entryType, importer: impName || "SEE INVOICE", importer_tin: "",
+        exporter: expName || "SEE INVOICE", country_of_origin: origin,
+        port_of_entry: portEntry, mode_of_transport: transport, transport_route: routeLegs.length > 1 ? routeLegs.join(" → ") : "",
+        incoterm: valuation.incoterm,
+        freight_usd: valuation.freight, insurance_usd: valuation.insurance,
+        freight_source: valuation.sources?.freight, insurance_source: valuation.sources?.insurance,
+        valuation, valuation_basis: basis, pricing,
+        asycuda_tax_codes: taxCodesRef.current,
+        compliance_alerts: [], ready_to_register: false,
+      };
+      const totalsStub = {
+        total_invoice_usd: +totalInvoice.toFixed(2),
+        total_fob_usd: valuation.fob,
+        total_cif_usd: valuation.vdp,
+        total_customs_duty_usd: 0, total_vat_usd: 0, total_duty_payable_usd: 0, total_duty_payable_zwg: 0,
+      };
       let   finalResult = null;
 
       console.log(`[BOE] Rows: ${totalItems} items | FOB: ${totalFob.toFixed(2)}`);
@@ -1011,7 +807,7 @@ export default function LunaraeV2({ onNavigate }) {
           method:  'POST',
           credentials: 'include',
           headers: { 'Content-Type': 'application/json' },
-          body:    JSON.stringify({ items: parsedLines, context: { entryType, transport, portEntry, rbzRate } }),
+          body:    JSON.stringify({ items: parsedLines, context: { ...pricing, entryType, transport, portEntry, rbzRate } }),
         });
 
         setQueuedJob({ jobId: queueData.jobId, status: 'queued', total: totalItems, processed: 0 });
@@ -1030,25 +826,13 @@ export default function LunaraeV2({ onNavigate }) {
             if (job.status === 'done' || job.status === 'partial') {
               clearInterval(pollTimer);
               if (job.result_json?.line_items) {
-                const freight   = totalFob * 0.005;
-                const insurance = totalFob * 0.001;
                 const assembled = {
-                  entry_type: entryType, importer: "SEE INVOICE", importer_tin: "",
-                  exporter: "SEE INVOICE", country_of_origin: "South Africa",
-                  port_of_entry: portEntry, mode_of_transport: transport,
-                  freight_usd: +freight.toFixed(2), insurance_usd: +insurance.toFixed(2),
+                  ...header,
                   line_items: job.result_json.line_items,
-                  totals: {
-                    total_fob_usd: +totalFob.toFixed(2),
-                    total_cif_usd: +(totalFob + freight + insurance).toFixed(2),
-                    total_customs_duty_usd: 0, total_vat_usd: 0,
-                    total_duty_payable_usd: 0, total_duty_payable_zwg: 0,
-                  },
-                  compliance_alerts: [],
+                  totals: totalsStub,
                   boe_notes: `Queue job ${job.id}: ${job.processed_items}/${totalItems} items processed.`,
-                  ready_to_register: false,
                 };
-                const enriched = enrichWithKnowledgeBase(assembled, rbzRate);
+                const enriched = summariseBoe(assembled, rbzRate, basis);
                 setResult(enriched);
                 setQueuedJob(null);
                 saveBoeAsync(enriched, rbzRate);
@@ -1071,8 +855,6 @@ export default function LunaraeV2({ onNavigate }) {
         const totalChunks = chunks.length;
         const MAX_WORKERS    = 5;
         const MAX_CHUNK_ATTEMPTS = 3;
-        const freightShare   = 0.005;
-        const insuranceShare = 0.001;
 
         const allItems    = [];
         let   completed   = 0;
@@ -1091,7 +873,7 @@ export default function LunaraeV2({ onNavigate }) {
                     method:  'POST',
                     credentials: 'include',
                     headers: { 'Content-Type': 'application/json' },
-                    body:    JSON.stringify({ items: chunk, context: { freightShare, insuranceShare, rbzRate } }),
+                    body:    JSON.stringify({ items: chunk, context: { ...pricing, rbzRate } }),
                   }, 1);
                   return data.line_items || [];
                 } catch {
@@ -1103,9 +885,10 @@ export default function LunaraeV2({ onNavigate }) {
             })
           );
 
-          for (const r of waveResults) {
+          waveResults.forEach((r, wi) => {
             if (r.status === 'fulfilled') allItems.push(...(r.value || []));
-          }
+            else waveChunks[wi].forEach(it => allItems.push(unclassifiedLine(it, `batch ${wave + wi + 1} failed after ${MAX_CHUNK_ATTEMPTS} attempts`)));  // D6: never dropped
+          });
           completed += waveChunks.length;
           setProgress({
             step: 'classify',
@@ -1117,23 +900,11 @@ export default function LunaraeV2({ onNavigate }) {
           });
         }
 
-        const freight   = totalFob * freightShare;
-        const insurance = totalFob * insuranceShare;
         finalResult = {
-          entry_type: entryType, importer: "SEE INVOICE", importer_tin: "",
-          exporter: "SEE INVOICE", country_of_origin: "South Africa",
-          port_of_entry: portEntry, mode_of_transport: transport,
-          freight_usd: +freight.toFixed(2), insurance_usd: +insurance.toFixed(2),
+          ...header,
           line_items: allItems,
-          totals: {
-            total_fob_usd: +totalFob.toFixed(2),
-            total_cif_usd: +(totalFob + freight + insurance).toFixed(2),
-            total_customs_duty_usd: 0, total_vat_usd: 0,
-            total_duty_payable_usd: 0, total_duty_payable_zwg: 0,
-          },
-          compliance_alerts: [],
+          totals: totalsStub,
           boe_notes: `Parallel hybrid: ${allItems.length} items, ${totalChunks} batches, ${totalRetries} retries.`,
-          ready_to_register: false,
         };
 
       } else if (totalItems > 0) {
@@ -1147,27 +918,15 @@ export default function LunaraeV2({ onNavigate }) {
           headers: { 'Content-Type': 'application/json' },
           body:    JSON.stringify({
             items:   parsedLines,
-            context: { freightShare: 0.005, insuranceShare: 0.001, rbzRate },
+            context: { ...pricing, rbzRate },
           }),
         });
 
-        const freight   = totalFob * 0.005;
-        const insurance = totalFob * 0.001;
         finalResult = {
-          entry_type: entryType, importer: "SEE INVOICE", importer_tin: "",
-          exporter: "SEE INVOICE", country_of_origin: "South Africa",
-          port_of_entry: portEntry, mode_of_transport: transport,
-          freight_usd: +freight.toFixed(2), insurance_usd: +insurance.toFixed(2),
+          ...header,
           line_items: data.line_items || [],
-          totals: {
-            total_fob_usd: +totalFob.toFixed(2),
-            total_cif_usd: +(totalFob + freight + insurance).toFixed(2),
-            total_customs_duty_usd: 0, total_vat_usd: 0,
-            total_duty_payable_usd: 0, total_duty_payable_zwg: 0,
-          },
-          compliance_alerts: [],
-          boe_notes: `Hybrid classification: ${totalItems} items via Zimbabwe Customs Engine (KB + tariff + CBCA/licence rules). No AI used.`,
-          ready_to_register: false,
+          totals: totalsStub,
+          boe_notes: `Hybrid classification: ${totalItems} items via Zimbabwe Customs Engine (SI 203/2022 tariff + SI controls). No AI used.`,
         };
 
       } else {
@@ -1185,8 +944,8 @@ export default function LunaraeV2({ onNavigate }) {
       }
 
       if (finalResult && !finalResult.parse_error) {
-        setProgress({ step: 'done', text: 'Applying Zimbabwe knowledge base…', pct: 98 });
-        finalResult = enrichWithKnowledgeBase(finalResult, rbzRate);
+        setProgress({ step: 'done', text: 'Totalling duties and checks…', pct: 98 });
+        finalResult = summariseBoe(finalResult, rbzRate, basis);
         setResult(finalResult);
         saveBoeAsync(finalResult, rbzRate);
       }
@@ -1200,17 +959,38 @@ export default function LunaraeV2({ onNavigate }) {
         setProgress(null);
       }
     }
-  }, [docText, entryType, transport, portEntry, rbzRate]);
+  }, [docText, entryType, transport, portEntry, rbzRate, incoterm, incotermAuto, freightInput, docFreightInput, insuranceInput, chargesInput, postImportInput, dutiesInPriceInput, taxClearance, origin, importerName, exporterName, readHeader, routeLegs]);
 
   /* ── Handle approved HS propagation back to live session ─────────────────── */
-  function handleClassificationApproved(index, approvedHs) {
-    if (index == null || !approvedHs) return;
+  async function handleClassificationApproved(index, approvedHs) {
+    if (index == null || !approvedHs || !result?.line_items?.[index]) return;
+    const old = result.line_items[index];
+    const item = {
+      no: old.line_no, desc: old.description, qty: old.quantity, value: old.fob_value_usd,
+      unit: old.unit, hs: normaliseHS(approvedHs),
+    };
+    // value sent is the line's FOB, so no Incoterm conversion again (fobFactor 1)
+    const ctx = { ...(result.pricing || {}), fobFactor: 1 };
+    let repriced = null, failure = null;
+    try {
+      const data = await fetchWithRetry('/api/process/reprice-items', {
+        method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ items: [item], context: ctx }),
+      }, 2);
+      repriced = data.line_items?.[0] || null;
+    } catch (e) { failure = e.message; }
     setResult(prev => {
       if (!prev?.line_items) return prev;
-      const updated = prev.line_items.map((item, idx) =>
-        idx === index ? { ...item, hs_code: approvedHs, _hs_approved: true } : item
-      );
-      return { ...prev, line_items: updated };
+      const updated = prev.line_items.map((it, idx) => {
+        if (idx !== index) return it;
+        if (repriced) return { ...it, ...repriced, line_no: it.line_no, _hs_approved: true, original_ai_hs: it.original_ai_hs || it.hs_code, approved_hs: item.hs };
+        // Could not re-price: keep the line but make it impossible to miss
+        return { ...it, hs_code: approvedHs, _hs_approved: true, review_required: true, compliance_status: "FLAGGED",
+                 duty_warnings: [...(it.duty_warnings || []), `HS changed to ${approvedHs} but rates were NOT recalculated (${failure || 'error'}) — re-run the BOE`] };
+      });
+      const next = summariseBoe({ ...prev, line_items: updated }, rbzRate, prev.valuation_basis || {});
+      saveBoeAsync(next, rbzRate);
+      return next;
     });
   }
 
@@ -1350,6 +1130,11 @@ export default function LunaraeV2({ onNavigate }) {
             ← Dashboard
           </button>
         )}
+        {onNavigate && (
+          <button className="lb lp" onClick={() => onNavigate("boe_workspace")} title="Open the new, lighter BOE workspace" style={{ fontSize:11, padding:"7px 13px" }}>
+            Try the new workspace ✨
+          </button>
+        )}
         {result && (
           <>
             <button className="lb lx hm" onClick={()=>{setXmlLoading(true);try{downloadXml(result,rbzRate)}finally{setXmlLoading(false)}}} disabled={xmlLoading} style={{ fontSize:11, padding:"7px 13px" }}>
@@ -1358,7 +1143,7 @@ export default function LunaraeV2({ onNavigate }) {
           </>
         )}
         <div className="si-badge" style={{ background:"rgba(234,179,8,.1)", border:"1px solid rgba(234,179,8,.25)", borderRadius:20, padding:"4px 12px", fontSize:10, color:"#eab308", letterSpacing:".06em", whiteSpace:"nowrap" }}>
-          SI 122 · SI 35/2024 · {Object.keys(HS_KNOWLEDGE).length} HS codes
+          SI 203/2022 tariff · SI 59/2026 controls
         </div>
       </nav>
 
@@ -1381,8 +1166,8 @@ export default function LunaraeV2({ onNavigate }) {
             <div style={{ fontSize:9, fontWeight:700, letterSpacing:".14em", textTransform:"uppercase", color:"#eab308", marginBottom:12 }}>Entry Parameters</div>
             <div style={{ display:"flex", flexDirection:"column", gap:10 }}>
               {[["Entry Type",["Home Consumption","Transit","Warehousing","Temporary Import","Export"],entryType,setEntryType],
-                ["Mode of Transport",["Road","Air","Sea","Rail"],transport,setTransport],
-                ["Port of Entry",["Beitbridge","Forbes (Mutare)","Chirundu","Plumtree","Victoria Falls","Harare Airport","Bulawayo Airport","Joshua Nkomo Airport"],portEntry,setPortEntry],
+                ["Mode of Transport (at border)",["Road","Air","Sea","Rail"],transport,v=>{ transportTouchedRef.current = true; setTransport(v); setRouteNote(""); if (v==="Air" || v==="Sea") setRouteLegs([]); }],
+                ["Port of Entry",["Beitbridge","Forbes (Mutare)","Chirundu","Plumtree","Victoria Falls","Harare Airport","Bulawayo Airport","Joshua Nkomo Airport"],portEntry,v=>{ portTouchedRef.current = true; setPortEntry(v); setRouteNote(""); }],
               ].map(([label,opts,val,set])=>(
                 <div key={label}>
                   <label style={{ display:"block", fontSize:10, color:"#475569", letterSpacing:".07em", textTransform:"uppercase", marginBottom:5 }}>{label}</label>
@@ -1391,11 +1176,126 @@ export default function LunaraeV2({ onNavigate }) {
                   </select>
                 </div>
               ))}
+              {routeSuggestion && (() => {
+                const r = routeSuggestion;
+                const path = r.gateway && r.legs.length > 1 ? `${r.legs[0]} → ${r.gateway} → ${r.legs.slice(1).join(" → ")}` : r.legs.join(" → ");
+                const differs = (r.portOfEntry && r.portOfEntry !== portEntry) || (r.borderMode && r.borderMode !== transport);
+                const apply = (mode) => {
+                  if (r.portOfEntry) setPortEntry(r.portOfEntry);
+                  if (mode) setTransport(mode);
+                  setRouteLegs(r.legs || []); setRouteNote("Applied from the invoice route");
+                };
+                const btn = { background:"none", border:"1px solid #334155", borderRadius:6, color:"#93c5fd", cursor:"pointer", fontSize:10, padding:"3px 8px" };
+                return (
+                  <div style={{ border:"1px solid #1e3a5f", background:"#0b1a2e", borderRadius:8, padding:"8px 10px", fontSize:11, color:"#cbd5e1", lineHeight:1.5 }}>
+                    <div style={{ fontSize:9, fontWeight:700, letterSpacing:".1em", textTransform:"uppercase", color:"#60a5fa", marginBottom:3 }}>
+                      Route{r.legs.length > 1 ? " · multimodal" : ""}{r.corridor ? ` · ${r.corridor}` : ""}
+                    </div>
+                    <div style={{ fontWeight:600 }}>{path}</div>
+                    {r.portOfEntry && <div>Usual port of entry: <b>{r.portOfEntry}</b> · mode at border: <b>{r.borderMode}</b>{r.altBorderMode ? ` (or ${r.altBorderMode})` : ""}</div>}
+                    {!r.portOfEntry && r.borderMode === "Air" && <div>Air freight — choose the airport of entry.</div>}
+                    {r.legs.length > 1 && routeLegs.includes("Sea") && <div style={{ color:"#94a3b8" }}>The BOE declares the mode at the border; freight and insurance defaults use the sea leg.</div>}
+                    <div style={{ color:"#64748b", fontSize:10 }}>Read from the invoice — {r.reason}</div>
+                    {routeNote && <div style={{ color: r.confidence === "high" ? "#22c55e" : "#f59e0b", fontSize:10, marginTop:2 }}>{r.confidence === "high" ? "✓ " : "⚠ "}{routeNote}</div>}
+                    <div style={{ display:"flex", gap:6, marginTop:5, flexWrap:"wrap" }}>
+                      {differs && <button type="button" style={btn} onClick={()=>apply(r.borderMode)}>Use {r.portOfEntry ? `${r.portOfEntry} / ` : ""}{r.borderMode}</button>}
+                      {r.altBorderMode && transport !== r.altBorderMode && <button type="button" style={btn} onClick={()=>apply(r.altBorderMode)}>By {r.altBorderMode.toLowerCase()} instead</button>}
+                    </div>
+                  </div>
+                );
+              })()}
+              <div>
+                <label style={{ display:"block", fontSize:10, color:"#475569", letterSpacing:".07em", textTransform:"uppercase", marginBottom:5 }}>Country of Origin</label>
+                <select className="ls" value={origin} onChange={e=>setOrigin(e.target.value)}>
+                  <option value="">— Select —</option>
+                  {Object.keys(COUNTRY_CODES).map(c=><option key={c}>{c}</option>)}
+                </select>
+                {!origin && exporterCountry && (() => {
+                  const name = Object.keys(COUNTRY_CODES).find(k => COUNTRY_CODES[k] === exporterCountry);
+                  return name ? (
+                    <div style={{ fontSize:10, color:"#f59e0b", marginTop:4, lineHeight:1.4 }}>
+                      Exporter is in {name}. Origin is where the goods were made — often, not always, the exporter's country.{" "}
+                      <button type="button" onClick={()=>setOrigin(name)} style={{ background:"none", border:"none", color:"#60a5fa", cursor:"pointer", fontSize:10, padding:0, textDecoration:"underline" }}>Use {name}</button>
+                    </div>) : null;
+                })()}
+              </div>
+              <div>
+                <label style={{ display:"block", fontSize:10, color:"#475569", letterSpacing:".07em", textTransform:"uppercase", marginBottom:5 }}>Importer / Consignee</label>
+                <input className="ls" value={importerName} onChange={e=>setImporterName(e.target.value)} placeholder="Read from invoice"/>
+              </div>
+              <div>
+                <label style={{ display:"block", fontSize:10, color:"#475569", letterSpacing:".07em", textTransform:"uppercase", marginBottom:5 }}>Exporter / Supplier</label>
+                <input className="ls" value={exporterName} onChange={e=>setExporterName(e.target.value)} placeholder="Read from invoice"/>
+                {partiesNote && <div style={{ fontSize:10, color:"#22c55e", marginTop:4, lineHeight:1.4 }}>✓ {partiesNote}</div>}
+              </div>
+              <div>
+                <label style={{ display:"block", fontSize:10, color:"#475569", letterSpacing:".07em", textTransform:"uppercase", marginBottom:5 }}>Incoterm (on invoice)</label>
+                <select className="ls" value={incoterm} onChange={e=>{ setIncoterm(e.target.value); setIncotermAuto(false); setIncotermNote(""); }}>
+                  <option value="">— Read from invoice —</option>
+                  {INCOTERMS.map(t=><option key={t}>{t}</option>)}
+                </select>
+                {incotermNote && <div style={{ fontSize:10, color:"#22c55e", marginTop:4, lineHeight:1.4 }}>✓ {incotermNote}</div>}
+              </div>
+              <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8 }}>
+                <div>
+                  <label style={{ display:"block", fontSize:10, color:"#475569", letterSpacing:".07em", textTransform:"uppercase", marginBottom:5 }}>Invoice freight</label>
+                  <input className="ls" type="number" min="0" step="0.01" value={freightInput} onChange={e=>setFreightInput(e.target.value)} placeholder="USD"/>
+                </div>
+                <div>
+                  <label style={{ display:"block", fontSize:10, color:"#475569", letterSpacing:".07em", textTransform:"uppercase", marginBottom:5 }}>{transport==="Air" ? "AWB freight" : "B/L / manifest freight"}</label>
+                  <input className="ls" type="number" min="0" step="0.01" value={docFreightInput} onChange={e=>setDocFreightInput(e.target.value)} placeholder="USD"/>
+                </div>
+                <div>
+                  <label style={{ display:"block", fontSize:10, color:"#475569", letterSpacing:".07em", textTransform:"uppercase", marginBottom:5 }}>Insurance</label>
+                  <input className="ls" type="number" min="0" step="0.01" value={insuranceInput} onChange={e=>setInsuranceInput(e.target.value)} placeholder="premium USD"/>
+                </div>
+                {PRE_BOARD_TERMS.includes(incoterm) && (
+                  <div>
+                    <label style={{ display:"block", fontSize:10, color:"#475569", letterSpacing:".07em", textTransform:"uppercase", marginBottom:5 }}>Charges to on-board</label>
+                    <input className="ls" type="number" min="0" step="0.01" value={chargesInput} onChange={e=>setChargesInput(e.target.value)} placeholder="packing, loading…"/>
+                  </div>
+                )}
+                {DELIVERED_TERMS.includes(incoterm) && (
+                  <div>
+                    <label style={{ display:"block", fontSize:10, color:"#475569", letterSpacing:".07em", textTransform:"uppercase", marginBottom:5 }}>Costs inside ZW</label>
+                    <input className="ls" type="number" min="0" step="0.01" value={postImportInput} onChange={e=>setPostImportInput(e.target.value)} placeholder="after the border"/>
+                  </div>
+                )}
+                {incoterm==="DDP" && (
+                  <div>
+                    <label style={{ display:"block", fontSize:10, color:"#475569", letterSpacing:".07em", textTransform:"uppercase", marginBottom:5 }}>ZW duties in price</label>
+                    <input className="ls" type="number" min="0" step="0.01" value={dutiesInPriceInput} onChange={e=>setDutiesInPriceInput(e.target.value)} placeholder="USD"/>
+                  </div>
+                )}
+              </div>
+              <div style={{ fontSize:10, color:"#64748b", lineHeight:1.5 }}>
+                {transport==="Air"
+                  ? "Air: the higher of invoice and AWB freight is used, but never more than 15% of FOB. No freight → 15% of FOB (covers insurance)."
+                  : "Freight/insurance as given. Not given: 5% of FOB from SADC neighbours, 7.5% rest of Africa, 15% by sea or from overseas; insurance 1% (road, rail, sea, overseas)."}
+              </div>
+              <div>
+                <label style={{ display:"block", fontSize:10, color:"#475569", letterSpacing:".07em", textTransform:"uppercase", marginBottom:5 }}>Tax clearance (ITF 263)</label>
+                <select className="ls" value={taxClearance} onChange={e=>setTaxClearance(e.target.value)}>
+                  <option value="">— Not stated —</option>
+                  <option value="yes">Valid ITF 263 held</option>
+                  <option value="no">None — presumptive tax 20%</option>
+                </select>
+              </div>
               <div>
                 <label style={{ display:"block", fontSize:10, color:"#475569", letterSpacing:".07em", textTransform:"uppercase", marginBottom:5 }}>
                   RBZ Rate (ZWG/USD) <span style={{ fontWeight:400, textTransform:"none", letterSpacing:0, color:"#10B981" }}>· live</span>
                 </label>
                 <input className="ls" type="number" step="0.01" value={rbzRate} onChange={e=>setRbzRate(e.target.value)} placeholder="13.50"/>
+              </div>
+              <div>
+                <label style={{ display:"block", fontSize:10, color:"#475569", letterSpacing:".07em", textTransform:"uppercase", marginBottom:5 }}>
+                  Shipment file <span style={{ fontWeight:400, textTransform:"none", letterSpacing:0 }}>· optional</span>
+                </label>
+                <select className="ls" value={shipmentId} onChange={e=>setShipmentId(e.target.value)}>
+                  <option value="">— Not linked —</option>
+                  {shipmentId && !shipmentFiles.some(s => String(s.id) === String(shipmentId)) && <option value={shipmentId}>Shipment #{shipmentId}</option>}
+                  {shipmentFiles.map(s => <option key={s.id} value={s.id}>{s.reference}{s.customer_name ? ` · ${s.customer_name}` : ""}</option>)}
+                </select>
               </div>
             </div>
           </div>
@@ -1408,7 +1308,7 @@ export default function LunaraeV2({ onNavigate }) {
             <div className={`dz ${dragging?"drag":""}`} onClick={()=>fileRef.current.click()}
               onDrop={e=>{e.preventDefault();setDragging(false);handleFile(e.dataTransfer.files[0]);}}
               onDragOver={e=>{e.preventDefault();setDragging(true);}} onDragLeave={()=>setDragging(false)}>
-              <input ref={fileRef} type="file" accept=".pdf,.docx,.txt,.csv,.xml,.xlsx,.xls,.jpg,.jpeg,.png,.tiff,.tif,.webp,.heic" style={{ display:"none" }} onChange={e=>handleFile(e.target.files[0])}/>
+              <input ref={fileRef} type="file" accept=".pdf,.docx,.txt,.csv,.xml,.xlsx,.xls,.jpg,.jpeg,.png,.tiff,.tif,.webp,image/*" style={{ display:"none" }} onChange={e=>handleFile(e.target.files[0])}/>
               <div style={{ fontSize:24, marginBottom:6 }}>📄</div>
               {fileName
                 ? <div style={{ fontSize:12, color:"#eab308", fontWeight:500 }}>
@@ -1421,6 +1321,21 @@ export default function LunaraeV2({ onNavigate }) {
               }
               {fileWarning && <div style={{ marginTop:8, fontSize:10, color:"#f59e0b", background:"rgba(245,158,11,.1)", borderRadius:6, padding:"6px 10px", textAlign:"left" }}>⚠ {fileWarning}</div>}
             </div>
+            {docLanguage && !docLanguage.isEnglish && (
+              <div style={{ marginTop:8, fontSize:11, color:"#93c5fd", background:"rgba(59,130,246,.1)", border:"1px solid rgba(59,130,246,.3)", borderRadius:8, padding:"8px 10px" }}>
+                🌐 This invoice looks like <b>{docLanguage.name}</b>.
+                <button className="lb lg2" style={{ width:"100%", justifyContent:"center", marginTop:6, fontSize:11 }} disabled={translating} onClick={translateDoc}>
+                  {translating ? "Translating…" : "Translate to English"}
+                </button>
+                <div style={{ fontSize:9.5, color:"#64748b", marginTop:4 }}>The invoice text is sent to the AI translation service. Numbers are kept as written and checked afterwards.</div>
+              </div>
+            )}
+            {originalText && (
+              <div style={{ marginTop:8, fontSize:11, color:"#86efac", background:"rgba(34,197,94,.08)", border:"1px solid rgba(34,197,94,.25)", borderRadius:8, padding:"8px 10px", display:"flex", alignItems:"center", gap:8 }}>
+                <span style={{ flex:1 }}>🌐 Translated from {translatedFrom}</span>
+                <button className="lb lg2" style={{ fontSize:10, padding:"4px 8px" }} onClick={()=>{ setDocText(originalText); setOriginalText(""); setTranslatedFrom(""); }}>Restore original</button>
+              </div>
+            )}
             <div style={{ fontSize:10, color:"#334155", margin:"8px 0 6px", textAlign:"center" }}>— or paste text —</div>
             <textarea className="tdoc" value={docText} onChange={e=>setDocText(e.target.value)} placeholder="Paste invoice / packing list text…"/>
             <div style={{ display:"flex", gap:7, marginTop:8 }}>
@@ -1436,7 +1351,7 @@ export default function LunaraeV2({ onNavigate }) {
           )}
 
           <button className="lb lp" style={{ width:"100%", justifyContent:"center", padding:"13px" }}
-            onClick={run} disabled={loading||!docText.trim()}>
+            onClick={()=>run()} disabled={loading||!docText.trim()}>
             {loading
               ? <><span className="spin" style={{ width:14,height:14,border:"2px solid rgba(10,15,30,.3)",borderTop:"2px solid #0a0f1e",borderRadius:"50%",display:"inline-block" }}/> Processing…</>
               : <><span style={{ fontSize:16 }}>⚡</span> Generate BOE Analysis</>
@@ -1447,11 +1362,10 @@ export default function LunaraeV2({ onNavigate }) {
           <div style={{ background:"#0d1525", border:"1px solid #1e2d47", borderRadius:10, padding:"12px 14px" }}>
             <div style={{ fontSize:10, color:"#eab308", fontWeight:700, marginBottom:6, letterSpacing:".08em" }}>KNOWLEDGE BASE</div>
             <div style={{ fontSize:11, color:"#64748b", lineHeight:1.7 }}>
-              <div>📦 {Object.keys(HS_KNOWLEDGE).length} HS codes trained</div>
-              <div>🔒 CBCA flags for all cosmetics/electronics</div>
-              <div>💊 MCAZ licence for medical goods</div>
-              <div>🔋 Battery licence (Ch 85.06/85.07)</div>
-              <div>📏 Auto-chunking for 549+ item invoices</div>
+              <div>📘 Duty from the SI 203/2022 tariff (with SI 162/2024, SI 195/2026)</div>
+              <div>🛂 Licences, prohibitions from SI 59/2026</div>
+              <div>⚠ Lines needing a check are flagged, not guessed</div>
+              <div>📏 Auto-chunking for large invoices</div>
             </div>
           </div>
         </aside>
@@ -1504,6 +1418,18 @@ export default function LunaraeV2({ onNavigate }) {
           {/* Invoice Review Grid */}
           {view==="review" && reviewData && !loading && (
             <div className="fadeup">
+              {ingestData && (() => {
+                const repairs = (ingestData.rows || reviewData?.rows || []).filter(r => r.repairSuggestions?.length).length;
+                const score = ingestData.readiness?.score;
+                return (
+                  <details style={{ marginBottom:12, border:"1px solid #1e2d47", borderRadius:10, background:"#0a0f1e" }}>
+                    <summary style={{ cursor:"pointer", padding:"9px 14px", fontSize:12, color:"#94a3b8", display:"flex", gap:14, alignItems:"center", flexWrap:"wrap", listStyle:"none" }}>
+                      <span style={{ fontWeight:700, color:"#cbd5e1" }}>▸ Document insights</span>
+                      {score != null && <span>Readiness <b style={{ color: score >= 80 ? "#22c55e" : score >= 60 ? "#f59e0b" : "#ef4444" }}>{score}/100</b></span>}
+                      {repairs > 0 && <span style={{ color:"#f59e0b" }}>{repairs} repair suggestion{repairs > 1 ? "s" : ""}</span>}
+                      <span style={{ marginLeft:"auto", fontSize:10, color:"#475569" }}>readiness · history · repairs{(user?.role === 'admin' || user?.role === 'super_admin') ? " · debug" : ""}</span>
+                    </summary>
+                    <div style={{ padding:"4px 12px 12px" }}>
               {ingestData?.readiness && (
                 <ReadinessScore readiness={ingestData.readiness} />
               )}
@@ -1530,6 +1456,10 @@ export default function LunaraeV2({ onNavigate }) {
                   processingMs={ingestData.processingMs}
                 />
               )}
+                    </div>
+                  </details>
+                );
+              })()}
               <InvoiceReviewGrid
                 parseResult={reviewData}
                 filename={reviewData.filename}
@@ -1664,13 +1594,25 @@ export default function LunaraeV2({ onNavigate }) {
                   <div className="g3">
                     {[["Total CIF",fmtUSD(result.totals.total_cif_usd)],
                       ["Customs Duty",fmtUSD(result.totals.total_customs_duty_usd)],
-                      ["VAT 14.5%",fmtUSD(result.totals.total_vat_usd)]].map(([l,v])=>(
+                      ["VAT 15.5%",fmtUSD(result.totals.total_vat_usd)],
+                      ...[["Excise",result.totals.total_excise_usd],["Surtax",result.totals.total_surtax_usd],
+                          ["Vehicle Surcharge",result.totals.total_vehicle_surcharge_usd],["Presumptive Tax",result.totals.total_presumptive_tax_usd]]
+                        .filter(([,v])=>Number(v)>0).map(([l,v])=>[l,fmtUSD(v)])].map(([l,v])=>(
                       <div key={l} className="stat">
                         <div style={{ fontSize:18, fontWeight:700, color:"#eab308", marginBottom:4 }}>{v}</div>
                         <div style={{ fontSize:10, color:"#475569", textTransform:"uppercase", letterSpacing:".1em" }}>{l}</div>
                       </div>
                     ))}
                   </div>
+                  {result.valuation && (
+                    <div style={{ marginTop:10, fontSize:11, color:"#94a3b8", lineHeight:1.7 }}>
+                      Customs value ({result.valuation.incoterm}{result.valuation.mode ? ` · ${result.valuation.mode}` : ""}):
+                      {" "}FOB {fmtUSD(result.valuation.fob)} + freight {fmtUSD(result.valuation.freight)} <span style={{ color:"#64748b" }}>({result.valuation.sources?.freight})</span>
+                      {" "}+ insurance {fmtUSD(result.valuation.insurance)} <span style={{ color:"#64748b" }}>({result.valuation.sources?.insurance})</span>
+                      {" "}= VDP {fmtUSD(result.valuation.vdp)}
+                      {Number(result.totals.total_duty_forex_usd) > 0 && <div>Duty payable in foreign currency: {fmtUSD(result.totals.total_duty_forex_usd)}</div>}
+                    </div>
+                  )}
                   <div style={{ marginTop:12, padding:"14px 16px", background:"#080d18", borderRadius:10, border:"1px solid #1e2d47", display:"flex", justifyContent:"space-between", flexWrap:"wrap", gap:8 }}>
                     <div>
                       <div style={{ fontSize:11, color:"#475569", marginBottom:3 }}>Total Duty Payable</div>
@@ -1712,6 +1654,12 @@ export default function LunaraeV2({ onNavigate }) {
                               <td style={{ padding:"8px 10px", maxWidth:180 }}>
                                 <div style={{ fontWeight:500, color:"#e2e8f0", fontSize:11 }}>{item.description}</div>
                                 {item.permit_notes && <div style={{ fontSize:9, color:"#f59e0b", marginTop:2 }}>⚠ {item.permit_notes}</div>}
+                                {[...(item.duty_warnings||[]), ...(item.control_warnings||[])].map((w,wi)=>(
+                                  <div key={wi} style={{ fontSize:9, color: /PROHIBITED|NOT CLASSIFIED/.test(w) ? "#f87171" : "#f59e0b", marginTop:2 }}>⚠ {w}</div>
+                                ))}
+                                {(item.possible_suspensions||[]).map((x,xi)=>(
+                                  <div key={"s"+xi} style={{ fontSize:9, color:"#60a5fa", marginTop:2 }}>ℹ Possible suspension {x.id} ({x.basis}){x.effective_rate_pct!=null?` at ${x.effective_rate_pct}%`:""} — not applied</div>
+                                ))}
                               </td>
                               <td style={{ padding:"8px 10px", fontFamily:"monospace", color:"#94a3b8", fontSize:10, whiteSpace:"nowrap" }}>{item.hs_code}</td>
                               <td style={{ padding:"8px 10px", color:"#94a3b8", whiteSpace:"nowrap", fontSize:10 }}>{item.quantity}</td>
@@ -1738,7 +1686,8 @@ export default function LunaraeV2({ onNavigate }) {
                               </td>
                               <td style={{ padding:"8px 10px", whiteSpace:"nowrap" }}>
                                 {(() => {
-                                  const conf = item.confidence ?? 70;
+                                  const conf = item.confidence;
+                                  if (conf == null) return <span style={{ fontSize:9, color: item._hs_approved ? "#10B981" : "#64748b" }}>{item._hs_approved ? "Approved" : "—"}</span>;
                                   const cc = conf >= 95 ? "#10B981" : conf >= 80 ? "#F59E0B" : "#EF4444";
                                   return (
                                     <span style={{ display:"inline-flex", alignItems:"center", gap:3, padding:"2px 8px", borderRadius:20, fontSize:9, fontWeight:700, background:cc+"18", color:cc, border:`1px solid ${cc}35` }}>
@@ -1784,7 +1733,7 @@ export default function LunaraeV2({ onNavigate }) {
                   Download ASYCUDA XML
                 </button>
                 <div style={{ marginTop:12, fontSize:10, color:"#334155" }}>
-                  XML formatted for ZIMRA ASYCUDA World · {result.line_items?.length||0} line items · {Object.keys(HS_KNOWLEDGE).length} HS codes in knowledge base
+                  XML formatted for ZIMRA ASYCUDA World · {result.line_items?.length||0} line items · SI 203/2022 tariff
                 </div>
               </div>
             </div>
@@ -1845,6 +1794,29 @@ export default function LunaraeV2({ onNavigate }) {
               style={{ background:'linear-gradient(135deg,#10B981,#059669)', border:'none', borderRadius:10, padding:'9px 20px', fontSize:13, fontWeight:700, color:'#fff', cursor:'pointer', opacity:wsSaving ? 0.6 : 1, display:'inline-flex', alignItems:'center', gap:6 }}
             >
               {wsSaving ? '⟳ Saving…' : '💾 Save Worksheet'}
+            </button>
+          </div>
+        </div>
+      </div>
+    )}
+    {incotermPrompt && (
+      <div style={{ position:"fixed", inset:0, background:"rgba(2,6,23,.72)", zIndex:1000, display:"flex", alignItems:"center", justifyContent:"center", padding:16 }}>
+        <div style={{ background:"#0d1525", border:"1px solid #1e2d47", borderRadius:12, padding:20, maxWidth:420, width:"100%" }}>
+          <div style={{ fontSize:14, fontWeight:700, color:"#e2e8f0", marginBottom:6 }}>Which Incoterm is on this invoice?</div>
+          <div style={{ fontSize:12, color:"#94a3b8", lineHeight:1.6, marginBottom:12 }}>
+            {incotermPrompt.ambiguous
+              ? `The invoice mentions more than one term (${incotermPrompt.candidates.join(", ")}). Choose the one the goods were sold on.`
+              : "No Incoterm was found on the invoice. Choose the term the goods were sold on — it decides how the invoice value is converted to the customs value."}
+          </div>
+          <select className="ls" value={incotermPick} onChange={e=>setIncotermPick(e.target.value)} style={{ marginBottom:14 }}>
+            <option value="">— Select —</option>
+            {INCOTERMS.map(t=><option key={t}>{t}</option>)}
+          </select>
+          <div style={{ display:"flex", gap:8 }}>
+            <button className="lb lg2" style={{ flex:1, justifyContent:"center" }} onClick={()=>setIncotermPrompt(null)}>Cancel</button>
+            <button className="lb lp" style={{ flex:1, justifyContent:"center" }} disabled={!incotermPick}
+              onClick={()=>{ const p = incotermPrompt; setIncotermPrompt(null); setIncoterm(incotermPick); setIncotermAuto(false); setIncotermNote(""); run(p.rows, incotermPick); }}>
+              Continue
             </button>
           </div>
         </div>

@@ -4,14 +4,14 @@
  * aiClassifier.js — AI-powered HS code classification for Zimbabwe customs.
  *
  * Architecture:
- *   1. Check L1/L2 cache (classificationCache.js) — return if hit with confidence ≥ 90
+ *   1. (Caching is done by hybridClassifier — company-scoped, decision only)
  *   2. Get top-5 candidates from static classifier
  *   3. Build structured prompt with product context + Zimbabwe tariff candidates
  *   4. Call OpenRouter (anthropic/claude-haiku-4-5) at temperature 0
  *   5. Parse and validate JSON response
  *   6. If returned hs_code not in corpus → fall back to top static candidate
  *   7. Compute composite confidence (weighted formula, named constants)
- *   8. Cache result with source='ai'
+ *   8. (no cache write here — see hybridClassifier)
  *   9. Return structured result — never throw to caller
  *
  * Security:
@@ -21,7 +21,7 @@
  */
 
 const { classify } = require('./classifier');
-const { getCache, setCache } = require('../processing/classificationCache');
+// Caching is done by hybridClassifier (decision only, company-scoped) — see classificationCache.js
 
 // ── Corpus validation set ────────────────────────────────────────────────────
 // Built once at module load from the knowledge base for O(1) membership checks
@@ -255,17 +255,7 @@ async function classify_ai({ description, context = {} }) {
     ai_matches_static:     aiMatches,
   };
 
-  // ── Step 5: Cache result ──────────────────────────────────────────────────
-  if (compositeConf * 100 >= 60 && finalHs) {
-    try {
-      await setCache(desc, {
-        hs_code:    finalHs,
-        confidence: result.confidence,
-        source:     'ai',
-        reasoning:  result.reasoning,
-      });
-    } catch { /* cache failure is non-fatal */ }
-  }
+  // Step 5 (cache) moved to hybridClassifier: the cache is company-scoped and stores the decision only.
 
   return result;
 }

@@ -340,15 +340,17 @@ export default function ImportCostSimulator({ onNavigate }) {
 
     const dutyRate  = origin === 'sadc' ? (dutyEntry?.sadc || 0) : origin === 'comesa' ? (dutyEntry?.comesa || 0) : (dutyEntry?.general || 0)
     const surtaxRate= dutyEntry?.surtax || 0
-    const vatRate   = dutyEntry?.vat ?? 15
+    const vatRate   = dutyEntry?.vat ?? 15.5   // standard rate when the entry has no VAT value (was 15)
     const exciseRaw = dutyEntry?.excise || ''
 
     const importDuty = cif * dutyRate   / 100
     const surtax     = cif * surtaxRate / 100
     /* excise: parse if specific (e.g. "USD 0.0930 per litre") — skip for now, mark as 0 and note */
     const excise     = 0
-    const vatBase    = cif + importDuty + surtax + excise
+    const vatBase    = cif + importDuty + excise   // VTP = VDP + duty + excise; surtax excluded (server/customs/vatRule.js)
     const vat        = vatBase * vatRate / 100
+    // ZIMDEF 1% and AIDS levy 3%: statutory basis AWAITING INDEPENDENT CONFIRMATION
+    // (see release/rc-2026-11-21/CUSTOMS_CALCULATION_PLAN.md §5).
     const zimdef     = cif * 0.01
     const aidsLevy   = importDuty * 0.03
 
@@ -822,7 +824,7 @@ function Results({ calc, product, markup, origin, onPDF }) {
       </button>
 
       <div style={{ fontSize: 11, color: C.muted, textAlign: 'center', lineHeight: 1.6 }}>
-        Estimates based on SI 122 · SI 35 of 2024 · CBCA [Chapter 21:02] · Verify with ZIMRA for official assessment.
+        Estimates based on SI 122 · SI 35 of 2024 · CBCA [Chapter 21:02] · Verify with ZIMRA for official assessment. ZIMDEF and AIDS levy amounts, and the inclusion of surtax in the VAT base, are unconfirmed estimates.
       </div>
     </div>
   )

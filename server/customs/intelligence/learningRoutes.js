@@ -3,6 +3,7 @@
 const router = require('express').Router();
 const db     = require('../../db');
 const verify = require('../../middleware/auth');
+const requireRole = require('../../middleware/requireRole');
 const { logTimeline } = require('./timelineLog');
 
 // Adaptive confidence formula — matches spec table
@@ -56,7 +57,7 @@ router.get('/stats', verify, async (req, res) => {
 });
 
 // POST /api/customs/intelligence/learning
-router.post('/', verify, async (req, res) => {
+router.post('/', verify, requireRole('super_admin'), async (req, res) => {
   try {
     const { description_pattern, hs_code, notes } = req.body;
     const actor = req.user?.email || 'admin';
@@ -76,7 +77,7 @@ router.post('/', verify, async (req, res) => {
 });
 
 // PUT /api/customs/intelligence/learning/:id
-router.put('/:id', verify, async (req, res) => {
+router.put('/:id', verify, requireRole('super_admin'), async (req, res) => {
   try {
     const { id } = req.params;
     const { status, hs_code, notes } = req.body;
@@ -100,7 +101,7 @@ router.put('/:id', verify, async (req, res) => {
 });
 
 // DELETE /api/customs/intelligence/learning/:id
-router.delete('/:id', verify, async (req, res) => {
+router.delete('/:id', verify, requireRole('super_admin'), async (req, res) => {
   try {
     await db.query("UPDATE learned_classifications SET status = 'deleted' WHERE id = ?", [req.params.id]);
     return res.json({ success: true });
@@ -110,7 +111,7 @@ router.delete('/:id', verify, async (req, res) => {
 });
 
 // POST /api/customs/intelligence/learning/:id/promote
-router.post('/:id/promote', verify, async (req, res) => {
+router.post('/:id/promote', verify, requireRole('super_admin'), async (req, res) => {
   try {
     const { id } = req.params;
     const actor = req.user?.email || 'admin';
@@ -134,7 +135,7 @@ router.post('/:id/promote', verify, async (req, res) => {
 });
 
 // POST /api/customs/intelligence/learning/:id/approve  — increment approvals, recalculate confidence
-router.post('/:id/approve', verify, async (req, res) => {
+router.post('/:id/approve', verify, requireRole('super_admin'), async (req, res) => {
   try {
     const { id } = req.params;
     const actor = req.user?.email || 'admin';
@@ -157,7 +158,7 @@ router.post('/:id/approve', verify, async (req, res) => {
 });
 
 // POST /api/customs/intelligence/learning/:id/reject
-router.post('/:id/reject', verify, async (req, res) => {
+router.post('/:id/reject', verify, requireRole('super_admin'), async (req, res) => {
   try {
     const { id } = req.params;
     const actor = req.user?.email || 'admin';

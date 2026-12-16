@@ -3,6 +3,7 @@
 const router = require('express').Router();
 const db     = require('../../db');
 const verify = require('../../middleware/auth');
+const requireRole = require('../../middleware/requireRole');
 const { logTimeline } = require('./timelineLog');
 
 // GET /api/customs/intelligence/knowledge/documents
@@ -18,10 +19,11 @@ router.get('/documents', verify, async (req, res) => {
 });
 
 // POST /api/customs/intelligence/knowledge/documents
-router.post('/documents', verify, async (req, res) => {
+router.post('/documents', verify, requireRole('super_admin'), async (req, res) => {
   try {
-    const { title, document_type, uploaded_by, file_path, file_size, parent_document_id } = req.body;
-    const actor = uploaded_by || req.user?.email || 'admin';
+    const { title, document_type, file_path, file_size, parent_document_id } = req.body;
+    // Uploader identity always comes from the authenticated session, never from the request body.
+    const actor = req.user?.email || req.user?.full_name || `user:${req.user?.id}`;
 
     // If this is a new version of an existing document, mark old as non-current
     let version_number = 1;
@@ -50,7 +52,7 @@ router.post('/documents', verify, async (req, res) => {
 
 // DELETE /api/customs/intelligence/knowledge/documents/:id
 // Chunks cascade via FK
-router.delete('/documents/:id', verify, async (req, res) => {
+router.delete('/documents/:id', verify, requireRole('super_admin'), async (req, res) => {
   try {
     const { id } = req.params;
     await db.query('DELETE FROM knowledge_documents WHERE id = ?', [id]);
@@ -75,7 +77,7 @@ router.get('/documents/:id/chunks', verify, async (req, res) => {
 
 // POST /api/customs/intelligence/knowledge/documents/:id/chunks
 // Body: { chunks: [{chunk_text, chunk_type, chunk_index}] }
-router.post('/documents/:id/chunks', verify, async (req, res) => {
+router.post('/documents/:id/chunks', verify, requireRole('super_admin'), async (req, res) => {
   try {
     const { id }     = req.params;
     const { chunks } = req.body;

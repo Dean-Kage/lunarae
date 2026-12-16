@@ -88,7 +88,10 @@ function logFromReq(req, action, opts = {}) {
  * Access-controlled by the caller (routes enforce role/company scope).
  */
 async function query(filters = {}) {
-  return store.find(filters);
+  const result = await store.find(filters);
+  // The Activity Center and the dashboard widget read `logs`; the store returns `records`.
+  // Send both so every consumer gets the events (the page showed "3 events" but an empty list).
+  return { ...result, logs: result.records };
 }
 
 /**

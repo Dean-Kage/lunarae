@@ -1,6 +1,7 @@
 const router = require('express').Router()
 const bcrypt = require('bcryptjs')
 const jwt    = require('jsonwebtoken')
+const { getJwtSecret, JWT_EXPIRES } = require('../config/jwtConfig')
 const db     = require('../db')
 const audit  = require('../middleware/audit')
 
@@ -70,8 +71,8 @@ router.post('/:code/accept', audit('USER_ACCEPTED_INVITE', 'user'), async (req, 
     const token = jwt.sign(
       { id: userData.id, email: userData.email, role: userData.role,
         company_id: userData.company_id, full_name: userData.full_name },
-      process.env.JWT_SECRET || 'lunarae-dev-only',
-      { expiresIn: process.env.JWT_EXPIRES || '7d' }
+      getJwtSecret(),
+      { expiresIn: JWT_EXPIRES() }
     )
 
     console.log(`[INVITE] accepted — ${inv.email} joined ${inv.company_name} as ${inv.role}`)

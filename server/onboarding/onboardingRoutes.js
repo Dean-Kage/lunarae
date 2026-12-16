@@ -28,11 +28,14 @@ router.get('/status', verify, async (req, res) => {
    Each returns the full updated status so the frontend can re-render.
 ───────────────────────────────────────────────────────────────────────────*/
 const STEP_MAP = {
-  'company-created': 'company_created',
-  'team-invited':    'team_invited',
-  'first-boe':       'first_boe_generated',
-  'first-xml':       'first_xml_downloaded',
-  'complete':        'completed',
+  'company-created':   'company_created',
+  'profile-completed': 'profile_completed',
+  'first-invoice':     'first_invoice_uploaded',
+  'ai-reviewed':       'ai_reviewed',
+  'first-boe':         'first_boe_generated',
+  'first-xml':         'first_xml_downloaded',
+  'team-invited':      'team_invited',
+  'complete':          'completed',
 };
 
 for (const [route, column] of Object.entries(STEP_MAP)) {

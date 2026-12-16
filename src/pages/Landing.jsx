@@ -1,1030 +1,947 @@
-import { useState, useEffect } from 'react'
-import Nav           from '../components/Nav.jsx'
-import SectionReveal from '../components/SectionReveal.jsx'
-import StatCounter   from '../components/NumberTicker.jsx'
+import '@fontsource-variable/plus-jakarta-sans/wght.css'
+import '@fontsource-variable/plus-jakarta-sans/wght-italic.css'
+import '../components/landing/landing.css'
 
-/* ─── Icons ─────────────────────────────────────────────────────── */
-const IUpload = ({ size = 20 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round">
-    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
-  </svg>
-)
-const IShield = ({ size = 20 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round">
-    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-  </svg>
-)
-const IBolt = ({ size = 20 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round">
-    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
-  </svg>
-)
-const IGlobe = ({ size = 20 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round">
-    <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/>
-    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
-  </svg>
-)
-const IUsers = ({ size = 20 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round">
-    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
-    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-  </svg>
-)
-const IClock = ({ size = 20 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round">
-    <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
-  </svg>
-)
-const IDatabase = ({ size = 20 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round">
-    <ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
-    <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
-  </svg>
-)
-const ICheck = ({ size = 13 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
-    <polyline points="20 6 9 17 4 12"/>
-  </svg>
-)
-const IArrow = ({ size = 14 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
-    <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
-  </svg>
-)
-const IStar = () => (
-  <svg width={14} height={14} viewBox="0 0 24 24" fill="#F59E0B" stroke="none">
-    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-  </svg>
-)
-const IFile = ({ size = 20 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round">
-    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
-    <line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/>
-  </svg>
-)
-const ICode = ({ size = 20 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round">
-    <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
-  </svg>
-)
+import { useEffect, useRef, useState, useCallback } from 'react'
+import {
+  motion, AnimatePresence, MotionConfig, useReducedMotion,
+  useScroll, useTransform, useSpring, useMotionValue, useInView,
+} from 'framer-motion'
+import { API } from '../config/api.js'
+import Savanna from '../components/landing/Savanna.jsx'
+import {
+  BlurText, Reveal, Stagger, StaggerItem, MaskReveal, CountUp, EASE, useFinePointer, useAutoCycle,
+} from '../components/landing/motion.jsx'
+import {
+  InvoiceWidget, ClassifyWidget, DutyWidget,
+  UploadDemo, ClassifyDemo, ComplianceDemo, CalcDemo, BoeDemo, XmlDemo,
+  STATUS_STYLE, Icons,
+} from '../components/landing/ProductUI.jsx'
 
-/* ─── ProductMockup ──────────────────────────────────────────────── */
-function ProductMockup() {
-  const rows = [
-    { name: 'iPhone 15 Pro × 3',     hs: '8517.13.90', duty: '40%', total: '$2,340', status: 'CLEAR',   sc: '#10B981', sb: 'rgba(16,185,129,0.09)' },
-    { name: 'Cotton T-Shirts × 50',  hs: '6105.10.00', duty: '20%', total: '$380',   status: 'CBCA',    sc: '#D97706', sb: 'rgba(217,119,6,0.09)'  },
-    { name: 'Li-Ion Batteries × 20', hs: '8507.60.00', duty: '25%', total: '$127',   status: 'LICENCE', sc: '#EA580C', sb: 'rgba(234,88,12,0.09)'  },
-  ]
-  return (
-    <div style={{ background: '#FFFFFF', borderRadius: 16, border: '1px solid #E2E8F0', overflow: 'hidden', boxShadow: '0 32px 80px rgba(15,23,42,0.22), 0 8px 24px rgba(15,23,42,0.08)', fontFamily: 'Inter, sans-serif' }}>
-      <div style={{ background: '#F8FAFC', borderBottom: '1px solid #E8EAED', padding: '10px 16px', display: 'flex', alignItems: 'center', gap: 8 }}>
-        <div style={{ display: 'flex', gap: 5 }}>
-          {['#EF4444','#F59E0B','#10B981'].map(c => <div key={c} style={{ width: 9, height: 9, borderRadius: '50%', background: c }}/>)}
-        </div>
-        <div style={{ flex: 1, textAlign: 'center', fontSize: 10, color: '#94A3B8', fontWeight: 500 }}>Lunarae · BOE Generator</div>
-      </div>
-      <div style={{ padding: '12px 16px', borderBottom: '1px solid #F1F3F7', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <div>
-          <div style={{ fontSize: 12, fontWeight: 700, color: '#0F172A' }}>BOE-2024-11-042</div>
-          <div style={{ fontSize: 10, color: '#94A3B8', marginTop: 2 }}>Beitbridge ZWBB · Road · RBZ Rate</div>
-        </div>
-        <div style={{ background: 'linear-gradient(135deg,#4F46E5,#7C3AED)', borderRadius: 7, padding: '5px 12px', fontSize: 10, fontWeight: 700, color: '#fff' }}>Export XML</div>
-      </div>
-      <div style={{ padding: '7px 16px', background: '#F7F8FA', display: 'grid', gridTemplateColumns: '2fr 86px 46px 58px 68px', gap: 8 }}>
-        {['Item','HS Code','Duty','Total','Status'].map(h => (
-          <div key={h} style={{ fontSize: 9, fontWeight: 700, color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.07em' }}>{h}</div>
-        ))}
-      </div>
-      {rows.map(({ name, hs, duty, total, status, sc, sb }) => (
-        <div key={name} style={{ padding: '11px 16px', borderBottom: '1px solid #F8FAFC', display: 'grid', gridTemplateColumns: '2fr 86px 46px 58px 68px', gap: 8, alignItems: 'center' }}>
-          <div style={{ fontSize: 11.5, color: '#0F172A', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</div>
-          <div style={{ fontSize: 10, color: '#64748B', fontFamily: 'monospace' }}>{hs}</div>
-          <div style={{ fontSize: 11.5, color: '#4F46E5', fontWeight: 600 }}>{duty}</div>
-          <div style={{ fontSize: 11.5, color: '#0F172A', fontWeight: 600 }}>{total}</div>
-          <div style={{ background: sb, color: sc, fontSize: 8.5, fontWeight: 700, borderRadius: 5, padding: '3px 7px', letterSpacing: '0.05em', textAlign: 'center', whiteSpace: 'nowrap' }}>{status}</div>
-        </div>
-      ))}
-      <div style={{ padding: '11px 16px', background: '#F7F8FA', borderTop: '1px solid #E8EAED', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <div style={{ fontSize: 10, color: '#94A3B8' }}>3 items · 2 compliance flags</div>
-        <div>
-          <span style={{ fontSize: 10, color: '#94A3B8', marginRight: 6 }}>Total Duties</span>
-          <span style={{ fontSize: 13, fontWeight: 800, color: '#0F172A' }}>USD 2,847.50</span>
-        </div>
-      </div>
-    </div>
-  )
+/* ───────────────────────────────────────────────────────────────────────────
+   Lunarae AI — public landing page.
+   Admin-managed content (SuperAdmin → Public Site, GET /api/site-content) still
+   drives hero copy, section visibility, stats, testimonials, pricing, contact
+   and the announcement bar. Built-in fallbacks contain only verified claims.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+const SITE = 'ai.lumora.co.zw'
+const FALLBACK_CONTACT = { whatsapp: '+263 78 523 6363', email: '', website: SITE }
+
+/* ── Small icons ─────────────────────────────────────────────────────────── */
+const Arrow = ({ s = 15 }) => (
+  <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+)
+const Check = ({ s = 14 }) => (
+  <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+)
+const Ico = {
+  users:  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>,
+  log:    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg>,
+  calc:   <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h8"/></svg>,
+  fx:     <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>,
+  chat:   <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-9 8.4 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.7A8.5 8.5 0 1 1 21 11.5z"/></svg>,
+  truck:  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M1 3h15v13H1zM16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>,
+  plug:   <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/></svg>,
+  shield: <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>,
+  doc:    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>,
+  grid:   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>,
+  menu:   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 8h16M4 16h16"/></svg>,
+  close:  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>,
+}
+const srOnly = { position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' }
+
+/* ── Helpers ─────────────────────────────────────────────────────────────── */
+function useMedia(query) {
+  const [m, setM] = useState(() => (typeof window !== 'undefined' && window.matchMedia ? window.matchMedia(query).matches : false))
+  useEffect(() => {
+    if (!window.matchMedia) return
+    const mq = window.matchMedia(query)
+    const f = () => setM(mq.matches)
+    f(); mq.addEventListener?.('change', f)
+    return () => mq.removeEventListener?.('change', f)
+  }, [query])
+  return m
+}
+function useJump() {
+  const reduce = useReducedMotion()
+  return useCallback(id => {
+    const el = document.getElementById(id)
+    if (!el) return
+    el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+    el.setAttribute('tabindex', '-1'); el.focus({ preventScroll: true })
+  }, [reduce])
 }
 
-/* ─── Hero ───────────────────────────────────────────────────────── */
-function Hero({ onNavigate, isGuest }) {
-  const stats = [
-    { value: 549,  suffix: '+',     label: 'HS Codes Trained' },
-    { value: 27,   suffix: '',      label: 'Ports of Entry'   },
-    { value: 14.5, suffix: '%',     label: 'VAT Rate'         },
-    { value: 2,    suffix: ' Acts', label: 'Compliance Acts'  },
-  ]
-  const primaryBtn = {
-    background: 'linear-gradient(135deg,#4F46E5,#7C3AED)', border: 'none', borderRadius: 10,
-    padding: '14px 28px', fontSize: 15, fontWeight: 700, color: '#fff', cursor: 'pointer',
-    boxShadow: '0 4px 24px rgba(79,70,229,0.42)', transition: 'all 0.22s ease',
-    letterSpacing: '-0.01em', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: 8,
-  }
-  const ghostBtn = {
-    background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.18)', borderRadius: 10,
-    padding: '14px 28px', fontSize: 15, fontWeight: 600, color: 'rgba(255,255,255,0.82)',
-    cursor: 'pointer', transition: 'all 0.22s ease', whiteSpace: 'nowrap',
-    display: 'inline-flex', alignItems: 'center', gap: 8,
-  }
-  return (
-    <section style={{ position: 'relative', background: '#06080F', minHeight: '100vh', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-      <div style={{ position: 'absolute', inset: 0, zIndex: 0, pointerEvents: 'none' }}>
-        <div style={{ position: 'absolute', top: '-20%', left: '-8%', width: 800, height: 800, borderRadius: '50%', background: 'radial-gradient(circle,rgba(79,70,229,0.34) 0%,transparent 65%)', filter: 'blur(56px)' }}/>
-        <div style={{ position: 'absolute', bottom: '-15%', right: '-8%', width: 700, height: 700, borderRadius: '50%', background: 'radial-gradient(circle,rgba(124,58,237,0.24) 0%,transparent 65%)', filter: 'blur(56px)' }}/>
-        <div style={{ position: 'absolute', top: '45%', left: '50%', transform: 'translate(-50%,-50%)', width: 1100, height: 520, borderRadius: '50%', background: 'radial-gradient(ellipse,rgba(99,102,241,0.07) 0%,transparent 65%)' }}/>
-        <div style={{ position: 'absolute', inset: 0, backgroundImage: 'linear-gradient(rgba(255,255,255,0.022) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.022) 1px,transparent 1px)', backgroundSize: '64px 64px' }}/>
-      </div>
-      <div className="hero-content" style={{ position: 'relative', zIndex: 1, flex: 1, display: 'flex', alignItems: 'center', paddingTop: 'clamp(88px,13vh,128px)', paddingBottom: 'clamp(40px,6vh,72px)', width: '100%', maxWidth: '1280px', margin: '0 auto', paddingLeft: 'clamp(20px,5vw,48px)', paddingRight: 'clamp(20px,5vw,48px)' }}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'clamp(32px,5vw,72px)', alignItems: 'center', width: '100%' }}>
-          <div style={{ flex: '1 1 340px', minWidth: 0 }}>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, marginBottom: 28, background: 'rgba(99,102,241,0.14)', border: '1px solid rgba(99,102,241,0.32)', borderRadius: 9999, padding: '6px 14px 6px 10px' }}>
-              <div style={{ width: 7, height: 7, borderRadius: '50%', background: '#818CF8', boxShadow: '0 0 10px rgba(129,140,248,0.8)', animation: 'pulse 2s ease-in-out infinite' }}/>
-              <span style={{ fontSize: 11, fontWeight: 600, color: '#A5B4FC', letterSpacing: '0.08em', textTransform: 'uppercase' }}>Zimbabwe Customs AI Platform</span>
-            </div>
-            <h1 style={{ fontSize: 'clamp(38px,5.6vw,80px)', fontWeight: 800, lineHeight: 1.03, letterSpacing: '-0.03em', marginBottom: 24, color: '#FFFFFF' }}>
-              Invoice to<br/>ZIMRA XML<br/>
-              <span style={{ background: 'linear-gradient(90deg,#818CF8,#C4B5FD)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>in minutes.</span>
-            </h1>
-            <p style={{ fontSize: 'clamp(15px,1.5vw,18px)', color: 'rgba(255,255,255,0.56)', lineHeight: 1.78, marginBottom: 40, maxWidth: 460 }}>
-              Upload any invoice. Lunarae AI classifies every line item against the Zimbabwe Tariff Book, checks CBCA &amp; licence compliance, and exports a complete ASYCUDA World XML — automatically.
-            </p>
-            <div className="hero-cta-group" style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
-              {isGuest ? (
-                <>
-                  <button onClick={() => onNavigate('register')} style={primaryBtn}
-                    onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 10px 40px rgba(79,70,229,0.58)' }}
-                    onMouseLeave={e => { e.currentTarget.style.transform = 'translateY(0)';    e.currentTarget.style.boxShadow = '0 4px 24px rgba(79,70,229,0.42)' }}>
-                    Start Free Trial <IArrow/>
-                  </button>
-                  <button onClick={() => onNavigate('login')} style={ghostBtn}
-                    onMouseEnter={e => { e.currentTarget.style.background = 'rgba(255,255,255,0.11)'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.36)' }}
-                    onMouseLeave={e => { e.currentTarget.style.background = 'rgba(255,255,255,0.06)'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.18)' }}>
-                    Sign In
-                  </button>
-                </>
-              ) : (
-                <>
-                  <button onClick={() => onNavigate('boe')} style={primaryBtn}
-                    onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 10px 40px rgba(79,70,229,0.58)' }}
-                    onMouseLeave={e => { e.currentTarget.style.transform = 'translateY(0)';    e.currentTarget.style.boxShadow = '0 4px 24px rgba(79,70,229,0.42)' }}>
-                    Generate BOE <IArrow/>
-                  </button>
-                  <button onClick={() => onNavigate('viewer')} style={ghostBtn}
-                    onMouseEnter={e => { e.currentTarget.style.background = 'rgba(255,255,255,0.11)'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.36)' }}
-                    onMouseLeave={e => { e.currentTarget.style.background = 'rgba(255,255,255,0.06)'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.18)' }}>
-                    View SAD Form
-                  </button>
-                </>
-              )}
-            </div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 24px', marginTop: 28 }}>
-              {['No credit card required','ASYCUDA World compatible','SI 35/2024 compliant'].map(t => (
-                <div key={t} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <span style={{ color: '#10B981' }}><ICheck size={11}/></span>
-                  <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.36)' }}>{t}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-          <div style={{ flex: '1 1 360px', minWidth: 0, position: 'relative' }}>
-            <div style={{ position: 'absolute', inset: -60, background: 'radial-gradient(ellipse,rgba(79,70,229,0.18) 0%,transparent 68%)', zIndex: 0, pointerEvents: 'none' }}/>
-            <div style={{ position: 'relative', zIndex: 1 }}><ProductMockup/></div>
-          </div>
-        </div>
-      </div>
-      <div style={{ position: 'relative', zIndex: 1, background: 'rgba(255,255,255,0.04)', backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)', borderTop: '1px solid rgba(255,255,255,0.08)', padding: '20px 0' }}>
-        <div className="hero-content" style={{ width: '100%', maxWidth: '1280px', margin: '0 auto', paddingLeft: 'clamp(20px,5vw,48px)', paddingRight: 'clamp(20px,5vw,48px)' }}>
-          <div className="stats-bar" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-around', gap: '20px 32px' }}>
-            {stats.map(({ value, suffix, label }) => (
-              <div key={label} className="stat-item" style={{ textAlign: 'center', minWidth: 80 }}>
-                <div style={{ fontSize: 'clamp(22px,2.8vw,32px)', fontWeight: 700, color: '#C4B5FD', lineHeight: 1 }}>
-                  <StatCounter value={value} suffix={suffix}/>
-                </div>
-                <div style={{ fontSize: 10, color: 'rgba(255,255,255,0.38)', textTransform: 'uppercase', letterSpacing: '0.08em', marginTop: 4 }}>{label}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-/* ─── Trust Strip ────────────────────────────────────────────────── */
-function TrustStrip() {
-  const items = ['ZIMRA ASYCUDA World','Zimbabwe Tariff Book','SI 35/2024 CBCA','SI 122/2017 Licences','Customs & Excise Act','VAT Act 14.5%','549+ HS Codes','27 Ports of Entry']
-  return (
-    <div style={{ background: '#FFFFFF', borderBottom: '1px solid #E8EAED', padding: '13px 0', overflow: 'hidden' }}>
-      <div className="container" style={{ width: '100%', maxWidth: '1280px', margin: '0 auto', paddingLeft: 'clamp(20px,5vw,48px)', paddingRight: 'clamp(20px,5vw,48px)' }}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '8px 20px' }}>
-          {items.map((item, i) => (
-            <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-              <div style={{ width: 4, height: 4, borderRadius: '50%', background: '#4F46E5', opacity: 0.35 }}/>
-              <span style={{ fontSize: 'clamp(10px,1.1vw,11.5px)', color: '#64748B', fontWeight: 500, whiteSpace: 'nowrap', letterSpacing: '0.01em' }}>{item}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  )
-}
-
-/* ─── Feature Split — dark section, big left+right ───────────────── */
-function FeatureSplit({ onNavigate }) {
-  return (
-    <section style={{ background: '#060A14', padding: 'clamp(80px,10vw,128px) 0', overflow: 'hidden' }}>
-      <div className="container" style={{ width: '100%', maxWidth: '1280px', margin: '0 auto', paddingLeft: 'clamp(20px,5vw,48px)', paddingRight: 'clamp(20px,5vw,48px)' }}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'clamp(40px,6vw,96px)', alignItems: 'center' }}>
-
-          {/* Left: copy */}
-          <div style={{ flex: '1 1 340px', minWidth: 0 }}>
-            <SectionReveal>
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: 7, marginBottom: 20, background: 'rgba(99,102,241,0.1)', border: '1px solid rgba(99,102,241,0.22)', borderRadius: 9999, padding: '5px 13px' }}>
-                <div style={{ width: 6, height: 6, borderRadius: '50%', background: '#818CF8' }}/>
-                <span style={{ fontSize: 10, fontWeight: 700, color: '#818CF8', letterSpacing: '0.1em', textTransform: 'uppercase' }}>Platform</span>
-              </div>
-              <h2 style={{ fontSize: 'clamp(28px,4vw,56px)', fontWeight: 800, color: '#FFFFFF', letterSpacing: '-0.03em', lineHeight: 1.08, marginBottom: 22 }}>
-                The only AI that<br/>
-                <span style={{ background: 'linear-gradient(90deg,#818CF8,#C4B5FD)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
-                  speaks Zimbabwe customs law.
-                </span>
-              </h2>
-              <p style={{ fontSize: 16, color: 'rgba(255,255,255,0.48)', lineHeight: 1.8, marginBottom: 36, maxWidth: 440 }}>
-                Trained on the full Zimbabwe Tariff Book, SI 35/2024 CBCA, and SI 122/2017 import licence rules. Not a generic AI — a specialist.
-              </p>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-                {[
-                  { Icon: IDatabase, label: 'Zimbabwe Tariff Book — 549+ HS codes with live duty rates.' },
-                  { Icon: IShield,   label: 'CBCA & licence compliance checked per line item, automatically.' },
-                  { Icon: ICode,     label: 'ASYCUDA XML generated at live RBZ exchange rates.' },
-                ].map(({ Icon, label }) => (
-                  <div key={label} style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
-                    <div style={{ width: 34, height: 34, borderRadius: 9, background: 'rgba(79,70,229,0.15)', border: '1px solid rgba(79,70,229,0.25)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#818CF8', flexShrink: 0 }}>
-                      <Icon size={15}/>
-                    </div>
-                    <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.55)', lineHeight: 1.65, marginTop: 6 }}>{label}</p>
-                  </div>
-                ))}
-              </div>
-              <div style={{ marginTop: 36 }}>
-                <button
-                  onClick={() => onNavigate('register')}
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'linear-gradient(135deg,#4F46E5,#7C3AED)', border: 'none', borderRadius: 10, padding: '13px 26px', fontSize: 14, fontWeight: 700, color: '#FFFFFF', cursor: 'pointer', boxShadow: '0 4px 24px rgba(79,70,229,0.4)', transition: 'all 0.2s' }}
-                  onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 10px 40px rgba(79,70,229,0.55)' }}
-                  onMouseLeave={e => { e.currentTarget.style.transform = 'translateY(0)';    e.currentTarget.style.boxShadow = '0 4px 24px rgba(79,70,229,0.4)' }}>
-                  Try it free <IArrow size={13}/>
-                </button>
-              </div>
-            </SectionReveal>
-          </div>
-
-          {/* Right: mockup with glow */}
-          <div style={{ flex: '1 1 360px', minWidth: 0, position: 'relative' }}>
-            <SectionReveal delay={120}>
-              <div style={{ position: 'absolute', inset: -80, background: 'radial-gradient(ellipse,rgba(79,70,229,0.2) 0%,transparent 65%)', pointerEvents: 'none', zIndex: 0 }}/>
-              <div style={{ position: 'relative', zIndex: 1 }}><ProductMockup/></div>
-
-              {/* Floating badge */}
-              <div style={{ position: 'absolute', bottom: -18, left: -18, background: '#FFFFFF', borderRadius: 12, padding: '12px 16px', boxShadow: '0 8px 32px rgba(15,23,42,0.18)', display: 'flex', alignItems: 'center', gap: 10, zIndex: 2 }}>
-                <div style={{ width: 36, height: 36, borderRadius: 9, background: 'rgba(16,185,129,0.1)', border: '1px solid rgba(16,185,129,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#10B981' }}>
-                  <ICheck size={16}/>
-                </div>
-                <div>
-                  <div style={{ fontSize: 12, fontWeight: 700, color: '#0F172A' }}>XML Ready</div>
-                  <div style={{ fontSize: 10, color: '#64748B' }}>ASYCUDA World compliant</div>
-                </div>
-              </div>
-            </SectionReveal>
-          </div>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-/* ─── Workflow Timeline ───────────────────────────────────────────── */
-function WorkflowSection() {
-  const [activeStep, setActiveStep] = useState(0)
+/* ════════════════════════════════════════════════════════════════════════
+   Navigation — transparent at the top, condenses into a floating glass pill
+   ═══════════════════════════════════════════════════════════════════════ */
+function LandingNav({ links, onNavigate, jump, announcement }) {
+  const [scrolled, setScrolled] = useState(false)
+  const [open, setOpen] = useState(false)
+  const reduce = useReducedMotion()
+  const closeRef = useRef(null)
 
   useEffect(() => {
-    const t = setInterval(() => setActiveStep(s => (s + 1) % 7), 1800)
-    return () => clearInterval(t)
+    const f = () => setScrolled(window.scrollY > 24)
+    f(); window.addEventListener('scroll', f, { passive: true })
+    return () => window.removeEventListener('scroll', f)
   }, [])
+  useEffect(() => {
+    if (!open) return
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKey = e => e.key === 'Escape' && setOpen(false)
+    window.addEventListener('keydown', onKey)
+    closeRef.current?.focus()
+    return () => { document.body.style.overflow = prev; window.removeEventListener('keydown', onKey) }
+  }, [open])
 
-  const steps = [
-    { Icon: IUpload,   label: 'Upload Invoice',    desc: 'PDF, DOCX, CSV, XML — any format',  color: '#4F46E5' },
-    { Icon: IFile,     label: 'Parse Line Items',  desc: 'Every product extracted by AI',       color: '#6366F1' },
-    { Icon: IDatabase, label: 'HS Classification', desc: '549+ Zimbabwe Tariff Book codes',     color: '#7C3AED' },
-    { Icon: IShield,   label: 'CBCA Check',        desc: 'SI 35/2024 applied per item',         color: '#8B5CF6' },
-    { Icon: IClock,    label: 'Duty Calculation',  desc: 'Duties + VAT 14.5% + RBZ rate',       color: '#A78BFA' },
-    { Icon: ICheck,    label: 'Compliance Review', desc: 'CLEAR, CBCA, LICENCE, or PROHIBITED', color: '#818CF8' },
-    { Icon: ICode,     label: 'Export ASYCUDA XML',desc: 'ZIMRA-ready, one click',              color: '#C4B5FD' },
-  ]
+  const go = id => { const wasOpen = open; setOpen(false); setTimeout(() => jump(id), wasOpen ? 220 : 0) }
 
   return (
-    <section style={{ background: '#060A14', padding: 'clamp(72px,9vw,112px) 0', overflow: 'hidden' }}>
-      <div className="container" style={{ width: '100%', maxWidth: '1280px', margin: '0 auto', paddingLeft: 'clamp(20px,5vw,48px)', paddingRight: 'clamp(20px,5vw,48px)' }}>
-        <SectionReveal>
-          <div style={{ textAlign: 'center', marginBottom: 64 }}>
-            <div style={{ fontSize: 11, fontWeight: 700, color: '#818CF8', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 14 }}>How It Works</div>
-            <h2 style={{ fontSize: 'clamp(28px,3.8vw,52px)', fontWeight: 800, color: '#FFFFFF', letterSpacing: '-0.025em', lineHeight: 1.1 }}>
-              Seven steps.<br/>
-              <span style={{ background: 'linear-gradient(90deg,#818CF8,#C4B5FD)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
-                Under five minutes.
-              </span>
-            </h2>
-            <p style={{ fontSize: 15, color: 'rgba(255,255,255,0.4)', marginTop: 14, maxWidth: 380, margin: '14px auto 0' }}>
-              From raw invoice to ZIMRA XML, fully automated.
-            </p>
+    <>
+      <div className="lx-nav-wrap">
+        {announcement && !scrolled && (
+          <div className="lx-announce" style={{ borderRadius: 999, maxWidth: 980, margin: '0 auto 8px', pointerEvents: 'auto' }}>
+            {announcement.text}
+            {announcement.link_url && <a href={announcement.link_url} target="_blank" rel="noopener noreferrer">{announcement.link_label || 'Learn more'} →</a>}
           </div>
-        </SectionReveal>
-
-        {/* Steps — horizontal scroll on mobile */}
-        <div style={{ overflowX: 'auto', paddingBottom: 8, marginBottom: 48, WebkitOverflowScrolling: 'touch' }}>
-          <div style={{ display: 'flex', alignItems: 'flex-start', minWidth: 760, gap: 0 }}>
-            {steps.map(({ Icon, label, desc, color }, i) => (
-              <div key={i} style={{ display: 'flex', alignItems: 'flex-start', flex: 1 }}>
-                <div
-                  style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '0 6px', cursor: 'default' }}
-                  onMouseEnter={() => setActiveStep(i)}
-                >
-                  {/* Step circle */}
-                  <div style={{
-                    width: 52, height: 52, borderRadius: '50%', flexShrink: 0, marginBottom: 12,
-                    background: activeStep === i ? 'linear-gradient(135deg,#4F46E5,#7C3AED)' : 'rgba(79,70,229,0.12)',
-                    border: activeStep === i ? 'none' : '1px solid rgba(79,70,229,0.25)',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    color: activeStep === i ? '#FFFFFF' : '#818CF8',
-                    transition: 'all 0.35s ease',
-                    boxShadow: activeStep === i ? '0 0 28px rgba(79,70,229,0.5)' : 'none',
-                  }}>
-                    <Icon size={20}/>
-                  </div>
-                  <div style={{ fontSize: 9, fontWeight: 700, color: '#4F46E5', letterSpacing: '0.08em', marginBottom: 5 }}>0{i + 1}</div>
-                  <div style={{ fontSize: 12, fontWeight: 700, color: activeStep === i ? '#FFFFFF' : 'rgba(255,255,255,0.6)', textAlign: 'center', lineHeight: 1.3, transition: 'color 0.25s', marginBottom: 4 }}>{label}</div>
-                  <div style={{ fontSize: 10.5, color: 'rgba(255,255,255,0.3)', textAlign: 'center', lineHeight: 1.4, maxWidth: 100 }}>{desc}</div>
-                </div>
-                {/* Connector */}
-                {i < steps.length - 1 && (
-                  <div style={{ width: 32, flexShrink: 0, marginTop: 25, display: 'flex', alignItems: 'center' }}>
-                    <div style={{ flex: 1, height: 1, background: i < activeStep ? 'linear-gradient(90deg,#4F46E5,#7C3AED)' : 'rgba(255,255,255,0.08)', transition: 'background 0.35s' }}/>
-                  </div>
-                )}
-              </div>
-            ))}
+        )}
+        <nav className={`lx-nav${scrolled ? ' is-scrolled' : ''}`} aria-label="Primary">
+          <button className="lx-brand" onClick={() => window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' })} aria-label="Lunarae AI — back to top">
+            <img src="/media/landing/lunarae-mark-64.png" alt="" width="30" height="30" />
+            <span>Lunarae<sup>AI</sup></span>
+          </button>
+          <div className="lx-nav-links">
+            {links.map(l => <button key={l.id} className="lx-nav-link" onClick={() => go(l.id)}>{l.label}</button>)}
           </div>
-        </div>
+          <div className="lx-nav-actions">
+            <button className="lx-nav-link lx-hide-sm" onClick={() => onNavigate('login')}>Sign in</button>
+            <button className="lx-btn lx-btn--primary lx-btn--sm lx-hide-sm" onClick={() => onNavigate('register')}>Start free</button>
+            <button className="lx-menu-btn" aria-label="Open menu" aria-expanded={open} aria-controls="lx-mobile-menu" onClick={() => setOpen(true)}>{Ico.menu}</button>
+          </div>
+        </nav>
+      </div>
 
-        {/* Active step detail card */}
-        <SectionReveal>
-          <div style={{ background: 'rgba(79,70,229,0.08)', border: '1px solid rgba(79,70,229,0.2)', borderRadius: 16, padding: '24px 28px', display: 'flex', alignItems: 'center', gap: 16, transition: 'all 0.35s', flexWrap: 'wrap' }}>
-            <div style={{ width: 44, height: 44, borderRadius: 11, background: 'linear-gradient(135deg,#4F46E5,#7C3AED)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#FFFFFF', flexShrink: 0 }}>
-              {(() => { const { Icon } = steps[activeStep]; return <Icon size={18}/> })()}
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            id="lx-mobile-menu" className="lx-mobile-sheet" role="dialog" aria-modal="true" aria-label="Menu"
+            initial={reduce ? { opacity: 0 } : { opacity: 0, y: -16, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, y: -12, scale: 0.98 }}
+            transition={{ duration: 0.38, ease: EASE }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+              <span className="lx-brand"><img src="/media/landing/lunarae-mark-64.png" alt="" width="30" height="30" /><span>Lunarae<sup>AI</sup></span></span>
+              <button ref={closeRef} className="lx-menu-btn" style={{ display: 'inline-flex' }} aria-label="Close menu" onClick={() => setOpen(false)}>{Ico.close}</button>
             </div>
-            <div style={{ flex: 1, minWidth: 120 }}>
-              <div style={{ fontSize: 9, fontWeight: 700, color: '#818CF8', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 3 }}>Step 0{activeStep + 1}</div>
-              <div style={{ fontSize: 16, fontWeight: 700, color: '#FFFFFF' }}>{steps[activeStep].label}</div>
-              <div style={{ fontSize: 13, color: 'rgba(255,255,255,0.45)', marginTop: 2 }}>{steps[activeStep].desc}</div>
-            </div>
-            {/* Progress dots */}
-            <div style={{ marginLeft: 'auto', display: 'flex', gap: 6, flexShrink: 0 }}>
-              {steps.map((_, i) => (
-                <div key={i} onClick={() => setActiveStep(i)} style={{ width: i === activeStep ? 20 : 6, height: 6, borderRadius: 3, background: i === activeStep ? '#4F46E5' : 'rgba(255,255,255,0.12)', transition: 'all 0.3s', cursor: 'pointer' }}/>
+            <div style={{ flex: 1 }}>
+              {links.map((l, i) => (
+                <motion.button key={l.id} className="lx-mobile-link" onClick={() => go(l.id)}
+                  initial={reduce ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5, ease: EASE, delay: 0.06 + i * 0.05 }}>
+                  {l.label}
+                </motion.button>
               ))}
             </div>
-          </div>
-        </SectionReveal>
-      </div>
-    </section>
-  )
-}
-
-/* ─── Feature Grid (8 cards, 4×2, premium hover) ────────────────── */
-function FeatureGrid() {
-  const features = [
-    { Icon: IDatabase, accent: '#4F46E5', title: 'AI BOE Analysis',         desc: 'Upload any invoice. Every line extracted, classified, and priced against the Zimbabwe Tariff Book.' },
-    { Icon: ICode,     accent: '#7C3AED', title: 'ASYCUDA XML Export',      desc: 'ZIMRA-ready XML generated instantly. All required declaration fields populated.' },
-    { Icon: IGlobe,    accent: '#0EA5E9', title: 'Offline Capability',       desc: 'BOE drafts and HS codes cached locally. Works without internet, syncs when back online.' },
-    { Icon: IShield,   accent: '#10B981', title: 'Zimbabwe HS Intelligence', desc: '549+ trained HS codes covering the full Tariff Book with automatic duty rate lookup.' },
-    { Icon: IBolt,     accent: '#F59E0B', title: 'Instant Compliance Flags', desc: 'CBCA and import licence flags per line — no manual cross-referencing of SI 35/2024.' },
-    { Icon: ICheck,    accent: '#EF4444', title: 'CBCA Validation',          desc: 'Every item gets CLEAR, CBCA, LICENCE, or PROHIBITED — automatically.' },
-    { Icon: IUsers,    accent: '#8B5CF6', title: 'Multi-user Accounts',      desc: 'Invite clearing agents and clerks. Manage roles, permissions, and access per company.' },
-    { Icon: IClock,    accent: '#64748B', title: 'Full Audit Trails',        desc: 'Every BOE action logged with timestamps. Complete history for compliance reviews.' },
-  ]
-  return (
-    <section style={{ background: '#F7F8FA', padding: 'clamp(72px,9vw,112px) 0' }}>
-      <div className="container" style={{ width: '100%', maxWidth: '1280px', margin: '0 auto', paddingLeft: 'clamp(20px,5vw,48px)', paddingRight: 'clamp(20px,5vw,48px)' }}>
-        <SectionReveal>
-          <div style={{ textAlign: 'center', marginBottom: 56 }}>
-            <div style={{ fontSize: 11, fontWeight: 700, color: '#4F46E5', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 14 }}>Everything Included</div>
-            <h2 style={{ fontSize: 'clamp(26px,3.8vw,48px)', fontWeight: 800, color: '#0F172A', letterSpacing: '-0.025em', lineHeight: 1.1 }}>
-              Built for clearing agents.<br/>Designed to clear faster.
-            </h2>
-          </div>
-        </SectionReveal>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(min(260px,100%),1fr))', border: '1px solid #E8EAED', borderRadius: 24, overflow: 'hidden' }}>
-          {features.map(({ Icon, accent, title, desc }, i) => (
-            <SectionReveal key={title} delay={i * 40}>
-              <div
-                style={{ padding: '30px 26px', background: '#FFFFFF', borderRight: '1px solid #E8EAED', borderBottom: '1px solid #E8EAED', transition: 'background 0.18s, transform 0.18s', height: '100%', cursor: 'default' }}
-                onMouseEnter={e => { e.currentTarget.style.background = '#FAFAFF' }}
-                onMouseLeave={e => { e.currentTarget.style.background = '#FFFFFF' }}
-              >
-                <div style={{ width: 44, height: 44, borderRadius: 12, background: `${accent}12`, border: `1px solid ${accent}22`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: accent, marginBottom: 16, transition: 'all 0.2s' }}>
-                  <Icon size={19}/>
-                </div>
-                <div style={{ fontSize: 14, fontWeight: 700, color: '#0F172A', marginBottom: 8, letterSpacing: '-0.01em', lineHeight: 1.3 }}>{title}</div>
-                <div style={{ fontSize: 13, color: '#64748B', lineHeight: 1.68 }}>{desc}</div>
-              </div>
-            </SectionReveal>
-          ))}
-        </div>
-      </div>
-    </section>
-  )
-}
-
-/* ─── Stats Section — dark gradient, animated counters ───────────── */
-function StatsSection() {
-  const stats = [
-    { value: 549,  suffix: '+',  label: 'HS Codes Trained',    desc: 'Full Zimbabwe Tariff Book coverage',    Icon: IDatabase, color: '#818CF8' },
-    { value: 27,   suffix: '',   label: 'Ports of Entry',       desc: 'Every Zimbabwe customs office',         Icon: IGlobe,    color: '#A78BFA' },
-    { value: 99,   suffix: '%',  label: 'First-pass Accuracy',  desc: 'ZIMRA XML submissions accepted',        Icon: ICheck,    color: '#C4B5FD' },
-    { value: 5,    suffix: 'min',label: 'Average BOE Time',     desc: 'From invoice upload to XML export',     Icon: IClock,    color: '#818CF8' },
-  ]
-  return (
-    <section style={{ background: 'linear-gradient(135deg,#06080F 0%,#130B2E 50%,#06080F 100%)', padding: 'clamp(72px,9vw,112px) 0', position: 'relative', overflow: 'hidden' }}>
-      <div style={{ position: 'absolute', inset: 0, backgroundImage: 'linear-gradient(rgba(255,255,255,0.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.018) 1px,transparent 1px)', backgroundSize: '52px 52px', pointerEvents: 'none' }}/>
-      <div style={{ position: 'absolute', top: '-30%', left: '50%', transform: 'translateX(-50%)', width: 900, height: 600, background: 'radial-gradient(ellipse,rgba(79,70,229,0.14) 0%,transparent 65%)', pointerEvents: 'none' }}/>
-      <div className="container" style={{ position: 'relative', zIndex: 1, width: '100%', maxWidth: '1280px', margin: '0 auto', paddingLeft: 'clamp(20px,5vw,48px)', paddingRight: 'clamp(20px,5vw,48px)' }}>
-        <SectionReveal>
-          <div style={{ textAlign: 'center', marginBottom: 60 }}>
-            <div style={{ fontSize: 11, fontWeight: 700, color: '#818CF8', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 14 }}>By The Numbers</div>
-            <h2 style={{ fontSize: 'clamp(28px,3.8vw,52px)', fontWeight: 800, color: '#FFFFFF', letterSpacing: '-0.025em', lineHeight: 1.1 }}>
-              Precision that clears faster.
-            </h2>
-          </div>
-        </SectionReveal>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(min(240px,100%),1fr))', gap: 16 }}>
-          {stats.map(({ value, suffix, label, desc, Icon, color }, i) => (
-            <SectionReveal key={label} delay={i * 80}>
-              <div
-                style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: 20, padding: '32px 26px', transition: 'border-color 0.2s, background 0.2s', height: '100%' }}
-                onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(79,70,229,0.3)'; e.currentTarget.style.background = 'rgba(79,70,229,0.07)' }}
-                onMouseLeave={e => { e.currentTarget.style.borderColor = 'rgba(255,255,255,0.07)'; e.currentTarget.style.background = 'rgba(255,255,255,0.04)' }}
-              >
-                <div style={{ width: 40, height: 40, borderRadius: 10, background: 'rgba(79,70,229,0.15)', border: '1px solid rgba(79,70,229,0.25)', display: 'flex', alignItems: 'center', justifyContent: 'center', color, marginBottom: 20 }}>
-                  <Icon size={17}/>
-                </div>
-                <div style={{ fontSize: 'clamp(32px,4vw,48px)', fontWeight: 800, color: '#FFFFFF', lineHeight: 1, letterSpacing: '-0.03em', marginBottom: 6 }}>
-                  <StatCounter value={value} suffix={suffix}/>
-                </div>
-                <div style={{ fontSize: 14, fontWeight: 700, color: 'rgba(255,255,255,0.85)', marginBottom: 6 }}>{label}</div>
-                <div style={{ fontSize: 12.5, color: 'rgba(255,255,255,0.35)', lineHeight: 1.55 }}>{desc}</div>
-              </div>
-            </SectionReveal>
-          ))}
-        </div>
-      </div>
-    </section>
-  )
-}
-
-/* ─── Compliance Panel — interactive status badges ────────────────── */
-function CompliancePanel() {
-  const [active, setActive] = useState(null)
-  const statuses = [
-    { id: 'CLEAR',      dot: '#10B981', bg: 'rgba(16,185,129,0.07)',  border: 'rgba(16,185,129,0.18)', hbg: 'rgba(16,185,129,0.13)', color: '#059669', title: 'Clear for Entry',        desc: 'All requirements met. No CBCA declaration, import licence, or additional permits required. Item may proceed to assessment.' },
-    { id: 'CBCA',       dot: '#F59E0B', bg: 'rgba(245,158,11,0.07)', border: 'rgba(245,158,11,0.18)', hbg: 'rgba(245,158,11,0.13)', color: '#B45309', title: 'CBCA Declaration',        desc: 'Cross Border Currency Act (SI 35/2024) required. Applies to consumer goods — cosmetics, electronics, clothing, food items.' },
-    { id: 'LICENCE',    dot: '#F97316', bg: 'rgba(249,115,22,0.07)', border: 'rgba(249,115,22,0.18)', hbg: 'rgba(249,115,22,0.13)', color: '#C2410C', title: 'Import Licence Only',     desc: 'Specific import licence required (SI 122/2017). No CBCA triggered. MCAZ for pharmaceuticals, OPC for batteries and detergents.' },
-    { id: 'PROHIBITED', dot: '#EF4444', bg: 'rgba(239,68,68,0.07)',  border: 'rgba(239,68,68,0.18)',  hbg: 'rgba(239,68,68,0.12)',  color: '#B91C1C', title: 'CBCA + Import Licence',   desc: 'Both CBCA declaration and import licence required. Applies to batteries, surface-active agents, and certain medical devices.' },
-  ]
-  return (
-    <section style={{ background: '#FFFFFF', padding: 'clamp(72px,9vw,112px) 0' }}>
-      <div className="container" style={{ width: '100%', maxWidth: '1280px', margin: '0 auto', paddingLeft: 'clamp(20px,5vw,48px)', paddingRight: 'clamp(20px,5vw,48px)' }}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'clamp(40px,6vw,96px)', alignItems: 'flex-start' }}>
-
-          {/* Left */}
-          <div style={{ flex: '1 1 320px', minWidth: 0 }}>
-            <SectionReveal>
-              <div style={{ fontSize: 11, fontWeight: 700, color: '#4F46E5', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 16 }}>Compliance Intelligence</div>
-              <h2 style={{ fontSize: 'clamp(26px,3.8vw,48px)', fontWeight: 800, color: '#0F172A', letterSpacing: '-0.025em', lineHeight: 1.1, marginBottom: 18 }}>
-                Every item checked.<br/>Every flag surfaced.
-              </h2>
-              <p style={{ fontSize: 16, color: '#64748B', lineHeight: 1.78, marginBottom: 32, maxWidth: 400 }}>
-                Lunarae applies SI 35/2024 CBCA and SI 122/2017 import licence rules per line item. No manual cross-referencing. No missed flags.
-              </p>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                {['CBCA (SI 35/2024)','Import Licences (SI 122/2017)','MCAZ Pharmaceutical licences','Battery import controls','Surface-active agent licences'].map(r => (
-                  <div key={r} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <span style={{ color: '#4F46E5', flexShrink: 0 }}><ICheck size={12}/></span>
-                    <span style={{ fontSize: 13.5, color: '#475569' }}>{r}</span>
-                  </div>
-                ))}
-              </div>
-            </SectionReveal>
-          </div>
-
-          {/* Right — interactive panel */}
-          <div style={{ flex: '1 1 340px', minWidth: 0 }}>
-            <SectionReveal delay={100}>
-              <div style={{ fontSize: 10, fontWeight: 700, color: '#94A3B8', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 14 }}>Hover to explore each status</div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                {statuses.map(({ id, dot, bg, border, hbg, color, title, desc }) => {
-                  const isActive = active === id
-                  return (
-                    <div
-                      key={id}
-                      style={{ background: isActive ? hbg : bg, border: `1px solid ${border}`, borderRadius: 14, padding: isActive ? '18px 20px' : '14px 18px', cursor: 'default', transition: 'all 0.25s ease' }}
-                      onMouseEnter={() => setActive(id)}
-                      onMouseLeave={() => setActive(null)}
-                    >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 9, flexWrap: 'wrap' }}>
-                        <div style={{ width: 8, height: 8, borderRadius: '50%', background: dot, boxShadow: isActive ? `0 0 10px ${dot}` : 'none', flexShrink: 0, transition: 'box-shadow 0.25s' }}/>
-                        <span style={{ fontSize: 10, fontWeight: 800, color, letterSpacing: '0.07em' }}>{id}</span>
-                        <span style={{ fontSize: 13, fontWeight: 700, color: '#0F172A', marginLeft: 4 }}>{title}</span>
-                      </div>
-                      {isActive && (
-                        <p style={{ fontSize: 13, color: '#475569', lineHeight: 1.65, marginTop: 10, marginLeft: 17 }}>{desc}</p>
-                      )}
-                    </div>
-                  )
-                })}
-              </div>
-              <div style={{ marginTop: 18, background: 'rgba(79,70,229,0.04)', border: '1px solid rgba(79,70,229,0.1)', borderRadius: 12, padding: '14px 16px', display: 'flex', alignItems: 'center', gap: 10 }}>
-                <div style={{ width: 28, height: 28, borderRadius: 7, background: 'rgba(79,70,229,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#4F46E5', flexShrink: 0 }}>
-                  <IBolt size={13}/>
-                </div>
-                <span style={{ fontSize: 12.5, color: '#475569', lineHeight: 1.5 }}>Lunarae assigns these statuses automatically — no manual lookup needed.</span>
-              </div>
-            </SectionReveal>
-          </div>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-/* ─── Zimbabwe Map ───────────────────────────────────────────────── */
-function CoverageSection() {
-  const [hovered, setHovered] = useState(null)
-  const ports = [
-    { code: 'ZWKZ', name: 'Kazungula',     type: 'Road · River', x: 38,  y: 68,  primary: false },
-    { code: 'ZWVF', name: 'Victoria Falls', type: 'Road · Air',  x: 64,  y: 55,  primary: true  },
-    { code: 'ZWKB', name: 'Kariba',         type: 'Lake Port',   x: 102, y: 98,  primary: false },
-    { code: 'ZWCH', name: 'Chirundu',       type: 'Road · Rail', x: 130, y: 55,  primary: true  },
-    { code: 'ZWNY', name: 'Nyamapanda',     type: 'Road',        x: 268, y: 50,  primary: false },
-    { code: 'ZWHA', name: 'Harare Airport', type: 'Air · Road',  x: 248, y: 128, primary: true  },
-    { code: 'ZWFB', name: 'Forbes / Mutare',type: 'Road · Rail', x: 382, y: 118, primary: true  },
-    { code: 'ZWBA', name: 'Bulawayo',       type: 'Road · Air',  x: 135, y: 205, primary: false },
-    { code: 'ZWPT', name: 'Plumtree',       type: 'Road',        x: 84,  y: 228, primary: false },
-    { code: 'ZWBB', name: 'Beitbridge',     type: 'Road · Rail', x: 208, y: 278, primary: true  },
-  ]
-  return (
-    <section style={{ background: '#060A14', padding: 'clamp(72px,9vw,112px) 0', overflow: 'hidden', position: 'relative' }}>
-      <div style={{ position: 'absolute', inset: 0, backgroundImage: 'linear-gradient(rgba(255,255,255,0.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.018) 1px,transparent 1px)', backgroundSize: '52px 52px', pointerEvents: 'none' }}/>
-      <div className="container" style={{ position: 'relative', zIndex: 1, width: '100%', maxWidth: '1280px', margin: '0 auto', paddingLeft: 'clamp(20px,5vw,48px)', paddingRight: 'clamp(20px,5vw,48px)' }}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'clamp(40px,6vw,96px)', alignItems: 'center' }}>
-
-          {/* Left */}
-          <div style={{ flex: '1 1 280px', minWidth: 0 }}>
-            <SectionReveal>
-              <div style={{ fontSize: 11, fontWeight: 700, color: '#818CF8', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 16 }}>National Coverage</div>
-              <h2 style={{ fontSize: 'clamp(28px,4vw,52px)', fontWeight: 800, color: '#FFFFFF', letterSpacing: '-0.025em', lineHeight: 1.1, marginBottom: 20 }}>
-                Every border.<br/>Every port.<br/>
-                <span style={{ background: 'linear-gradient(90deg,#818CF8,#C4B5FD)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>All Zimbabwe.</span>
-              </h2>
-              <p style={{ fontSize: 15, color: 'rgba(255,255,255,0.44)', lineHeight: 1.78, marginBottom: 36, maxWidth: 340 }}>
-                Road, air, rail, and river. From Beitbridge to Victoria Falls, Chirundu to Forbes — every port of entry supported.
-              </p>
-              <div style={{ display: 'flex', gap: 32, flexWrap: 'wrap' }}>
-                {[['27','Ports'],['4','Modes'],['549+','HS Codes']].map(([v, l]) => (
-                  <div key={l}>
-                    <div style={{ fontSize: 30, fontWeight: 800, color: '#FFFFFF', letterSpacing: '-0.03em', lineHeight: 1 }}>{v}</div>
-                    <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.35)', marginTop: 4, letterSpacing: '0.04em' }}>{l}</div>
-                  </div>
-                ))}
-              </div>
-              {hovered && (
-                <div style={{ marginTop: 28, background: 'rgba(79,70,229,0.1)', border: '1px solid rgba(79,70,229,0.25)', borderRadius: 12, padding: '14px 18px', transition: 'all 0.2s' }}>
-                  <div style={{ fontSize: 10, color: '#818CF8', letterSpacing: '0.07em', fontWeight: 700, textTransform: 'uppercase', marginBottom: 4 }}>{hovered.code}</div>
-                  <div style={{ fontSize: 16, fontWeight: 700, color: '#FFFFFF', marginBottom: 3 }}>{hovered.name}</div>
-                  <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.45)' }}>{hovered.type}</div>
-                </div>
-              )}
-            </SectionReveal>
-          </div>
-
-          {/* Right — SVG Map */}
-          <div style={{ flex: '1 1 380px', minWidth: 0 }}>
-            <SectionReveal delay={100}>
-              <svg viewBox="0 0 430 310" style={{ width: '100%', height: 'auto', display: 'block' }}>
-                <defs>
-                  <radialGradient id="mapGlow" cx="50%" cy="50%" r="50%">
-                    <stop offset="0%" stopColor="#4F46E5" stopOpacity="0.18"/>
-                    <stop offset="100%" stopColor="#4F46E5" stopOpacity="0"/>
-                  </radialGradient>
-                  <filter id="dotGlow" x="-100%" y="-100%" width="300%" height="300%">
-                    <feGaussianBlur in="SourceGraphic" stdDeviation="3" result="blur"/>
-                    <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-                  </filter>
-                </defs>
-                {/* Glow background */}
-                <ellipse cx="215" cy="160" rx="200" ry="145" fill="url(#mapGlow)"/>
-                {/* Zimbabwe outline — approximate polygon */}
-                <path
-                  d="M 32,60 L 58,24 L 118,10 L 188,22 L 256,12 L 316,34 L 386,80 L 406,124 L 390,178 L 362,220 L 316,268 L 252,290 L 190,280 L 136,256 L 82,232 L 44,190 L 18,140 L 16,90 Z"
-                  fill="rgba(79,70,229,0.07)"
-                  stroke="rgba(99,102,241,0.3)"
-                  strokeWidth="1.5"
-                  strokeLinejoin="round"
-                />
-                {/* Subtle grid over map */}
-                {[80,130,180,230,280].map(y => (
-                  <line key={`h${y}`} x1="0" y1={y} x2="430" y2={y} stroke="rgba(255,255,255,0.02)" strokeWidth="1"/>
-                ))}
-                {[80,130,180,230,280,330,380].map(x => (
-                  <line key={`v${x}`} x1={x} y1="0" x2={x} y2="310" stroke="rgba(255,255,255,0.02)" strokeWidth="1"/>
-                ))}
-                {/* Ports */}
-                {ports.map(({ code, name, type, x, y, primary }) => {
-                  const isHovered = hovered?.code === code
-                  return (
-                    <g key={code} style={{ cursor: 'pointer' }}
-                       onMouseEnter={() => setHovered({ code, name, type })}
-                       onMouseLeave={() => setHovered(null)}>
-                      {/* Outer pulse ring */}
-                      <circle cx={x} cy={y} r={primary ? 14 : 9} fill={isHovered ? 'rgba(129,140,248,0.2)' : (primary ? 'rgba(79,70,229,0.15)' : 'rgba(79,70,229,0.08)')} style={{ transition: 'all 0.2s' }}/>
-                      {/* Core dot */}
-                      <circle cx={x} cy={y} r={primary ? 5 : 3.5} fill={isHovered ? '#C4B5FD' : (primary ? '#818CF8' : '#4F46E5')} filter={primary ? 'url(#dotGlow)' : undefined} style={{ transition: 'all 0.2s' }}/>
-                      {/* Primary port labels */}
-                      {primary && (
-                        <text x={x} y={y - 18} textAnchor="middle" fill={isHovered ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.55)'} fontSize="9" fontWeight="600" fontFamily="Inter, sans-serif" style={{ transition: 'fill 0.2s' }}>
-                          {name}
-                        </text>
-                      )}
-                    </g>
-                  )
-                })}
-              </svg>
-            </SectionReveal>
-          </div>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-/* ─── Testimonials ───────────────────────────────────────────────── */
-function SocialProof() {
-  const [active, setActive] = useState(0)
-  const testimonials = [
-    { quote: 'We cut our BOE preparation time from 3 hours to under 20 minutes. The AI catches HS code errors that used to cost us penalty fees at Beitbridge.', name: 'Takudzwa M.', role: 'Senior Clearing Agent', company: 'Harare', initials: 'TM' },
-    { quote: 'The CBCA compliance flags are the best part. We no longer cross-reference SI 35/2024 manually for every shipment. Lunarae does it per line item.', name: 'Nomsa D.', role: 'Company Owner', company: 'Bulawayo', initials: 'ND' },
-    { quote: 'ASYCUDA XML export is accurate. First-time submissions to ZIMRA every time — zero rejections since we switched. The duty calculations are always correct.', name: 'Farai K.', role: 'Customs Clearing Manager', company: 'Beitbridge', initials: 'FK' },
-  ]
-
-  useEffect(() => {
-    const t = setInterval(() => setActive(a => (a + 1) % testimonials.length), 4500)
-    return () => clearInterval(t)
-  }, [])
-
-  return (
-    <section style={{ background: '#F7F8FA', padding: 'clamp(72px,9vw,112px) 0' }}>
-      <div className="container" style={{ width: '100%', maxWidth: '1280px', margin: '0 auto', paddingLeft: 'clamp(20px,5vw,48px)', paddingRight: 'clamp(20px,5vw,48px)' }}>
-        <SectionReveal>
-          <div style={{ textAlign: 'center', marginBottom: 56 }}>
-            <div style={{ fontSize: 11, fontWeight: 700, color: '#4F46E5', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 14 }}>Trusted By</div>
-            <h2 style={{ fontSize: 'clamp(26px,3.8vw,48px)', fontWeight: 800, color: '#0F172A', letterSpacing: '-0.025em', lineHeight: 1.1 }}>
-              Clearing agents across Zimbabwe
-            </h2>
-          </div>
-        </SectionReveal>
-
-        {/* Featured testimonial */}
-        <SectionReveal delay={80}>
-          <div style={{ background: '#FFFFFF', border: '1px solid #E8EAED', borderRadius: 24, padding: 'clamp(32px,5vw,52px)', marginBottom: 24, boxShadow: '0 4px 32px rgba(15,23,42,0.06)', position: 'relative', overflow: 'hidden' }}>
-            <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 3, background: 'linear-gradient(90deg,#4F46E5,#7C3AED)' }}/>
-            <div style={{ display: 'flex', gap: 4, marginBottom: 24 }}>
-              {[...Array(5)].map((_,j) => <IStar key={j}/>)}
+            <div style={{ display: 'grid', gap: 10, marginTop: 24 }}>
+              <button className="lx-btn lx-btn--primary lx-btn--block" onClick={() => onNavigate('register')}>Start free <Arrow /></button>
+              <button className="lx-btn lx-btn--ghost lx-btn--block" onClick={() => onNavigate('login')}>Sign in</button>
             </div>
-            <p style={{ fontSize: 'clamp(17px,2.2vw,22px)', color: '#0F172A', lineHeight: 1.65, fontStyle: 'italic', fontWeight: 400, marginBottom: 32, maxWidth: 760 }}>
-              "{testimonials[active].quote}"
-            </p>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
-              <div style={{ width: 48, height: 48, borderRadius: '50%', background: 'linear-gradient(135deg,#4F46E5,#7C3AED)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 15, fontWeight: 800, color: '#FFFFFF', flexShrink: 0 }}>
-                {testimonials[active].initials}
-              </div>
-              <div>
-                <div style={{ fontSize: 15, fontWeight: 700, color: '#0F172A' }}>{testimonials[active].name}</div>
-                <div style={{ fontSize: 13, color: '#64748B' }}>{testimonials[active].role} · {testimonials[active].company}</div>
-              </div>
-              <div style={{ marginLeft: 'auto', display: 'flex', gap: 8 }}>
-                {testimonials.map((_, i) => (
-                  <button key={i} onClick={() => setActive(i)}
-                    style={{ width: i === active ? 24 : 8, height: 8, borderRadius: 4, background: i === active ? 'linear-gradient(135deg,#4F46E5,#7C3AED)' : '#E8EAED', border: 'none', cursor: 'pointer', transition: 'all 0.3s', padding: 0 }}/>
-                ))}
-              </div>
-            </div>
-          </div>
-        </SectionReveal>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
+  )
+}
 
-        {/* Three mini cards */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(min(260px,100%),1fr))', gap: 16 }}>
-          {testimonials.map(({ quote, name, role, company, initials }, i) => (
-            <SectionReveal key={name} delay={i * 80 + 120}>
-              <div
-                style={{ padding: '24px', background: '#FFFFFF', border: i === active ? '1px solid rgba(79,70,229,0.3)' : '1px solid #E8EAED', borderRadius: 18, cursor: 'pointer', transition: 'border-color 0.2s, transform 0.2s, box-shadow 0.2s', display: 'flex', flexDirection: 'column', gap: 14, height: '100%' }}
-                onClick={() => setActive(i)}
-                onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-3px)'; e.currentTarget.style.boxShadow = '0 12px 40px rgba(15,23,42,0.08)' }}
-                onMouseLeave={e => { e.currentTarget.style.transform = 'translateY(0)';    e.currentTarget.style.boxShadow = 'none' }}
-              >
-                <div style={{ display: 'flex', gap: 3 }}>{[...Array(5)].map((_,j) => <IStar key={j}/>)}</div>
-                <p style={{ fontSize: 13.5, color: '#475569', lineHeight: 1.68, fontStyle: 'italic', flex: 1 }}>"{quote.substring(0, 90)}…"</p>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <div style={{ width: 36, height: 36, borderRadius: '50%', background: 'rgba(79,70,229,0.08)', border: '1px solid rgba(79,70,229,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 800, color: '#4F46E5', flexShrink: 0 }}>{initials}</div>
+/* ════════════════════════════════════════════════════════════════════════
+   Hero — ambient gradient, blur-reveal headline, floating product scenes
+   ═══════════════════════════════════════════════════════════════════════ */
+function HeroScene({ variant, view, side, children, mx, my, depth, delay, label }) {
+  const reduce = useReducedMotion()
+  const rotY = useTransform(mx, v => v * (side ? 7 : 4))
+  const rotX = useTransform(my, v => v * (side ? -6 : -3))
+  const x    = useTransform(mx, v => v * depth)
+  const uiX  = useTransform(mx, v => v * depth * 1.8)
+  const uiY  = useTransform(my, v => v * Math.abs(depth) * 1.4)
+  return (
+    <motion.div
+      className={`lx-scene ${side ? 'lx-scene--side' : 'lx-scene--center'}`}
+      style={reduce ? undefined : { rotateX: rotX, rotateY: rotY, x }}
+      initial={reduce ? false : { opacity: 0, y: 70, scale: 0.93, filter: 'blur(12px)' }}
+      animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+      transition={{ duration: 1.3, ease: EASE, delay }}
+      role="img" aria-label={label}
+    >
+      <Savanna variant={variant} view={view} />
+      <motion.div className="lx-scene-ui" style={reduce ? undefined : { x: uiX, y: uiY }}>
+        <motion.div
+          initial={reduce ? false : { opacity: 0, y: 24, scale: 0.94 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 1, ease: EASE, delay: delay + 0.45 }}
+        >
+          <div className={side ? 'lx-float-2' : 'lx-float'}>{children}</div>
+        </motion.div>
+      </motion.div>
+    </motion.div>
+  )
+}
+
+function Hero({ c, onNavigate, jump }) {
+  const reduce = useReducedMotion()
+  const fine = useFinePointer()
+  const ref = useRef(null)
+  const stageRef = useRef(null)
+  // Live hero: one shared tick walks the example invoice line by line while the
+  // panels are on screen (paused off-screen; disabled for reduced motion).
+  const [live] = useAutoCycle(4, 3400, stageRef, false)
+  const mxRaw = useMotionValue(0), myRaw = useMotionValue(0)
+  const mx = useSpring(mxRaw, { stiffness: 55, damping: 18, mass: 0.6 })
+  const my = useSpring(myRaw, { stiffness: 55, damping: 18, mass: 0.6 })
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
+  const yCenter = useTransform(scrollYProgress, [0, 1], [0, -70])
+  const ySides  = useTransform(scrollYProgress, [0, 1], [0, -20])
+  const copyOpacity = useTransform(scrollYProgress, [0, 0.55], [1, 0.25])
+
+  const onMove = e => {
+    if (!fine || reduce) return
+    const r = e.currentTarget.getBoundingClientRect()
+    mxRaw.set((e.clientX - r.left) / r.width - 0.5)
+    myRaw.set((e.clientY - r.top) / r.height - 0.5)
+  }
+  const onLeave = () => { mxRaw.set(0); myRaw.set(0) }
+
+  const eyebrow   = c?.eyebrow || 'Zimbabwe customs intelligence'
+  const lines     = (Array.isArray(c?.title_lines) && c.title_lines.length) ? c.title_lines : ['Customs clearing.']
+  const highlight = c?.title_highlight || 'Made intelligent.'
+  const subtitle  = c?.subtitle || 'Lunarae AI brings Zimbabwean customs intelligence, tariff classification and Bill of Entry preparation into one intelligent platform.'
+  const badges    = (Array.isArray(c?.badges) && c.badges.length) ? c.badges : ['5 free Bills of Entry a month', 'No credit card required', 'ASYCUDA World XML export']
+  const stats     = (Array.isArray(c?.stats) && c.stats.length) ? c.stats : [
+    { value: 6731, suffix: '', label: 'Tariff lines' },
+    { value: 97,   suffix: '', label: 'Tariff chapters' },
+    { value: 1411, suffix: '', label: 'CBCA-flagged lines' },
+    { value: 637,  suffix: '', label: 'Licence-controlled lines' },
+  ]
+
+  return (
+    <header ref={ref} className="lx-hero" onPointerMove={onMove} onPointerLeave={onLeave}>
+      <div className="lx-aurora" aria-hidden="true">
+        <div className="lx-blob lx-blob--1" /><div className="lx-blob lx-blob--2" />
+        <div className="lx-blob lx-blob--3" /><div className="lx-blob lx-blob--4" />
+        <div className="lx-grain" />
+      </div>
+
+      <div className="lx-container">
+        <motion.div className="lx-hero-copy" style={reduce ? undefined : { opacity: copyOpacity }}>
+          <motion.span className="lx-eyebrow"
+            initial={reduce ? false : { opacity: 0, y: 12, filter: 'blur(6px)' }}
+            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ duration: 0.8, ease: EASE, delay: 0.05 }}>
+            <span className="lx-eyebrow-dot" />{eyebrow}
+          </motion.span>
+
+          <BlurText as="h1" trigger="mount" delay={0.18} stagger={0.08} className="lx-display" id="lx-hero-title"
+            lines={[...lines.map(t => ({ text: t })), { text: highlight, className: 'lx-italic lx-accent' }]}
+          />
+
+          <motion.p className="lx-lead"
+            initial={reduce ? false : { opacity: 0, y: 16, filter: 'blur(6px)' }}
+            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ duration: 0.9, ease: EASE, delay: 0.62 }}>
+            {subtitle}
+          </motion.p>
+
+          <motion.div className="lx-hero-ctas"
+            initial={reduce ? false : { opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease: EASE, delay: 0.78 }}>
+            <button className="lx-btn lx-btn--primary" onClick={() => onNavigate('register')}>Start free <Arrow /></button>
+            <button className="lx-btn lx-btn--ghost" onClick={() => jump('platform')}>Explore the platform</button>
+          </motion.div>
+
+          <motion.div className="lx-hero-note"
+            initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1, delay: 1 }}>
+            {badges.map(b => <span key={b}><span style={{ color: 'var(--lx-green)' }}><Check s={12} /></span>{b}</span>)}
+          </motion.div>
+        </motion.div>
+
+        <div className="lx-hero-stage" ref={stageRef}>
+          <div className="lx-hero-row">
+            <motion.div style={reduce ? undefined : { y: ySides }}>
+              <HeroScene variant="dawn" view="0 140 820 460" side mx={mx} my={my} depth={-10} delay={0.55}
+                label="Illustration: invoice line items extracted by Lunarae AI">
+                <InvoiceWidget active={live} />
+              </HeroScene>
+            </motion.div>
+            <motion.div style={reduce ? undefined : { y: yCenter }}>
+              <HeroScene variant="day" view="360 70 1000 530" mx={mx} my={my} depth={6} delay={0.42}
+                label="Illustration: AI HS classification of a smartphone line as 8517.13.00">
+                <ClassifyWidget active={live} />
+              </HeroScene>
+            </motion.div>
+            <motion.div style={reduce ? undefined : { y: ySides }}>
+              <HeroScene variant="dusk" view="780 140 820 460" side mx={mx} my={my} depth={12} delay={0.68}
+                label="Illustration: duty and VAT estimate for the example invoice">
+                <DutyWidget active={live} />
+              </HeroScene>
+            </motion.div>
+          </div>
+        </div>
+
+        <Stagger className="lx-hero-stats" gap={0.08} delay={0.2}>
+          {stats.slice(0, 4).map(s => (
+            <StaggerItem key={s.label} className="lx-hero-stat">
+              <b><CountUp value={Number(s.value)} decimals={String(s.value).includes('.') ? 1 : 0} suffix={s.suffix || ''} /></b>
+              <span>{s.label}</span>
+            </StaggerItem>
+          ))}
+        </Stagger>
+      </div>
+    </header>
+  )
+}
+
+/* ── Trust marquee — the sources the knowledge base is built on ────────── */
+function SourcesMarquee() {
+  const items = ['Zimbabwe Customs Tariff — 6,731 lines', 'SI 35/2024 · CBCA', 'SI 122/2017 · Import licences', 'SI 59/2026 · Import & export licensing', 'SI 54/2024 · Second-hand vehicles', 'SI 50A/2025 · Surtax', 'RBZ exchange rates', 'ASYCUDA World XML']
+  const group = hidden => (
+    <div className="lx-marquee-group" aria-hidden={hidden || undefined}>
+      {items.map(t => <span key={t} className="lx-marquee-item"><i />{t}</span>)}
+    </div>
+  )
+  return (
+    <section aria-label="Sources referenced by the Lunarae knowledge base" style={{ padding: '6px 0 10px' }}>
+      <div className="lx-container">
+        <Reveal y={10} blur={4}>
+          <div style={{ textAlign: 'center', fontSize: 12.5, fontWeight: 650, color: 'var(--lx-muted)', marginBottom: 14, letterSpacing: '.02em' }}>Grounded in Zimbabwe’s tariff and statutory instruments</div>
+          <div className="lx-marquee"><div className="lx-marquee-track">{group(false)}{group(true)}</div></div>
+        </Reveal>
+      </div>
+    </section>
+  )
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   Platform — six capabilities, each with a live interface demonstration
+   ═══════════════════════════════════════════════════════════════════════ */
+function Platform() {
+  const cards = [
+    { span: 'lx-span-7', k: 'A · Invoice intelligence', t: 'Upload an invoice. Get its line items.', d: 'PDF, Word, CSV, XML or plain text. Descriptions, quantities and values are extracted into an editable grid.', Demo: UploadDemo },
+    { span: 'lx-span-5', k: 'B · AI HS classification', t: 'Tariff codes, suggested with confidence.', d: 'Candidate Harmonized System codes from the Zimbabwe Tariff Book. Low-confidence lines go to a reviewer.', Demo: ClassifyDemo },
+    { span: 'lx-span-5', k: 'C · Customs compliance', t: 'CBCA and licences, flagged per line.', d: 'Each line is checked for CBCA conditions and import-licence requirements, with the governing SI.', Demo: ComplianceDemo },
+    { span: 'lx-span-7', k: 'D · Customs calculations', t: 'Duties and VAT from verified rules.', d: 'Import duty from the tariff line, excise where it applies and VAT at 15.5%, calculated by the Lunarae customs engine at the RBZ rate.', Demo: CalcDemo },
+    { span: 'lx-span-7', k: 'E · Bill of Entry preparation', t: 'Every field visible before you submit.', d: 'Prepare and review the customs entry — office, declaration type, transport mode, items and totals.', Demo: BoeDemo },
+    { span: 'lx-span-5', k: 'F · ASYCUDA XML export', t: 'Export in the platform’s ASYCUDA format.', d: 'Generate the supported ASYCUDA World XML from reviewed or approved worksheets.', Demo: XmlDemo },
+  ]
+  return (
+    <section id="platform" className="lx-section" aria-labelledby="lx-platform-title">
+      <div className="lx-container">
+        <div className="lx-head">
+          <div>
+            <Reveal><span className="lx-eyebrow"><span className="lx-eyebrow-dot" />The platform</span></Reveal>
+            <BlurText id="lx-platform-title" className="lx-h2" lines={['From invoice to entry,', { text: 'in one considered flow.', className: 'lx-italic' }]} />
+          </div>
+          <Reveal delay={0.15}><p className="lx-lead">Six capabilities that already work together inside Lunarae AI — and every result stays reviewable by your team before anything leaves the platform.</p></Reveal>
+        </div>
+        <Stagger className="lx-bento" gap={0.09}>
+          {cards.map(({ span, k, t, d, Demo }) => (
+            <StaggerItem key={k} as="article" className={`lx-card ${span}`}>
+              <div className="lx-card-stage">
+                <Demo />
+              </div>
+              <div className="lx-card-body">
+                <div className="lx-card-kicker">{k}</div>
+                <h3 className="lx-card-title">{t}</h3>
+                <p className="lx-body">{d}</p>
+              </div>
+            </StaggerItem>
+          ))}
+        </Stagger>
+        <Reveal><p className="lx-fineprint" style={{ textAlign: 'left', marginTop: 14 }}>Interface illustrations use real HS codes, duty rates and compliance flags from the Lunarae knowledge base with example invoice values.</p></Reveal>
+      </div>
+    </section>
+  )
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   Zimbabwe customs intelligence — prism panel with the tariff chapter map
+   ═══════════════════════════════════════════════════════════════════════ */
+const CHAPTERS = Array.from({ length: 98 }, (_, i) => String(i + 1).padStart(2, '0')).filter(c => c !== '77')
+const CBCA_CH = new Set(['09','15','17','18','19','20','22','25','27','31','33','34','38','39','40','45','48','56','57','61','62','63','64','65','68','69','70','72','73','74','75','76','79','80','82','83','84','85','87','90','94','95','96'])
+const LIC_CH  = new Set(['01','02','04','07','11','17','19','25','27','28','30','31','39','40','44','48','49','60','61','62','63','64','69','72','73','76','83','84','85','86','94'])
+const DEFAULT_STATS = {
+  heading: 'Every chapter of the Tariff Book.',
+  items: [
+    { value: 6731, suffix: '', label: 'Tariff lines',                    desc: 'Across all 97 chapters of the Zimbabwe Customs Tariff' },
+    { value: 1411, suffix: '', label: 'Lines with CBCA conditions',      desc: 'Always, or above USD 1,000 — SI 35/2024' },
+    { value: 637,  suffix: '', label: 'Lines needing an import licence', desc: 'With the issuing authority, e.g. MCAZ' },
+    { value: 595,  suffix: '', label: 'Lines carrying excise',           desc: 'Excise flagged per tariff line' },
+  ],
+}
+
+function Intelligence({ c, onNavigate }) {
+  const reduce = useReducedMotion()
+  const [mode, setMode] = useState('cbca')
+  const set = mode === 'cbca' ? CBCA_CH : LIC_CH
+  const heading = c?.heading || DEFAULT_STATS.heading
+  const items = (Array.isArray(c?.items) && c.items.length) ? c.items : DEFAULT_STATS.items
+  const ofAt = heading.indexOf(' of ')
+  const headLines = ofAt > 0 ? [heading.slice(0, ofAt), { text: heading.slice(ofAt + 1), className: 'lx-italic' }] : [heading]
+  return (
+    <section id="intelligence" className="lx-section lx-section--tight" aria-labelledby="lx-intel-title">
+      <div className="lx-container">
+        <MaskReveal className="lx-prism" radius={40}>
+          <div className="lx-prism-inner">
+            <Reveal className="lx-split-card" y={40} blur={10} scale={0.98}>
+              <div className="lx-split-copy">
+                <span className="lx-eyebrow" style={{ background: 'var(--lx-mist)' }}><span className="lx-eyebrow-dot" />Zimbabwe customs intelligence</span>
+                <BlurText id="lx-intel-title" className="lx-h2" lines={headLines} />
+                <p className="lx-body" style={{ marginTop: 18, maxWidth: 400 }}>
+                  The Lunarae knowledge base holds the Zimbabwe Customs Tariff line by line — duty, VAT, excise, CBCA and licensing attributes, each referenced to the statutory instrument it comes from.
+                </p>
+                <button className="lx-btn lx-btn--primary" style={{ marginTop: 26 }} onClick={() => onNavigate('register')}>Explore the intelligence <Arrow /></button>
+              </div>
+              <div className="lx-split-panel">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
                   <div>
-                    <div style={{ fontSize: 13, fontWeight: 700, color: '#0F172A' }}>{name}</div>
-                    <div style={{ fontSize: 11, color: '#94A3B8' }}>{role} · {company}</div>
+                    <div style={{ fontWeight: 750, fontSize: 16, letterSpacing: '-0.01em' }}>Tariff chapter coverage</div>
+                    <div style={{ fontSize: 12.5, color: 'var(--lx-muted)', marginTop: 2 }}>Chapters 01–98 · highlighted where lines carry the selected requirement</div>
                   </div>
-                </div>
-              </div>
-            </SectionReveal>
-          ))}
-        </div>
-      </div>
-    </section>
-  )
-}
-
-/* ─── Pricing ────────────────────────────────────────────────────── */
-function PricingSection({ onNavigate, isGuest }) {
-  const plans = [
-    {
-      name: 'Starter', price: 'Free', period: '',
-      desc: 'For individual clearing agents getting started.',
-      features: ['5 BOEs per month','AI HS Classification','ASYCUDA XML Export','CBCA Compliance Flags','Email Support'],
-      cta: 'Start Free', ctaDest: isGuest ? 'register' : 'boe', dark: false,
-    },
-    {
-      name: 'Professional', price: 'USD 49', period: '/month',
-      desc: 'For active clearing agents and small agencies.',
-      features: ['Unlimited BOEs','Everything in Starter','Import Cost Simulator','BOE History & Audit Trail','Priority Support'],
-      cta: 'Start Free Trial', ctaDest: isGuest ? 'register' : 'checkout', dark: true,
-    },
-    {
-      name: 'Enterprise', price: 'Custom', period: '',
-      desc: 'For clearing houses and large freight forwarders.',
-      features: ['Everything in Professional','Multi-user Company Accounts','Team Role Management','Dedicated Onboarding','SLA & Custom Integration'],
-      cta: 'Contact Sales', ctaDest: isGuest ? 'register' : 'checkout', dark: false,
-    },
-  ]
-  return (
-    <section style={{ background: '#F7F8FA', padding: 'clamp(72px,9vw,112px) 0' }}>
-      <div className="container" style={{ width: '100%', maxWidth: '1280px', margin: '0 auto', paddingLeft: 'clamp(20px,5vw,48px)', paddingRight: 'clamp(20px,5vw,48px)' }}>
-        <SectionReveal>
-          <div style={{ textAlign: 'center', marginBottom: 56 }}>
-            <div style={{ fontSize: 11, fontWeight: 700, color: '#4F46E5', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 14 }}>Pricing</div>
-            <h2 style={{ fontSize: 'clamp(26px,3.8vw,48px)', fontWeight: 800, color: '#0F172A', letterSpacing: '-0.025em', lineHeight: 1.1, marginBottom: 12 }}>
-              Simple. Transparent. No surprises.
-            </h2>
-            <p style={{ fontSize: 15, color: '#64748B', maxWidth: 400, margin: '0 auto', lineHeight: 1.72 }}>
-              Start free. Scale as your business grows. No contracts.
-            </p>
-          </div>
-        </SectionReveal>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(min(280px,100%),1fr))', gap: 20, alignItems: 'stretch' }}>
-          {plans.map(({ name, price, period, desc, features, cta, ctaDest, dark }, i) => (
-            <SectionReveal key={name} delay={i * 80}>
-              <div
-                style={{
-                  padding: '36px 30px',
-                  background: dark ? 'linear-gradient(145deg,#4338CA,#7C3AED)' : '#FFFFFF',
-                  border: dark ? 'none' : '1px solid #E8EAED',
-                  borderRadius: 24, position: 'relative',
-                  transition: 'transform 0.22s, box-shadow 0.22s',
-                  boxShadow: dark ? '0 20px 60px rgba(79,70,229,0.3)' : 'none',
-                  height: '100%', display: 'flex', flexDirection: 'column',
-                }}
-                onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-5px)'; if(!dark) e.currentTarget.style.boxShadow = '0 20px 60px rgba(15,23,42,0.1)'; else e.currentTarget.style.boxShadow = '0 28px 80px rgba(79,70,229,0.42)' }}
-                onMouseLeave={e => { e.currentTarget.style.transform = 'translateY(0)'; if(!dark) e.currentTarget.style.boxShadow = 'none'; else e.currentTarget.style.boxShadow = '0 20px 60px rgba(79,70,229,0.3)' }}
-              >
-                {dark && (
-                  <>
-                    <div style={{ position: 'absolute', inset: 0, borderRadius: 24, backgroundImage: 'linear-gradient(rgba(255,255,255,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.04) 1px,transparent 1px)', backgroundSize: '36px 36px', pointerEvents: 'none' }}/>
-                    <div style={{ position: 'absolute', top: 16, right: 20, background: 'rgba(255,255,255,0.2)', borderRadius: 20, padding: '4px 12px', fontSize: 9, fontWeight: 800, color: '#FFFFFF', letterSpacing: '0.09em', textTransform: 'uppercase' }}>Most Popular</div>
-                  </>
-                )}
-                <div style={{ position: 'relative', zIndex: 1, flex: 1, display: 'flex', flexDirection: 'column' }}>
-                  <div style={{ fontSize: 11, fontWeight: 700, color: dark ? 'rgba(255,255,255,0.6)' : '#94A3B8', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 12 }}>{name}</div>
-                  <div style={{ display: 'flex', alignItems: 'baseline', gap: 4, marginBottom: 8 }}>
-                    <span style={{ fontSize: 42, fontWeight: 800, color: dark ? '#FFFFFF' : '#0F172A', letterSpacing: '-0.03em', lineHeight: 1 }}>{price}</span>
-                    {period && <span style={{ fontSize: 14, color: dark ? 'rgba(255,255,255,0.55)' : '#64748B' }}>{period}</span>}
-                  </div>
-                  <p style={{ fontSize: 13.5, color: dark ? 'rgba(255,255,255,0.6)' : '#64748B', lineHeight: 1.6, marginBottom: 26 }}>{desc}</p>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 11, marginBottom: 28, flex: 1 }}>
-                    {features.map(f => (
-                      <div key={f} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                        <span style={{ color: dark ? '#C4B5FD' : '#4F46E5', flexShrink: 0 }}><ICheck size={13}/></span>
-                        <span style={{ fontSize: 13.5, color: dark ? 'rgba(255,255,255,0.85)' : '#475569' }}>{f}</span>
-                      </div>
+                  <div role="group" aria-label="Highlight requirement" style={{ display: 'inline-flex', background: '#fff', borderRadius: 999, padding: 3, border: '1px solid var(--lx-line)' }}>
+                    {[['cbca', 'CBCA'], ['lic', 'Import licence']].map(([k, l]) => (
+                      <button key={k} aria-pressed={mode === k} onClick={() => setMode(k)}
+                        style={{ border: 0, borderRadius: 999, padding: '6px 12px', fontSize: 12, fontWeight: 700, cursor: 'pointer', background: mode === k ? 'var(--lx-ink)' : 'transparent', color: mode === k ? '#fff' : 'var(--lx-muted)', transition: 'all .25s' }}>{l}</button>
                     ))}
                   </div>
-                  <button
-                    onClick={() => onNavigate(ctaDest)}
-                    style={{ width: '100%', background: dark ? 'rgba(255,255,255,0.18)' : 'rgba(79,70,229,0.06)', border: dark ? '1px solid rgba(255,255,255,0.3)' : '1px solid rgba(79,70,229,0.18)', borderRadius: 12, padding: '14px', fontSize: 14, fontWeight: 700, color: dark ? '#FFFFFF' : '#4F46E5', cursor: 'pointer', transition: 'all 0.18s' }}
-                    onMouseEnter={e => { e.currentTarget.style.background = dark ? 'rgba(255,255,255,0.28)' : 'rgba(79,70,229,0.11)' }}
-                    onMouseLeave={e => { e.currentTarget.style.background = dark ? 'rgba(255,255,255,0.18)' : 'rgba(79,70,229,0.06)' }}
-                  >
-                    {cta} →
-                  </button>
+                </div>
+                <motion.div className="lx-chapters" style={{ marginTop: 18 }} aria-hidden="true"
+                  initial={reduce ? false : 'hidden'} whileInView="show" viewport={{ once: true, amount: 0.3 }}
+                  variants={{ hidden: {}, show: { transition: { staggerChildren: 0.006 } } }}>
+                  {CHAPTERS.map(ch => (
+                    <motion.div key={ch} className={`lx-ch${set.has(ch) ? (mode === 'cbca' ? ' is-hot' : ' is-mint') : ''}`}
+                      variants={{ hidden: { opacity: 0, scale: 0.6 }, show: { opacity: 1, scale: 1, transition: { duration: 0.4, ease: EASE } } }}
+                      title={`Chapter ${ch}`}>{ch}</motion.div>
+                  ))}
+                  <motion.div className="lx-ch is-total" variants={{ hidden: { opacity: 0, scale: 0.8 }, show: { opacity: 1, scale: 1, transition: { duration: 0.6, ease: EASE } } }}>
+                    <b><CountUp value={97} duration={1.4} /></b>chapters
+                  </motion.div>
+                </motion.div>
+                <div style={{ display: 'flex', gap: 16, marginTop: 14, fontSize: 12, color: 'var(--lx-muted)', flexWrap: 'wrap' }} aria-live="polite">
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><i style={{ width: 10, height: 10, borderRadius: 3, background: mode === 'cbca' ? '#E3DBFF' : '#D3F2E2' }} />{set.size} of 97 chapters have {mode === 'cbca' ? 'CBCA-flagged' : 'licence-controlled'} lines</span>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><i style={{ width: 10, height: 10, borderRadius: 3, background: '#fff', border: '1px solid var(--lx-line)' }} />Other chapters</span>
                 </div>
               </div>
-            </SectionReveal>
-          ))}
+            </Reveal>
+
+            <Stagger className="lx-stats" gap={0.1}>
+              {items.slice(0, 4).map(s => (
+                <StaggerItem key={s.label} className="lx-stat">
+                  <b><CountUp value={Number(s.value)} decimals={String(s.value).includes('.') ? 1 : 0} suffix={s.suffix || ''} /></b>
+                  <span>{s.label}</span>
+                  {s.desc && <small>{s.desc}</small>}
+                </StaggerItem>
+              ))}
+            </Stagger>
+            <p className="lx-fineprint">Lunarae AI is independent and is not affiliated with or endorsed by ZIMRA. Always confirm rates and requirements against current official publications.</p>
+          </div>
+        </MaskReveal>
+      </div>
+    </section>
+  )
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   Compliance — feature list + interactive status card
+   ═══════════════════════════════════════════════════════════════════════ */
+const STATUS_EXAMPLES = [
+  { id: 'CLEAR',          desc: 'Plastic buckets',           hs: '3924.10.10', duty: '40%',  line: 'No CBCA or import-licence requirement on this line.',  auth: 'Proceed to assessment',          variant: 'dawn' },
+  { id: 'CBCA',           desc: 'Smartphones',               hs: '8517.13.00', duty: '25%',  line: 'CBCA applies above USD 1,000 (SI 35/2024).',           auth: 'ZIMRA / SAZ (CBCA)',             variant: 'day' },
+  { id: 'LICENCE',        desc: 'Chronic-illness medicines', hs: '3004.90.10', duty: 'Free', line: 'Import licence required (SI 122/2017 s.16).',          auth: 'MCAZ',                           variant: 'dusk' },
+  { id: 'CBCA + LICENCE', desc: 'Lithium-ion batteries',     hs: '8507.60.00', duty: 'Free', line: 'Licence (SI 122/2017 s.19) and CBCA above USD 1,000.', auth: 'Ministry of Industry & Commerce', variant: 'day' },
+]
+
+function Compliance() {
+  const ref = useRef(null)
+  const [hover, setHover] = useState(false)
+  const [active, setActive] = useAutoCycle(STATUS_EXAMPLES.length, 3600, ref, hover)
+  const reduce = useReducedMotion()
+  const ex = STATUS_EXAMPLES[active]
+  const feats = [
+    { ico: Ico.shield, bg: '#EFEAFF', fg: 'var(--lx-violet)', t: 'CBCA conditions, per line', d: 'Lines that always need CBCA, and lines that need it above USD 1,000, are flagged with their SI 35/2024 reference.' },
+    { ico: Ico.doc,    bg: '#E3F6EC', fg: '#157A51',          t: 'Import-licence requirements', d: 'The licensing authority is shown per HS code — for example MCAZ for medicines, or the Ministry of Industry & Commerce for lithium batteries.' },
+    { ico: Ico.grid,   bg: '#FDF1D8', fg: '#8E5B10',          t: 'Four clear statuses', d: 'Every line resolves to CLEAR, CBCA, LICENCE or CBCA + LICENCE, so nothing is missed at review.' },
+  ]
+  return (
+    <section id="compliance" className="lx-section" aria-labelledby="lx-comp-title">
+      <div className="lx-container lx-twocol">
+        <div>
+          <Reveal><span className="lx-eyebrow"><span className="lx-eyebrow-dot" />Customs compliance</span></Reveal>
+          <BlurText id="lx-comp-title" className="lx-h2" lines={['Every line checked', { text: 'before it reaches the border.', className: 'lx-italic' }]} />
+          <Stagger className="lx-feature-list" gap={0.12}>
+            {feats.map(f => (
+              <StaggerItem key={f.t} className="lx-feature">
+                <h4><span className="lx-feature-ico" style={{ background: f.bg, color: f.fg }}>{f.ico}</span>{f.t}</h4>
+                <p>{f.d}</p>
+              </StaggerItem>
+            ))}
+          </Stagger>
         </div>
-      </div>
-    </section>
-  )
-}
 
-/* ─── CTA Section ────────────────────────────────────────────────── */
-function CTASection({ onNavigate, isGuest }) {
-  const wBtn = { background: 'rgba(255,255,255,0.14)', border: '1px solid rgba(255,255,255,0.45)', borderRadius: 12, padding: '16px 34px', fontSize: 16, fontWeight: 700, color: '#FFFFFF', cursor: 'pointer', transition: 'all 0.22s', display: 'inline-flex', alignItems: 'center', gap: 8 }
-  const gBtn = { background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.2)', borderRadius: 12, padding: '16px 34px', fontSize: 16, fontWeight: 600, color: 'rgba(255,255,255,0.85)', cursor: 'pointer', transition: 'all 0.22s', display: 'inline-flex', alignItems: 'center', gap: 8 }
-  return (
-    <section style={{ position: 'relative', padding: 'clamp(88px,12vw,140px) 0', overflow: 'hidden', background: 'linear-gradient(135deg,#4338CA 0%,#7C3AED 100%)' }}>
-      <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', background: 'radial-gradient(ellipse at 50% 60%,rgba(255,255,255,0.09) 0%,transparent 65%)' }}/>
-      <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', backgroundImage: 'linear-gradient(rgba(255,255,255,0.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.035) 1px,transparent 1px)', backgroundSize: '44px 44px' }}/>
-      <div className="container" style={{ textAlign: 'center', position: 'relative', zIndex: 1, width: '100%', maxWidth: '1280px', margin: '0 auto', paddingLeft: 'clamp(20px,5vw,48px)', paddingRight: 'clamp(20px,5vw,48px)' }}>
-        <SectionReveal>
-          <h2 style={{ fontSize: 'clamp(30px,5vw,68px)', fontWeight: 800, color: '#FFFFFF', letterSpacing: '-0.03em', lineHeight: 1.05, marginBottom: 20 }}>
-            Ready to clear<br/>
-            <span style={{ background: 'linear-gradient(90deg,#C4B5FD,#E0D9FF)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
-              customs faster?
-            </span>
-          </h2>
-          <p style={{ fontSize: 17, color: 'rgba(255,255,255,0.65)', maxWidth: 440, margin: '0 auto 48px', lineHeight: 1.75 }}>
-            {isGuest
-              ? 'Join clearing agents across Zimbabwe who prepare accurate Bills of Entry faster with fewer penalties.'
-              : 'Automate ZIMRA customs declarations. Generate your first BOE in under five minutes.'}
-          </p>
-          <div className="hero-cta-group" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 12 }}>
-            {isGuest ? (
-              <>
-                <button onClick={() => onNavigate('register')} style={wBtn}
-                  onMouseEnter={e => { e.currentTarget.style.background = 'rgba(255,255,255,0.24)'; e.currentTarget.style.transform = 'translateY(-2px)' }}
-                  onMouseLeave={e => { e.currentTarget.style.background = 'rgba(255,255,255,0.14)'; e.currentTarget.style.transform = 'translateY(0)' }}>
-                  Start Free Trial <IArrow/>
+        <Reveal y={40} blur={10} delay={0.1}>
+          <div ref={ref} className="lx-panel" onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
+            <div className="lx-status-tabs" role="tablist" aria-label="Compliance status examples">
+              {STATUS_EXAMPLES.map((s, i) => (
+                <button key={s.id} role="tab" aria-selected={active === i} aria-controls="lx-status-panel" className="lx-status-tab"
+                  onClick={() => setActive(i)} onFocus={() => setHover(true)} onBlur={() => setHover(false)}>
+                  {s.id === 'CBCA + LICENCE' ? 'BOTH' : s.id}
                 </button>
-                <button onClick={() => onNavigate('login')} style={gBtn}
-                  onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.12)'}
-                  onMouseLeave={e => e.currentTarget.style.background = 'rgba(255,255,255,0.06)'}>
-                  Sign In
-                </button>
-              </>
-            ) : (
-              <>
-                <button onClick={() => onNavigate('boe')} style={wBtn}
-                  onMouseEnter={e => { e.currentTarget.style.background = 'rgba(255,255,255,0.24)'; e.currentTarget.style.transform = 'translateY(-2px)' }}
-                  onMouseLeave={e => { e.currentTarget.style.background = 'rgba(255,255,255,0.14)'; e.currentTarget.style.transform = 'translateY(0)' }}>
-                  Generate BOE <IArrow/>
-                </button>
-                <button onClick={() => onNavigate('viewer')} style={gBtn}
-                  onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.12)'}
-                  onMouseLeave={e => e.currentTarget.style.background = 'rgba(255,255,255,0.06)'}>
-                  View SAD Form
-                </button>
-              </>
-            )}
-          </div>
-          <div style={{ marginTop: 40, fontSize: 12, color: 'rgba(255,255,255,0.38)', letterSpacing: '0.02em' }}>
-            No credit card required · ASYCUDA World compatible · SI 35/2024 compliant
-          </div>
-        </SectionReveal>
-      </div>
-    </section>
-  )
-}
-
-/* ─── Dark Footer ────────────────────────────────────────────────── */
-function DarkFooter({ onNavigate }) {
-  const go = (id) => { onNavigate(id); window.scrollTo(0, 0) }
-  const col = (label, id) => (
-    <button key={id} onClick={() => go(id)} style={{ background: 'none', border: 'none', padding: '0 0 10px', fontSize: 13, color: 'rgba(255,255,255,0.38)', cursor: 'pointer', transition: 'color 0.15s', fontFamily: 'inherit', display: 'block', textAlign: 'left' }}
-      onMouseEnter={e => e.currentTarget.style.color = 'rgba(255,255,255,0.72)'}
-      onMouseLeave={e => e.currentTarget.style.color = 'rgba(255,255,255,0.38)'}>
-      {label}
-    </button>
-  )
-  const hdr = (t) => <div style={{ fontSize: 10, fontWeight: 700, color: 'rgba(255,255,255,0.2)', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 16 }}>{t}</div>
-  return (
-    <footer style={{ background: '#06080F', borderTop: '1px solid rgba(255,255,255,0.06)', padding: 'clamp(48px,7vw,72px) 0 clamp(28px,4vw,40px)' }}>
-      <div className="container" style={{ width: '100%', maxWidth: '1280px', margin: '0 auto', paddingLeft: 'clamp(20px,5vw,48px)', paddingRight: 'clamp(20px,5vw,48px)' }}>
-        <div className="footer-top" style={{ display: 'flex', flexWrap: 'wrap', gap: '40px 60px' }}>
-          {/* Brand */}
-          <div style={{ maxWidth: 300, flexShrink: 0, minWidth: 0 }}>
-            <button onClick={() => go('home')} style={{ background: 'none', border: 'none', display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', padding: 0, marginBottom: 16 }}>
-              
-              {/* Updated Logo Wrapper with Image */}
-              <div style={{ 
-                width: 34, 
-                height: 34, 
-                borderRadius: 9, 
-                background: '#ffffff',
-                display: 'flex', 
-                alignItems: 'center', 
-                justifyContent: 'center', 
-                boxShadow: '0 0 20px rgba(0,0,0,0.05)',
-                overflow: 'hidden'
-              }}>
-                <img 
-                  src="/media/lunaraeai_logo.png" 
-                  alt="Lunarae AI Logo" 
-                  style={{ 
-                    width: '100%', 
-                    height: '100%', 
-                    objectFit: 'cover' 
-                  }} 
-                />
-              </div>
-
-              <span style={{ fontSize: 16, fontWeight: 700, color: '#FFFFFF', letterSpacing: '0.02em' }}>Lunarae</span>
-            </button>
-            <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.35)', lineHeight: 1.75, maxWidth: 260 }}>
-              Zimbabwe's AI-powered customs intelligence platform. Invoice to ASYCUDA XML in minutes.
-            </p>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7, marginTop: 20 }}>
-              {['SI 35/2024','SI 122/2017','ASYCUDA World'].map(b => (
-                <span key={b} style={{ background: 'rgba(79,70,229,0.12)', border: '1px solid rgba(79,70,229,0.22)', borderRadius: 6, padding: '3px 9px', fontSize: 9.5, fontWeight: 700, color: '#818CF8', letterSpacing: '0.04em' }}>{b}</span>
               ))}
             </div>
+            <div id="lx-status-panel" role="tabpanel">
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                <div className="lx-kv" style={{ background: '#fff' }}><small>Line item</small><strong style={{ fontSize: 15 }}>{ex.desc}</strong></div>
+                <div className="lx-kv" style={{ background: '#fff' }}><small>HS code · duty</small><strong style={{ fontSize: 14 }} className="lx-mono">{ex.hs} · {ex.duty}</strong></div>
+              </div>
+              <div className="lx-photo-tile" style={{ marginTop: 8 }} aria-live="polite">
+                <Savanna variant={ex.variant} view="300 120 1100 480" />
+                <AnimatePresence mode="wait">
+                  <motion.div key={ex.id}
+                    initial={reduce ? false : { opacity: 0, y: 10, filter: 'blur(8px)' }}
+                    animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                    exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8, filter: 'blur(8px)' }}
+                    transition={{ duration: 0.5, ease: EASE }}
+                    style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', height: '100%', minHeight: 114, gap: 14 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                      <span style={{ fontSize: 12, fontWeight: 700, opacity: 0.9 }}>Compliance status</span>
+                      <span className={`lx-pill ${STATUS_STYLE[ex.id]}`}>{ex.id}</span>
+                    </div>
+                    <div>
+                      <div className="lx-serif" style={{ fontSize: 'clamp(22px,2.4vw,30px)', lineHeight: 1.08 }}>{ex.line}</div>
+                      <div style={{ fontSize: 12, opacity: 0.85, marginTop: 6 }}>{ex.auth}</div>
+                    </div>
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+            </div>
+            <div className="lx-check"><i><Check s={11} /></i>Checked against the Lunarae knowledge base.</div>
           </div>
+        </Reveal>
+      </div>
+    </section>
+  )
+}
 
-          {/* Links */}
-          <div className="footer-links-row" style={{ display: 'flex', flexWrap: 'wrap', gap: '40px 60px' }}>
-            <div>
-              {hdr('Product')}
-              {col('BOE Generator','boe')}
-              {col('SAD Viewer','viewer')}
-              {col('Cost Simulator','simulator')}
-              {col('Customs Intel','customs')}
+/* ════════════════════════════════════════════════════════════════════════
+   Workflow — scroll-driven steps with a sticky, changing product visual
+   ═══════════════════════════════════════════════════════════════════════ */
+function DropDemo() {
+  return (
+    <div className="lx-ui" style={{ width: '100%', maxWidth: 360, padding: 16 }}>
+      <div style={{ border: '1.5px dashed #CFC7EA', borderRadius: 14, padding: '22px 14px', textAlign: 'center', background: '#FAF9FD' }}>
+        <div style={{ width: 40, height: 40, margin: '0 auto', borderRadius: 12, background: '#EFEAFF', color: 'var(--lx-violet)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+        </div>
+        <div style={{ fontWeight: 700, fontSize: 13, marginTop: 10 }}>Drop a supplier invoice</div>
+        <div style={{ fontSize: 11, color: 'var(--lx-muted)', marginTop: 3 }}>PDF · Word · CSV · XML · text</div>
+      </div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10, fontSize: 11.5 }}>
+        <span style={{ color: 'var(--lx-violet)' }}>{Icons.file}</span><b>supplier-invoice.pdf</b><span style={{ marginLeft: 'auto' }} className="lx-pill lx-pill--violet lx-pill--live">Uploading</span>
+      </div>
+    </div>
+  )
+}
+const STEPS = [
+  { t: 'Upload invoice',               d: 'Drop in the supplier invoice — PDF, Word, CSV, XML or text.',                                        V: DropDemo,       v: 'dawn' },
+  { t: 'Extract product line items',   d: 'Descriptions, quantities and values are parsed into an editable grid you can correct.',              V: UploadDemo,     v: 'day' },
+  { t: 'Review AI classification',     d: 'Suggested HS codes arrive with confidence scores; low-confidence lines are routed to a reviewer.',  V: ClassifyDemo,   v: 'dawn' },
+  { t: 'Check tariff & compliance',    d: 'Duty, VAT, excise, CBCA and import-licence requirements come straight from the knowledge base.',    V: ComplianceDemo, v: 'day' },
+  { t: 'Calculate import charges',     d: 'Import duty, excise where it applies and VAT at 15.5%, converted at the RBZ exchange rate.',                V: CalcDemo,       v: 'dusk' },
+  { t: 'Review the Bill of Entry',     d: 'Every field of the entry is visible and editable before anything is exported.',                     V: BoeDemo,        v: 'day' },
+  { t: 'Export supported ASYCUDA XML', d: 'Download the declaration in the platform’s supported ASYCUDA World XML format.',                     V: XmlDemo,        v: 'dusk' },
+]
+function Step({ i, step, active, setActive, mobile }) {
+  const ref = useRef(null)
+  const inView = useInView(ref, { margin: '-45% 0px -50% 0px' })
+  useEffect(() => { if (inView) setActive(i) }, [inView, i, setActive])
+  const V = step.V
+  return (
+    <div ref={ref} className={`lx-step${active === i ? ' is-active' : ''}`}>
+      <span className="lx-step-num" aria-hidden="true">{i + 1}</span>
+      <h3><span style={srOnly}>Step {i + 1}: </span>{step.t}</h3>
+      <p>{step.d}</p>
+      {mobile && <div className="lx-step-mobile-ui"><div className="lx-panel" style={{ display: 'flex', justifyContent: 'center' }}><V /></div></div>}
+    </div>
+  )
+}
+function Workflow() {
+  const reduce = useReducedMotion()
+  const mobile = useMedia('(max-width: 900px)')
+  const [active, setActive] = useState(0)
+  const listRef = useRef(null)
+  const { scrollYProgress } = useScroll({ target: listRef, offset: ['start 55%', 'end 55%'] })
+  const fill = useSpring(scrollYProgress, { stiffness: 120, damping: 24 })
+  const S = STEPS[active]
+  return (
+    <section id="workflow" className="lx-section" aria-labelledby="lx-flow-title" style={{ background: 'linear-gradient(180deg, var(--lx-ivory) 0%, #F5F2FF 50%, var(--lx-ivory) 100%)' }}>
+      <div className="lx-container">
+        <div className="lx-head" style={{ marginBottom: 'clamp(24px,4vw,48px)' }}>
+          <div>
+            <Reveal><span className="lx-eyebrow"><span className="lx-eyebrow-dot" />How it works</span></Reveal>
+            <BlurText id="lx-flow-title" className="lx-h2" lines={['Seven steps.', { text: 'One reviewed declaration.', className: 'lx-italic' }]} />
+          </div>
+          <Reveal delay={0.15}><p className="lx-lead">The workflow mirrors how clearing agents already work — the AI does the reading, looking up and arithmetic; you make the decisions.</p></Reveal>
+        </div>
+        <div className="lx-flow">
+          {!mobile && (
+            <div className="lx-flow-sticky">
+              <div className="lx-flow-visual">
+                <AnimatePresence initial={false}>
+                  <motion.div key={S.v} style={{ position: 'absolute', inset: 0 }}
+                    initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.9 }}>
+                    <Savanna variant={S.v} view="200 60 1200 540" />
+                  </motion.div>
+                </AnimatePresence>
+                <div className="lx-flow-visual-ui">
+                  <AnimatePresence mode="wait">
+                    <motion.div key={active} style={{ width: '100%', display: 'flex', justifyContent: 'center' }}
+                      initial={reduce ? false : { opacity: 0, y: 24, scale: 0.96, filter: 'blur(10px)' }}
+                      animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+                      exit={reduce ? { opacity: 0 } : { opacity: 0, y: -18, scale: 0.98, filter: 'blur(8px)' }}
+                      transition={{ duration: 0.55, ease: EASE }}>
+                      <div className="lx-float" style={{ width: '100%', display: 'flex', justifyContent: 'center' }}><S.V /></div>
+                    </motion.div>
+                  </AnimatePresence>
+                </div>
+                <div style={{ position: 'absolute', left: 18, top: 16, zIndex: 3 }}>
+                  <span className="lx-pill" style={{ background: 'rgba(255,255,255,.88)', color: 'var(--lx-ink)' }}>Step {active + 1} of 7</span>
+                </div>
+              </div>
             </div>
-            <div>
-              {hdr('Compliance')}
-              <div style={{ fontSize: 13, color: 'rgba(255,255,255,0.28)', lineHeight: 1.8, paddingBottom: 10 }}>SI 35/2024 CBCA</div>
-              <div style={{ fontSize: 13, color: 'rgba(255,255,255,0.28)', lineHeight: 1.8, paddingBottom: 10 }}>SI 122/2017 Licences</div>
-              <div style={{ fontSize: 13, color: 'rgba(255,255,255,0.28)', lineHeight: 1.8, paddingBottom: 10 }}>Zimbabwe Tariff Book</div>
-              <div style={{ fontSize: 13, color: 'rgba(255,255,255,0.28)', lineHeight: 1.8, paddingBottom: 10 }}>ZIMRA ASYCUDA World</div>
+          )}
+          <div ref={listRef} className="lx-steps">
+            <div className="lx-steps-rail" aria-hidden="true">
+              <motion.div className="lx-steps-fill" style={reduce ? undefined : { scaleY: fill }} />
             </div>
-            <div>
-              {hdr('Coverage')}
-              <div style={{ fontSize: 13, color: 'rgba(255,255,255,0.28)', lineHeight: 1.8, paddingBottom: 10 }}>549+ HS Codes</div>
-              <div style={{ fontSize: 13, color: 'rgba(255,255,255,0.28)', lineHeight: 1.8, paddingBottom: 10 }}>27 Ports of Entry</div>
-              <div style={{ fontSize: 13, color: 'rgba(255,255,255,0.28)', lineHeight: 1.8, paddingBottom: 10 }}>Road · Air · Rail · Sea</div>
-              <div style={{ fontSize: 13, color: 'rgba(255,255,255,0.28)', lineHeight: 1.8, paddingBottom: 10 }}>All Zimbabwe Borders</div>
-            </div>
+            {STEPS.map((s, i) => <Step key={s.t} i={i} step={s} active={active} setActive={setActive} mobile={mobile} />)}
           </div>
         </div>
+      </div>
+    </section>
+  )
+}
 
-        <div style={{ borderTop: '1px solid rgba(255,255,255,0.06)', marginTop: 40, paddingTop: 24, display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
-          <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.2)' }}>© 2026 Lunarae — Zimbabwe Customs Intelligence Platform</div>
-          <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.18)', lineHeight: 1.6, textAlign: 'right' }}>
-            For use by licensed clearing agents · Not affiliated with or endorsed by ZIMRA
+/* ════════════════════════════════════════════════════════════════════════
+   Built for Zimbabwe — authentic border imagery + ports of entry
+   ═══════════════════════════════════════════════════════════════════════ */
+const PORTS = [
+  { code: 'ZWBB', name: 'Beitbridge' },
+  { code: 'ZWCH', name: 'Chirundu' },
+  { code: 'ZWPL', name: 'Plumtree' },
+  { code: 'ZWMT', name: 'Forbes / Mutare' },
+  { code: 'ZWVF', name: 'Victoria Falls' },
+  { code: 'ZWHA', name: 'Harare Airport' },
+]
+function Zimbabwe() {
+  const ref = useRef(null)
+  const reduce = useReducedMotion()
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
+  const y = useTransform(scrollYProgress, [0, 1], ['-7%', '7%'])
+  return (
+    <section id="zimbabwe" className="lx-section" aria-labelledby="lx-zw-title">
+      <div className="lx-container">
+        <div className="lx-head">
+          <div>
+            <Reveal><span className="lx-eyebrow"><span className="lx-eyebrow-dot" />Built for Zimbabwe</span></Reveal>
+            <BlurText id="lx-zw-title" className="lx-h2" lines={['Made for the borders', { text: 'you clear every day.', className: 'lx-italic' }]} />
           </div>
+          <Reveal delay={0.15}><p className="lx-lead">Port-of-entry offices, USD and ZiG totals at the RBZ rate, and Zimbabwe-specific rules — shaped around how local clearing agents actually work.</p></Reveal>
+        </div>
+
+        <div ref={ref}>
+          <MaskReveal className="lx-pano" radius={36}>
+            <motion.img src="/media/landing/beitbridge-aerial.webp" alt="Aerial view of the Beitbridge border post at night, with freight trucks queued at the processing terminals"
+              width="1067" height="722" loading="lazy" decoding="async" style={reduce ? undefined : { y }} />
+            <div className="lx-pano-cap"><b>Beitbridge Border Post</b><span>Zimbabwe’s busiest road gateway to the south</span></div>
+          </MaskReveal>
+        </div>
+
+        <Stagger className="lx-ports" gap={0.06}>
+          {PORTS.map(p => (
+            <StaggerItem key={p.code} className="lx-port">
+              <small>{p.code}</small>
+              <b>{p.name}</b>
+            </StaggerItem>
+          ))}
+        </Stagger>
+        <Stagger className="lx-local" gap={0.08}>
+          {[
+            ['Office codes on every entry', 'The selected port of entry carries its customs office code into the Bill of Entry and XML.'],
+            ['USD and ZiG at the RBZ rate', 'Totals are converted at the Reserve Bank of Zimbabwe exchange rate captured for the entry.'],
+            ['Local rules, referenced', 'CBCA, import licensing, surtax and second-hand vehicle rules are linked to their statutory instruments.'],
+          ].map(([t, d]) => <StaggerItem key={t}><h4>{t}</h4><p>{d}</p></StaggerItem>)}
+        </Stagger>
+      </div>
+    </section>
+  )
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   Teams & roadmap — what is live now vs. coming soon (honest status)
+   ═══════════════════════════════════════════════════════════════════════ */
+function Teams() {
+  const now = [
+    { ico: Ico.users, bg: '#EFEAFF', fg: 'var(--lx-violet)', t: 'Team accounts & roles', d: 'Invite clearing agents and clerks to your company, and manage their roles and access.' },
+    { ico: Ico.log,   bg: '#E3F6EC', fg: '#157A51',          t: 'Audit trail',           d: 'Key actions on Bills of Entry and worksheets are logged with who did what, and when.' },
+    { ico: Ico.calc,  bg: '#FDF1D8', fg: '#8E5B10',          t: 'Import cost simulator', d: 'Estimate landed cost before goods ship, using the same tariff data.' },
+    { ico: Ico.fx,    bg: '#E2F1FF', fg: '#1F5FBF',          t: 'RBZ exchange rates',    d: 'Reserve Bank of Zimbabwe rates are synced so conversions use the official rate.' },
+  ]
+  const soon = [
+    { ico: Ico.chat,  t: 'WhatsApp Business assistant', d: 'Organisation-specific WhatsApp notifications and queries.' },
+    { ico: Ico.truck, t: 'Shipment tracking',           d: 'Follow consignments and share tracking links with clients.' },
+    { ico: Ico.plug,  t: 'ERP & API integrations',      d: 'Connect Lunarae AI to your accounting and freight systems.' },
+  ]
+  return (
+    <section id="teams" className="lx-section" aria-labelledby="lx-teams-title" style={{ paddingTop: 0 }}>
+      <div className="lx-container">
+        <div className="lx-head">
+          <div>
+            <Reveal><span className="lx-eyebrow"><span className="lx-eyebrow-dot" />For agencies</span></Reveal>
+            <BlurText id="lx-teams-title" className="lx-h2" lines={['Built for teams.', { text: 'Growing with you.', className: 'lx-italic' }]} />
+          </div>
+        </div>
+        <Reveal><div className="lx-subhead">Available now</div></Reveal>
+        <Stagger className="lx-grid-3" gap={0.07}>
+          {now.map(f => (
+            <StaggerItem key={f.t} className="lx-mini">
+              <span className="lx-mini-ico" style={{ background: f.bg, color: f.fg }}>{f.ico}</span>
+              <h4>{f.t}</h4><p>{f.d}</p>
+            </StaggerItem>
+          ))}
+        </Stagger>
+        <Reveal><div className="lx-subhead" style={{ marginTop: 34 }}>Coming soon</div></Reveal>
+        <Stagger className="lx-grid-3" gap={0.07}>
+          {soon.map(f => (
+            <StaggerItem key={f.t} className="lx-mini lx-mini--soon">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span className="lx-mini-ico" style={{ background: 'var(--lx-mist)', color: 'var(--lx-muted)' }}>{f.ico}</span>
+                <span className="lx-pill lx-pill--grey">Coming soon</span>
+              </div>
+              <h4>{f.t}</h4><p>{f.d}</p>
+            </StaggerItem>
+          ))}
+        </Stagger>
+      </div>
+    </section>
+  )
+}
+
+/* ── Testimonials (only verified, published items from the admin) ──────── */
+function Testimonials({ items }) {
+  const list = (Array.isArray(items) ? items : []).filter(t => t && t.quote)
+  const ref = useRef(null)
+  const [i, setI] = useAutoCycle(list.length, 6000, ref, false)
+  const reduce = useReducedMotion()
+  if (!list.length) return null
+  const t = list[i % list.length]
+  return (
+    <section className="lx-section" aria-label="What clearing agents say" style={{ paddingTop: 0 }}>
+      <div className="lx-container" ref={ref}>
+        <Reveal><span className="lx-eyebrow"><span className="lx-eyebrow-dot" />From clearing agents</span></Reveal>
+        <div style={{ minHeight: 220, marginTop: 26 }}>
+          <AnimatePresence mode="wait">
+            <motion.figure key={i} initial={reduce ? false : { opacity: 0, y: 14, filter: 'blur(8px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+              exit={reduce ? { opacity: 0 } : { opacity: 0, y: -10, filter: 'blur(8px)' }} transition={{ duration: 0.6, ease: EASE }} style={{ margin: 0 }}>
+              <blockquote className="lx-quote">“{t.quote}”</blockquote>
+              <figcaption style={{ marginTop: 22, fontSize: 14, color: 'var(--lx-muted)' }}><b style={{ color: 'var(--lx-ink)' }}>{t.name}</b>{t.role ? ` · ${t.role}` : ''}{t.company ? ` · ${t.company}` : ''}</figcaption>
+            </motion.figure>
+          </AnimatePresence>
+        </div>
+        {list.length > 1 && (
+          <div style={{ display: 'flex', gap: 8, marginTop: 18 }}>
+            {list.map((_, k) => (
+              <button key={k} aria-label={`Show testimonial ${k + 1}`} aria-current={k === i} onClick={() => setI(k)}
+                style={{ width: k === i ? 26 : 8, height: 8, borderRadius: 8, border: 0, padding: 0, cursor: 'pointer', background: k === i ? 'var(--lx-ink)' : 'var(--lx-line-2)', transition: 'all .3s' }} />
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  )
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   Pricing — plan data from admin content (prices from config/plans.js)
+   ═══════════════════════════════════════════════════════════════════════ */
+const PRICING_FALLBACK = {
+  heading: 'Simple. Transparent. No surprises.', subheading: 'Start free. Scale as your business grows. No contracts.',
+  plans: {
+    free:         { name: 'Free', price: 0, visible: true, highlight: false, desc: 'For individual clearing agents getting started.', features: ['5 BOEs per month', 'Up to 5 users', 'AI HS classification', 'ASYCUDA XML export', 'CBCA compliance flags'], cta: 'Start Free' },
+    starter:      { name: 'Starter', price: 49.99, visible: true, highlight: false, desc: 'For active clearing agents.', features: ['50 BOEs per month', 'Up to 10 users', 'Everything in Free', 'Import Cost Simulator', 'Email support'], cta: 'Choose Starter' },
+    professional: { name: 'Professional', price: 149, visible: true, highlight: true, desc: 'For busy agents and small agencies.', features: ['Unlimited BOEs', 'Up to 25 users', 'Everything in Starter', 'BOE history & audit trail', 'Priority support'], cta: 'Choose Professional' },
+    enterprise:   { name: 'Enterprise', price: 499, visible: true, highlight: false, desc: 'For clearing houses and freight forwarders.', features: ['Unlimited BOEs', 'Unlimited users', 'Team role management', 'Dedicated onboarding', 'Priority support'], cta: 'Choose Enterprise' },
+  },
+  custom: { visible: true, name: 'Enterprise Custom', price_label: 'Custom', desc: 'Tailored terms for large organisations and integrations.', features: ['Everything in Enterprise', 'Custom integrations (ERP / TMS)', 'Service-level agreement', 'Volume pricing'], cta: 'Contact Sales', contact_url: 'https://wa.me/263785236363' },
+}
+function Pricing({ c, onNavigate }) {
+  const pc = (c && c.plans) ? c : PRICING_FALLBACK
+  const names = { free: 'Free', starter: 'Starter', professional: 'Professional', enterprise: 'Enterprise' }
+  const plans = ['free', 'starter', 'professional', 'enterprise']
+    .map(k => ({ key: k, ...(pc.plans[k] || {}) }))
+    .filter(p => p.visible && p.price !== undefined && p.price !== null)
+    .map(p => ({ key: p.key, name: p.name || names[p.key], price: Number(p.price), desc: p.desc, features: p.features || [], cta: p.cta || 'Get started', hl: !!p.highlight }))
+  const custom = pc.custom && pc.custom.visible ? pc.custom : null
+  return (
+    <section id="pricing" className="lx-section" aria-labelledby="lx-price-title">
+      <div className="lx-container">
+        <div className="lx-head">
+          <div>
+            <Reveal><span className="lx-eyebrow"><span className="lx-eyebrow-dot" />Pricing</span></Reveal>
+            <BlurText id="lx-price-title" className="lx-h2" lines={[pc.heading || PRICING_FALLBACK.heading]} />
+          </div>
+          <Reveal delay={0.15}><p className="lx-lead">{pc.subheading || PRICING_FALLBACK.subheading} All prices in USD per month.</p></Reveal>
+        </div>
+        <Stagger className="lx-plans" gap={0.08}>
+          {plans.map(p => (
+            <StaggerItem key={p.key} as="article" className={`lx-plan${p.hl ? ' lx-plan--hl' : ''}`} aria-label={`${p.name} plan`}>
+              {p.hl && <span className="lx-plan-badge lx-pill" style={{ background: 'rgba(255,255,255,.16)', color: '#fff' }}>Most popular</span>}
+              <div className="lx-plan-name">{p.name}</div>
+              <div className="lx-plan-price">
+                <b>{p.price === 0 ? 'USD 0' : `$${p.price % 1 ? p.price.toFixed(2) : p.price}`}</b>
+                <span>{p.price === 0 ? 'forever' : '/month'}</span>
+              </div>
+              <p className="lx-plan-desc">{p.desc}</p>
+              <ul>{p.features.map(f => <li key={f}><Check />{f}</li>)}</ul>
+              <button className={`lx-btn ${p.key === 'free' && !p.hl ? 'lx-btn--primary' : 'lx-btn--ghost'} lx-btn--block`} onClick={() => onNavigate('register')}>
+                {p.cta} <Arrow s={13} />
+              </button>
+            </StaggerItem>
+          ))}
+          {custom && (
+            <StaggerItem as="article" className="lx-plan" aria-label={`${custom.name} plan`} style={{ background: 'transparent', borderStyle: 'dashed' }}>
+              <div className="lx-plan-name">{custom.name}</div>
+              <div className="lx-plan-price"><b>{custom.price_label || 'Custom'}</b></div>
+              <p className="lx-plan-desc">{custom.desc}</p>
+              <ul>{(custom.features || []).map(f => <li key={f}><Check />{f}</li>)}</ul>
+              <a className="lx-btn lx-btn--ghost lx-btn--block" href={custom.contact_url || 'https://wa.me/263785236363'} target="_blank" rel="noopener noreferrer">
+                {custom.cta || 'Contact Sales'} <Arrow s={13} />
+              </a>
+            </StaggerItem>
+          )}
+        </Stagger>
+        <Reveal><p className="lx-fineprint">No credit card is needed for the Free plan. Paid plans are billed in USD.</p></Reveal>
+      </div>
+    </section>
+  )
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   Final CTA + panoramic horizon + footer
+   ═══════════════════════════════════════════════════════════════════════ */
+function FinalCTA({ onNavigate }) {
+  const ref = useRef(null)
+  const reduce = useReducedMotion()
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end end'] })
+  const y = useTransform(scrollYProgress, [0, 1], ['8%', '-2%'])
+  const scale = useTransform(scrollYProgress, [0, 1], [1.12, 1])
+  return (
+    <section className="lx-section" aria-labelledby="lx-final-title" style={{ paddingBottom: 0 }}>
+      <div className="lx-container lx-final">
+        <BlurText id="lx-final-title" className="lx-h2" lines={['The future of customs', { text: 'is intelligent.', className: 'lx-italic lx-accent' }]} />
+        <Reveal delay={0.2}><p className="lx-lead">Free plan: 5 Bills of Entry a month, up to 5 users, AI HS classification and ASYCUDA XML export. No credit card.</p></Reveal>
+        <Reveal delay={0.3} style={{ marginTop: 30, display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
+          <button className="lx-btn lx-btn--primary" onClick={() => onNavigate('register')}>Start free with Lunarae AI <Arrow /></button>
+          <button className="lx-btn lx-btn--ghost" onClick={() => onNavigate('login')}>Sign in</button>
+        </Reveal>
+      </div>
+      <div className="lx-container" ref={ref}>
+        <MaskReveal className="lx-horizon" radius={36}>
+          <motion.div style={reduce ? undefined : { y, scale }}>
+            <Savanna variant="day" title="Illustrated Zimbabwean landscape with kopjes, baobabs and a freight road" />
+          </motion.div>
+        </MaskReveal>
+      </div>
+    </section>
+  )
+}
+
+function Footer({ onNavigate, jump, contact }) {
+  const ct = { ...FALLBACK_CONTACT }
+  for (const k of ['whatsapp', 'email', 'website']) if (contact && contact[k]) ct[k] = contact[k]
+  const wa = ct.whatsapp ? `https://wa.me/${String(ct.whatsapp).replace(/[^0-9]/g, '')}` : null
+  const site = ct.website ? String(ct.website).replace(/^https?:\/\//, '') : ''
+  return (
+    <footer className="lx-footer">
+      <div className="lx-container">
+        <div className="lx-footer-top">
+          <div style={{ maxWidth: 340 }}>
+            <span className="lx-brand"><img src="/media/landing/lunarae-mark-64.png" alt="" width="30" height="30" /><span>Lunarae<sup>AI</sup></span></span>
+            <p style={{ marginTop: 12, lineHeight: 1.6 }}>Zimbabwe customs intelligence — tariff classification, compliance checks and Bill of Entry preparation in one platform.</p>
+          </div>
+          <nav className="lx-footer-links" aria-label="Footer">
+            <button onClick={() => jump('platform')}>Platform</button>
+            <button onClick={() => jump('workflow')}>How it works</button>
+            <button onClick={() => jump('pricing')}>Pricing</button>
+            <button onClick={() => onNavigate('login')}>Sign in</button>
+            <button onClick={() => onNavigate('register')}>Start free</button>
+          </nav>
+          <address style={{ fontStyle: 'normal', display: 'grid', gap: 6 }}>
+            {site && <a href={`https://${site}`}>{site}</a>}
+            {wa && <a href={wa} target="_blank" rel="noopener noreferrer">WhatsApp {ct.whatsapp}</a>}
+            {ct.email && <a href={`mailto:${ct.email}`}>{ct.email}</a>}
+          </address>
+        </div>
+        <div className="lx-footer-bottom">
+          <span>© {new Date().getFullYear()} Lunarae AI. All rights reserved.</span>
+          <span>For use by clearing agents · Not affiliated with or endorsed by ZIMRA · <a href="/privacy" style={{ color: 'inherit', textDecoration: 'underline' }}>Privacy Policy</a></span>
         </div>
       </div>
     </footer>
   )
 }
 
-/* ─── Page Root ──────────────────────────────────────────────────── */
-export default function Landing({ onNavigate, page, isGuest = false }) {
+/* ════════════════════════════════════════════════════════════════════════
+   Page root
+   ═══════════════════════════════════════════════════════════════════════ */
+export default function Landing({ onNavigate }) {
+  const [content, setContent] = useState(null)
+  useEffect(() => {
+    let alive = true
+    fetch(`${API}/api/site-content`).then(r => (r.ok ? r.json() : null)).then(d => { if (alive && d) setContent(d) }).catch(() => {})
+    return () => { alive = false }
+  }, [])
+  const on = key => !content || !content.sections || content.sections[key] !== false
+  const jump = useJump()
+  const nav = onNavigate || (() => {})
+
+  const links = [
+    on('features')  && { id: 'platform',     label: 'Platform' },
+    on('stats')     && { id: 'intelligence', label: 'Intelligence' },
+    on('workflow')  && { id: 'workflow',     label: 'How it works' },
+    on('coverage')  && { id: 'zimbabwe',     label: 'Zimbabwe' },
+    on('pricing')   && { id: 'pricing',      label: 'Pricing' },
+  ].filter(Boolean)
+  const ann = content?.announcement?.enabled && content.announcement.text ? content.announcement : null
+
   return (
-    <div style={{ background: '#F7F8FA', minHeight: '100vh' }}>
-      <Nav page={page} onNavigate={onNavigate} />
-      <Hero           onNavigate={onNavigate} isGuest={isGuest} />
-      <TrustStrip />
-      <FeatureSplit   onNavigate={onNavigate} />
-      <WorkflowSection />
-      <FeatureGrid />
-      <StatsSection />
-      <CompliancePanel />
-      <CoverageSection />
-      <SocialProof />
-      <PricingSection onNavigate={onNavigate} isGuest={isGuest} />
-      <CTASection     onNavigate={onNavigate} isGuest={isGuest} />
-      <DarkFooter     onNavigate={onNavigate} />
-    </div>
+    <MotionConfig reducedMotion="user">
+      <div className="lx-root">
+        <a href="#lx-main" className="lx-skip">Skip to content</a>
+        <LandingNav links={links} onNavigate={nav} jump={jump} announcement={ann} />
+        <main id="lx-main">
+          <Hero c={content?.hero} onNavigate={nav} jump={jump} />
+          {on('trust_strip')  && <SourcesMarquee />}
+          {on('features')     && <Platform />}
+          {on('stats')        && <Intelligence c={content?.stats} onNavigate={nav} />}
+          {on('compliance')   && <Compliance />}
+          {on('workflow')     && <Workflow />}
+          {on('coverage')     && <Zimbabwe />}
+          {on('feature_grid') && <Teams />}
+          {on('testimonials') && <Testimonials items={content ? content.testimonials : []} />}
+          {on('pricing')      && <Pricing c={content?.pricing} onNavigate={nav} />}
+          {on('final_cta')    && <FinalCTA onNavigate={nav} />}
+        </main>
+        <Footer onNavigate={nav} jump={jump} contact={content?.contact} />
+      </div>
+    </MotionConfig>
   )
 }

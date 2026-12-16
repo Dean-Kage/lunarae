@@ -20,38 +20,64 @@ const C = {
 
 const STEPS = [
   {
-    key:      'company_created',
-    label:    'Create Company',
-    desc:     'Set up your company profile',
-    icon:     Building2,
-    action:   'company',
+    key:         'company_created',
+    label:       'Account Created',
+    desc:        'Your account is set up',
+    icon:        Building2,
+    action:      null,
+    actionLabel: null,
+  },
+  {
+    key:         'profile_completed',
+    label:       'Complete Profile',
+    desc:        'Add ZIMRA code, TIN number and address',
+    icon:        Building2,
+    action:      'company',
     actionLabel: 'Go to Company',
   },
   {
-    key:      'team_invited',
-    label:    'Invite Your Team',
-    desc:     'Add colleagues to collaborate',
-    icon:     Users,
-    action:   'users',
-    actionLabel: 'Invite Team',
-    optional: true,
+    key:         'first_invoice_uploaded',
+    label:       'Upload Invoice',
+    desc:        'Upload a commercial invoice for AI extraction',
+    icon:        FileText,
+    action:      'boe',
+    actionLabel: 'Open BOE',
+    optional:    true,
   },
   {
-    key:      'first_boe_generated',
-    label:    'Generate First BOE',
-    desc:     'Create your first Bill of Entry',
-    icon:     FileText,
-    action:   'boe',
+    key:         'ai_reviewed',
+    label:       'Review AI Extraction',
+    desc:        'Verify AI-extracted HS codes and rates',
+    icon:        FileText,
+    action:      'boe',
+    actionLabel: 'Open BOE Review',
+    optional:    true,
+  },
+  {
+    key:         'first_boe_generated',
+    label:       'Generate First BOE',
+    desc:        'Create your first Bill of Entry',
+    icon:        FileText,
+    action:      'boe',
     actionLabel: 'Open BOE Generator',
   },
   {
-    key:      'first_xml_downloaded',
-    label:    'Download XML Export',
-    desc:     'Export your BOE as ASYCUDA XML',
-    icon:     Download,
-    action:   'boe',
+    key:         'first_xml_downloaded',
+    label:       'Download ASYCUDA XML',
+    desc:        'Export your BOE as ASYCUDA XML',
+    icon:        Download,
+    action:      'boe',
     actionLabel: 'Go to BOE Generator',
-    optional: true,
+    optional:    true,
+  },
+  {
+    key:         'team_invited',
+    label:       'Invite Your Team',
+    desc:        'Add colleagues to collaborate',
+    icon:        Users,
+    action:      'users',
+    actionLabel: 'Invite Team',
+    optional:    true,
   },
 ]
 
@@ -164,8 +190,9 @@ export default function OnboardingWizard({ onNavigate }) {
 
   if (done) return null
 
+  const REQUIRED_KEYS = ['company_created', 'profile_completed', 'first_boe_generated']
   const allRequiredDone = status.steps
-    ?.filter(s => !s.optional)
+    ?.filter(s => REQUIRED_KEYS.includes(s.key))
     .every(s => s.done)
 
   return (

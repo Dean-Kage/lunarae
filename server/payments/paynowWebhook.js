@@ -4,104 +4,118 @@
  * paynowWebhook.js — Paynow result-URL callback processor
  *
  * Security model:
- *   1. Hash verification: SHA-512 of all non-hash POST values + integration key.
+ *   1. Hash verification over the raw POST body (Paynow "Validating Hash"):
+ *      values decoded once, concatenated in message order, + integration key,
+ *      SHA-512. Missing, malformed or tampered messages are rejected.
  *      In sandbox mode (no credentials set) the hash check is bypassed.
- *   2. Idempotency: already-completed or cancelled transactions are ignored.
- *   3. Replay prevention: only rows in status='processing' are updated.
- *   4. Reference lookup: searches by our own `reference` AND by paynowreference
- *      to handle both direct and webhook paths.
+ *   2. Exact reference lookup — our own LN-… reference, never LIKE.
+ *   3. The signed amount must match the stored amount.
+ *   4. A "paid" update is confirmed by an independent, hash-verified poll of
+ *      Paynow before the transaction is completed.
+ *   5. Idempotency: state changes only apply to rows still in 'processing'.
  */
 
 const db      = require('../db');
 const logger  = require('./paymentLogger');
 const paynow  = require('./providers/paynowProvider');
+const { normaliseStatus, amountsMatch } = require('./paynowProtocol');
 
 /**
- * Verify the Paynow HMAC hash included in the callback body.
- * Paynow computes: SHA512( concat(all field values except hash) + integrationKey )
+ * Verify the Paynow hash of a raw callback body.
+ * @param {string|Buffer} rawBody
  */
-function verifyHash(body) {
-  return paynow.verifyWebhook({ body }).valid;
+function verifyHash(rawBody) {
+  return paynow.verifyWebhook({ rawBody }).valid;
 }
 
 /**
  * Process a Paynow result-URL callback.
  *
- * Always returns an object — never throws — so the HTTP handler can always
- * respond 200 to Paynow regardless of internal errors.
- *
- * @param {object} body  The raw POST body from Paynow
+ * @param {string|Buffer} rawBody  The unparsed POST body from Paynow
  * @returns {Promise<{ accepted: boolean, action: string, id?: number }>}
+ *   accepted=false → the message was rejected (respond 4xx).
+ *   Throws only on unexpected internal errors (respond 5xx so Paynow retries).
  */
-async function processResult(body) {
-  await logger.info('webhook_received', { body });
-
-  // ── Security: hash check ──────────────────────────────────────────────
-  if (!verifyHash(body)) {
-    await logger.warn('webhook_invalid_hash', { body });
+async function processResult(rawBody) {
+  const { valid, fields, error } = paynow.verifyWebhook({ rawBody });
+  if (!valid) {
+    await logger.warn('webhook_invalid_hash', { error });
     return { accepted: false, action: 'invalid_hash' };
   }
 
-  const { reference, status, paynowreference } = body;
-  const ref = (paynowreference || reference || '').trim();
+  const { hash, ...logged } = fields;
+  await logger.info('webhook_received', logged);
 
+  const ref = String(fields.reference || '');
   if (!ref) {
-    await logger.warn('webhook_no_reference', { body });
-    return { accepted: true, action: 'no_reference' };
+    await logger.warn('webhook_no_reference', logged);
+    return { accepted: false, action: 'no_reference' };
   }
 
-  // ── Lookup ────────────────────────────────────────────────────────────
+  // ── Lookup (exact) ────────────────────────────────────────────────────
   const [rows] = await db.query(
-    `SELECT * FROM paynow_transactions
-     WHERE reference = ? OR gateway_reference LIKE ?
-     LIMIT 1`,
-    [ref, `%${ref}%`]
-  ).catch(() => [[]]); // DB failure ⟶ accept without processing
-
+    `SELECT * FROM paynow_transactions WHERE reference = ? LIMIT 1`,
+    [ref]
+  );
   if (!rows.length) {
-    await logger.warn('webhook_transaction_not_found', { ref, status });
+    await logger.warn('webhook_transaction_not_found', { ref, status: fields.status });
     return { accepted: true, action: 'not_found' };
   }
-
   const txn = rows[0];
 
+  if (!amountsMatch(fields.amount, txn.amount)) {
+    await logger.error('webhook_amount_mismatch', { id: txn.id, ref, amount: fields.amount });
+    return { accepted: false, action: 'amount_mismatch', id: txn.id };
+  }
+
   // ── Idempotency ───────────────────────────────────────────────────────
-  if (txn.status === 'completed' || txn.status === 'cancelled') {
+  if (txn.status !== 'processing') {
     return { accepted: true, action: 'already_processed', id: txn.id };
   }
 
-  const s = String(status || '').toLowerCase();
+  const outcome = normaliseStatus(fields.status);
 
-  // ── Mark completed ────────────────────────────────────────────────────
-  if (s === 'paid' || s === 'awaiting delivery') {
-    await db.query(
+  // ── Paid → confirm independently with Paynow, then complete once ──────
+  if (outcome === 'paid') {
+    const poll = await paynow.pollStatus({ pollUrl: txn.poll_url });
+    if (poll.status !== 'paid' || !poll.verified
+        || poll.reference !== txn.reference || !amountsMatch(poll.amount, txn.amount)) {
+      await logger.warn('webhook_paid_unconfirmed', {
+        id: txn.id, ref, poll_status: poll.status, poll_reason: poll.reason,
+      });
+      return { accepted: true, action: 'unconfirmed', id: txn.id };
+    }
+
+    const [upd] = await db.query(
       `UPDATE paynow_transactions
        SET status = 'completed',
            gateway_reference = COALESCE(?, gateway_reference),
            updated_at = NOW()
-       WHERE id = ?`,
-      [paynowreference || null, txn.id]
+       WHERE id = ? AND status = 'processing'`,
+      [fields.paynowreference || null, txn.id]
     );
+    if (!upd.affectedRows) return { accepted: true, action: 'already_processed', id: txn.id };
+
     await logger.info('payment_completed', {
       id: txn.id, ref, amount: txn.amount, email: txn.customer_email,
     });
     return { accepted: true, action: 'completed', id: txn.id };
   }
 
-  // ── Mark cancelled / failed ───────────────────────────────────────────
-  if (s === 'cancelled' || s === 'disputed' || s === 'failed') {
-    await db.query(
+  // ── Terminal failure (signed by Paynow) ───────────────────────────────
+  if (outcome === 'failed') {
+    const [upd] = await db.query(
       `UPDATE paynow_transactions
        SET status = 'cancelled', updated_at = NOW()
-       WHERE id = ?`,
+       WHERE id = ? AND status = 'processing'`,
       [txn.id]
     );
-    await logger.warn('payment_cancelled', { id: txn.id, ref, paynow_status: status });
+    if (upd.affectedRows) await logger.warn('payment_cancelled', { id: txn.id, ref, paynow_status: fields.status });
     return { accepted: true, action: 'cancelled', id: txn.id };
   }
 
-  // ── Status not actionable (e.g. "Awaiting Payment") ──────────────────
-  return { accepted: true, action: 'no_change', paynow_status: status };
+  // ── Status not actionable (e.g. "Created", "Sent") ────────────────────
+  return { accepted: true, action: 'no_change', paynow_status: fields.status };
 }
 
 module.exports = { processResult, verifyHash };

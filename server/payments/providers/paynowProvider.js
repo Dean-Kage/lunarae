@@ -1,8 +1,8 @@
 'use strict';
 
-const crypto = require('crypto');
 const axios  = require('axios');
 const BasePaymentProvider = require('./baseProvider');
+const protocol = require('../paynowProtocol');
 
 const INTEGRATION_ID  = process.env.PAYNOW_INTEGRATION_ID;
 const INTEGRATION_KEY = process.env.PAYNOW_INTEGRATION_KEY;
@@ -12,7 +12,6 @@ const INITIATE_FIELD_ORDER = [
   'id', 'reference', 'amount', 'additionalinfo', 'returnurl', 'resulturl',
   'authemail', 'authname', 'authphone', 'status',
 ];
-const STATUS_UPDATE_FIELD_ORDER = ['reference', 'amount', 'paynowreference', 'pollurl', 'status'];
 
 // In-memory sandbox state: invoice_reference → { createdAt, amount, paid }
 const _state = new Map();
@@ -25,9 +24,15 @@ class PaynowProvider extends BasePaymentProvider {
     return !INTEGRATION_ID || process.env.PAYNOW_SANDBOX !== 'false';
   }
 
+  // Sandbox payments can be confirmed via an unauthenticated mock route, so
+  // they must never run in production.
+  get sandboxBlocked() {
+    return this.sandboxMode && process.env.NODE_ENV === 'production'
+      && process.env.PAYNOW_ALLOW_MOCK !== 'true';
+  }
+
   _hash(orderedValues) {
-    const str = orderedValues.join('') + (INTEGRATION_KEY || 'sandbox-key');
-    return crypto.createHash('sha512').update(str).digest('hex').toUpperCase();
+    return protocol.computeHash(orderedValues, INTEGRATION_KEY || 'sandbox-key');
   }
 
   _hashFields(fields, order) {
@@ -36,14 +41,10 @@ class PaynowProvider extends BasePaymentProvider {
       .map((field) => String(fields[field] ?? '')));
   }
 
+  // Returns the decoded fields (lowercased keys), or {} for a malformed message.
   _parse(text) {
-    const map = {};
-    String(text).split('&').forEach(pair => {
-      const eq = pair.indexOf('=');
-      if (eq < 0) return;
-      map[decodeURIComponent(pair.slice(0, eq))] = decodeURIComponent(pair.slice(eq + 1));
-    });
-    return map;
+    const parsed = protocol.parseMessage(text);
+    return parsed.ok ? parsed.fields : {};
   }
 
   async createPayment({ amount, reference, description, email, name, phone, returnUrl, resultUrl }) {
@@ -57,6 +58,10 @@ class PaynowProvider extends BasePaymentProvider {
       return { success: false, error: 'Missing or invalid customer email' };
     }
 
+    if (this.sandboxBlocked) {
+      console.error('[PaynowProvider] refusing sandbox payment in production', { reference });
+      return { success: false, error: 'Payments are temporarily unavailable — please contact support' };
+    }
     if (this.sandboxMode) return this._sandboxCreate({ amount: numericAmount, reference });
 
     const fields = {
@@ -116,53 +121,72 @@ class PaynowProvider extends BasePaymentProvider {
 
   verifyResponse(rawResponse) {
     if (this.sandboxMode) return true;
-    const pairs = String(rawResponse).split('&').map((pair) => {
-      const index = pair.indexOf('=');
-      return index < 0 ? null : [
-        decodeURIComponent(pair.slice(0, index)).toLowerCase(),
-        decodeURIComponent(pair.slice(index + 1)),
-      ];
-    }).filter(Boolean);
-    const hash = pairs.find(([key]) => key === 'hash')?.[1];
-    if (!hash) return false;
-    return this._hash(pairs.filter(([key]) => key !== 'hash').map(([, value]) => value)) === String(hash).toUpperCase();
+    return protocol.parseAndVerify(rawResponse, INTEGRATION_KEY).valid;
   }
 
+  /**
+   * Ask Paynow for the authoritative status of a transaction.
+   * 'paid' / 'failed' are only returned for a hash-verified poll response;
+   * anything unverifiable is reported as 'pending' so callers never act on it.
+   *
+   * @returns {Promise<{ status: 'paid'|'failed'|'pending', verified: boolean,
+   *   reference?: string, amount?: string, paynowReference?: string, reason?: string }>}
+   */
   async pollStatus({ pollUrl, gatewayReference }) {
     const url = pollUrl || gatewayReference;
-    if (!url) return { status: 'pending' };
+    if (!url) return { status: 'pending', verified: false, reason: 'no_poll_url' };
     if (this.sandboxMode) return this._sandboxPoll(url);
+    if (!protocol.isPaynowUrl(url)) {
+      console.error('[PaynowProvider] refusing to poll non-Paynow URL');
+      return { status: 'pending', verified: false, reason: 'invalid_poll_url' };
+    }
 
+    let raw;
     try {
       const resp = await axios.post(url, '', {
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         timeout: 10000,
+        responseType: 'text',
+        transformResponse: [(d) => d],
       });
-      const data = this._parse(resp.data);
-      const s    = data.status?.toLowerCase();
+      raw = resp.data;
+    } catch {
+      return { status: 'pending', verified: false, reason: 'network_error' }; // still pending
+    }
 
-      if (s === 'paid' || s === 'awaiting delivery') {
-        return { status: 'paid', paynowReference: data.paynowreference };
-      }
-      if (s === 'cancelled' || s === 'disputed' || s === 'failed') {
-        return { status: 'failed', reason: data.status };
-      }
-    } catch { /* network failure = still pending */ }
-    return { status: 'pending' };
+    const result = protocol.parseAndVerify(raw, INTEGRATION_KEY);
+    if (!result.valid) {
+      console.error('[PaynowProvider] poll response failed verification', { error: result.error });
+      return { status: 'pending', verified: false, reason: result.error };
+    }
+    const f = result.fields;
+    return {
+      status:          protocol.normaliseStatus(f.status),
+      verified:        true,
+      reason:          f.status,
+      reference:       f.reference,
+      amount:          f.amount,
+      paynowReference: f.paynowreference,
+    };
   }
 
-  verifyWebhook({ body }) {
-    if (this.sandboxMode) return { valid: true }; // skip hash check in sandbox
-    const normalized = Object.fromEntries(
-      Object.entries(body || {}).map(([key, value]) => [key.toLowerCase(), value])
-    );
-    const hash = normalized.hash;
-    if (!hash || !INTEGRATION_KEY) return { valid: false };
-    if (STATUS_UPDATE_FIELD_ORDER.some((field) => !Object.prototype.hasOwnProperty.call(normalized, field))) {
-      return { valid: false };
+  /**
+   * Verify a result-URL status update.
+   * @param {{ rawBody: string|Buffer }} params  the unparsed POST body
+   * @returns {{ valid: boolean, fields?: object, error?: string }}
+   */
+  verifyWebhook({ rawBody } = {}) {
+    if (this.sandboxBlocked) return { valid: false, error: 'sandbox_blocked' };
+    if (typeof rawBody !== 'string' && !Buffer.isBuffer(rawBody)) {
+      return { valid: false, error: 'raw_body_required' };
     }
-    const computed = this._hash(STATUS_UPDATE_FIELD_ORDER.map((field) => String(normalized[field] ?? '')));
-    return { valid: computed === String(hash).toUpperCase() };
+    if (this.sandboxMode) {
+      // Sandbox status updates are not signed; still require a well-formed body.
+      const parsed = protocol.parseMessage(rawBody);
+      return parsed.ok ? { valid: true, fields: parsed.fields } : { valid: false, error: parsed.error };
+    }
+    if (!INTEGRATION_KEY) return { valid: false, error: 'no_integration_key' };
+    return protocol.parseAndVerify(rawBody, INTEGRATION_KEY);
   }
 
   // ── Sandbox helpers ─────────────────────────────────────────────────────────
@@ -182,14 +206,15 @@ class PaynowProvider extends BasePaymentProvider {
     const match = String(url).match(/mock-poll\/(.+?)(?:\?|$)/);
     const ref   = match ? match[1] : url;
     const entry = _state.get(ref);
-    if (!entry) return { status: 'pending' };
+    if (!entry) return { status: 'pending', verified: false };
     return entry.paid
-      ? { status: 'paid', paynowReference: `SANDBOX-${ref}` }
-      : { status: 'pending' };
+      ? { status: 'paid', verified: true, reference: ref, amount: Number(entry.amount).toFixed(2), paynowReference: `SANDBOX-${ref}` }
+      : { status: 'pending', verified: true };
   }
 
   /** Called by the mock-confirm route to simulate the user completing payment. */
   sandboxConfirm(reference) {
+    if (this.sandboxBlocked) return false;
     const entry = _state.get(reference);
     if (!entry) return false;
     entry.paid = true;

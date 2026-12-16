@@ -144,7 +144,7 @@ function buildReasons({
   // ── Surtax ─────────────────────────────────────────────────────────────────
   if (surtax.found) {
     if (surtax.surtaxApplicable) {
-      reasons.push(`Surtax: ${surtax.surtaxRate}% under ${surtax.si} — category: ${surtax.category}`);
+      reasons.push(`Surtax: ${surtax.surtaxRate}% — ${surtax.basis}`);
     } else {
       reasons.push(surtax.reason || 'Surtax: not applicable to this HS code');
     }
@@ -162,12 +162,12 @@ function buildReasons({
           ? `USD ${Number(fobForCheck).toLocaleString()}`
           : 'value provided';
         reasons.push(
-          `CBCA triggered: FOB ${fobStr} ≥ threshold USD ${Number(cbca.threshold || 1000).toLocaleString()} (${cbca.siReference})`
+          `CBCA triggered: FOB ${fobStr} > threshold USD ${Number(cbca.threshold || 1000).toLocaleString()} (${cbca.siReference})`
         );
       }
     } else if (cbca.cbcaIfAboveUsd1000) {
       reasons.push(
-        `CBCA: applicable if FOB value ≥ USD ${Number(cbca.threshold || 1000).toLocaleString()} — not triggered at current value`
+        `CBCA: applicable if FOB value > USD ${Number(cbca.threshold || 1000).toLocaleString()} — not triggered at current value`
       );
     } else {
       reasons.push('CBCA: not required for this HS code');
@@ -176,18 +176,31 @@ function buildReasons({
 
   // ── Licences ───────────────────────────────────────────────────────────────
   if (licences.found) {
-    if (licences.prohibited) {
+    const siProhibitions = licences.prohibitions || [];
+    if (licences.prohibited && !siProhibitions.length) {
       reasons.push(
         'PROHIBITED: importation of this commodity is prohibited under Zimbabwe customs law'
       );
-    } else if (licences.importLicenceRequired) {
-      const authority = licences.issuingAuthority || 'relevant authority';
-      const type      = licences.licenceType       || 'permit';
-      const si        = licences.siReference ? ` (${licences.siReference})` : '';
-      reasons.push(`Import licence required: ${type} from ${authority}${si}`);
-    } else {
-      reasons.push('Import licence: not required');
     }
+    siProhibitions.forEach(p => {
+      const label = p.status === 'prohibited' ? 'PROHIBITED' : p.status === 'prohibited_unless_permit' ? 'PROHIBITED unless permit' : 'Check';
+      reasons.push(`${label} (${p.basis}): ${p.detail}`);
+    });
+    if (!licences.prohibited) {
+      if (licences.importLicenceRequired) {
+        const authority = licences.issuingAuthority || 'relevant authority';
+        const type      = licences.licenceType       || 'permit';
+        const src       = licences.licenceSource ? ` (${licences.licenceSource}${licences.licencePage ? `, p.${licences.licencePage}` : ''})` : (licences.siReference ? ` (${licences.siReference})` : '');
+        reasons.push(`Import licence required: ${type} from ${authority}${src}`);
+      } else if (licences.importLicenceLikely) {
+        reasons.push(`Import licence likely: ${licences.notes}`);
+      } else {
+        reasons.push('Import licence: not required');
+      }
+    }
+    (licences.suspensions || []).forEach(s => {
+      reasons.push(`Possible duty suspension ${s.id} (${s.basis})${s.effective_rate_pct != null ? ` at ${s.effective_rate_pct}%` : ''} — not applied; requires: ${s.condition}`);
+    });
 
     if (licences.restricted && !licences.prohibited) {
       const detail = licences.notes || tariff.restrictionReason || 'see applicable regulations';
@@ -213,6 +226,68 @@ function buildReasons({
   }
 
   return reasons;
+}
+
+// ── Tariff + controls for one HS code ─────────────────────────────────────────
+/**
+ * Rates and controls for a specific HS code, evaluated fresh for this line's value.
+ * Used by evaluate() and by the hybrid classifier whenever the final code differs from
+ * the engine's suggestion (AI choice or cached decision), so code and rates always match.
+ */
+async function lookupRules(hsCode, { fobValue, cifValue, asOf, description, item, origin } = {}) {
+  const tariff   = hsCode ? lookupTariff(hsCode, { asOf }) : { found: false, hsCode: null };
+  const licences = hsCode ? lookupLicence(hsCode, { asOf, description, item }) : { found: false, hsCode: null };
+  const cbcaBase = hsCode ? lookupCbca(hsCode)    : { found: false, hsCode: null };
+  const surtax   = hsCode ? lookupSurtax(hsCode, { asOf, description, item, origin, excisable: !!(tariff.excise && tariff.excise.applicable) }) : { found: false, hsCode: null };
+  const validation = hsCode
+    ? validateHsCode(hsCode)
+    : {
+        valid:       false,
+        hsCode:      null,
+        description: null,
+        warnings:    ['No HS code could be determined — classification confidence too low or description insufficient'],
+        summary: {
+          dutyPresent: false, vatPresent: false, licenceRulesPresent: false,
+          cbcaRulesPresent: false, siReferencesPresent: false, prohibited: false, restricted: false,
+        },
+      };
+
+  // ── CBCA trigger (this line's value, never a cached one) ──────────────────
+  const fobForCheck   = fobValue ?? cifValue ?? null;
+  // SI 35/2024 s5: FOB value of MORE than US$1,000
+  const cbcaTriggered = !!(cbcaBase.cbcaAlways ||
+    (cbcaBase.cbcaIfAboveUsd1000 &&
+     fobForCheck != null          &&
+     fobForCheck > (cbcaBase.threshold || 1000)));
+  const cbca = { ...cbcaBase, triggered: cbcaTriggered };
+
+  // ── Phase 7H: DB-driven rule overrides (tariff/licence/cbca) ─────────────
+  if (hsCode) {
+    try {
+      const [dbTariff, dbLicRows, dbCbca] = await Promise.all([
+        queryTariffRuleDB(hsCode),
+        queryLicenceRulesDB(hsCode),
+        queryCbcaRuleDB(hsCode),
+      ]);
+      if (dbTariff) {
+        if (!tariff.duty) tariff.duty = {};
+        tariff.duty.general = Number(dbTariff.duty_rate);
+        tariff.duty.source = { rateSource: 'tariff_rules (admin override)', instrument: null, page: null, needsReview: false };
+        if (dbTariff.cbca_required)    cbca.triggered = true;
+        if (dbTariff.licence_required) licences.importLicenceRequired = true;
+        tariff._dbSource = true;
+      }
+      if (dbLicRows && dbLicRows.length > 0) {
+        licences.importLicenceRequired = true;
+        licences._dbLicences = dbLicRows;
+      }
+      if (dbCbca && dbCbca.cbca_required) {
+        cbca.triggered = true;
+        cbca._dbSource = true;
+      }
+    } catch { /* DB unavailable — use existing engine results */ }
+  }
+  return { tariff, licences, cbca, cbcaTriggered: cbca.triggered, surtax, validation, fobForCheck };
 }
 
 // ── Main evaluate function ────────────────────────────────────────────────────
@@ -297,57 +372,8 @@ async function evaluate({
   const confidence    = reviewResult.confidence || 0;
   const reviewRequired = confidence < 80;
 
-  // ── Steps 2–6: Synchronous engine lookups ─────────────────────────────────
-  const tariff   = hsCode ? lookupTariff(hsCode)  : { found: false, hsCode: null };
-  const licences = hsCode ? lookupLicence(hsCode) : { found: false, hsCode: null };
-  const cbcaBase = hsCode ? lookupCbca(hsCode)    : { found: false, hsCode: null };
-  const surtax   = hsCode ? lookupSurtax(hsCode)  : { found: false, hsCode: null };
-  const validation = hsCode
-    ? validateHsCode(hsCode)
-    : {
-        valid:       false,
-        hsCode:      null,
-        description: null,
-        warnings:    ['No HS code could be determined — classification confidence too low or description insufficient'],
-        summary: {
-          dutyPresent: false, vatPresent: false, licenceRulesPresent: false,
-          cbcaRulesPresent: false, siReferencesPresent: false, prohibited: false, restricted: false,
-        },
-      };
-
-  // ── CBCA trigger ──────────────────────────────────────────────────────────
-  const fobForCheck   = fobValue ?? cifValue ?? null;
-  const cbcaTriggered = cbcaBase.cbcaAlways ||
-    (cbcaBase.cbcaIfAboveUsd1000 &&
-     fobForCheck != null          &&
-     fobForCheck >= (cbcaBase.threshold || 1000));
-  const cbca = { ...cbcaBase, triggered: cbcaTriggered };
-
-  // ── Phase 7H: DB-driven rule overrides (tariff/licence/cbca) ─────────────
-  if (hsCode) {
-    try {
-      const [dbTariff, dbLicRows, dbCbca] = await Promise.all([
-        queryTariffRuleDB(hsCode),
-        queryLicenceRulesDB(hsCode),
-        queryCbcaRuleDB(hsCode),
-      ]);
-      if (dbTariff) {
-        if (!tariff.duty) tariff.duty = {};
-        tariff.duty.general = Number(dbTariff.duty_rate);
-        if (dbTariff.cbca_required)    cbca.triggered = true;
-        if (dbTariff.licence_required) licences.importLicenceRequired = true;
-        tariff._dbSource = true;
-      }
-      if (dbLicRows && dbLicRows.length > 0) {
-        licences.importLicenceRequired = true;
-        licences._dbLicences = dbLicRows;
-      }
-      if (dbCbca && dbCbca.cbca_required) {
-        cbca.triggered = true;
-        cbca._dbSource = true;
-      }
-    } catch { /* DB unavailable — use existing engine results */ }
-  }
+  const { tariff, licences, cbca, cbcaTriggered, surtax, validation, fobForCheck } =
+    await lookupRules(hsCode, { fobValue, cifValue, description: desc });
 
   // ── Collect all SI references across all engines ──────────────────────────
   const siSet = new Set();
@@ -411,4 +437,4 @@ async function evaluate({
   };
 }
 
-module.exports = { evaluate };
+module.exports = { evaluate, lookupRules };

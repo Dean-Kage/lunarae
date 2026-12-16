@@ -7,6 +7,34 @@ const audit       = require('../middleware/audit')
 
 const ownerOnly = [verify, requireRole('company_owner', 'super_admin')]
 
+/* ── Invitation helpers ─────────────────────────────────── */
+// Public site address for invite links (SITE_URL, else the production domain / local dev).
+function inviteLink(code) {
+  return `${require('../utils/mailer').siteUrl()}/?invite=${code}`
+}
+
+/**
+ * Email an invitation. Never throws: returns 'sent', 'not_configured' or 'failed'
+ * so the invite still succeeds and the owner can share the link instead.
+ */
+async function emailInvite(req, { to, role, inviteUrl, expiresAt }) {
+  const mailer = require('../utils/mailer')
+  if (!mailer.isConfigured()) return 'not_configured'
+  try {
+    const [coRows] = await db.query('SELECT company_name FROM companies WHERE id = ?', [req.user.company_id])
+    const co = (coRows && coRows[0]) || {}
+    await mailer.sendInvite({
+      to, role, inviteUrl, expiresAt,
+      companyName: co.company_name,
+      inviterName: req.user.full_name,
+    })
+    return 'sent'
+  } catch (e) {
+    console.error(`[COMPANY] invite email to ${to} failed: ${e.code || ''} ${e.message}`)
+    return 'failed'
+  }
+}
+
 /* ── GET /api/company/dashboard ─────────────────────────── */
 router.get('/dashboard', verify, async (req, res) => {
   const { company_id } = req.user
@@ -32,6 +60,21 @@ router.get('/dashboard', verify, async (req, res) => {
       [company_id]
     )
 
+    // Real BOE counts for the last 7 days (days with none are filled in as 0 below)
+    const [dayRows] = await db.query(
+      `SELECT DATE_FORMAT(created_at, '%Y-%m-%d') AS d, COUNT(*) AS n FROM boes
+       WHERE company_id = ? AND created_at >= CURDATE() - INTERVAL 6 DAY
+       GROUP BY d`,
+      [company_id]
+    )
+    const byDay = Object.fromEntries(dayRows.map(r => [r.d, Number(r.n)]))
+    const week = []
+    for (let i = 6; i >= 0; i--) {
+      const dt = new Date(); dt.setHours(12, 0, 0, 0); dt.setDate(dt.getDate() - i)
+      const key = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`
+      week.push({ date: key, day: dt.toLocaleDateString('en-GB', { weekday: 'short' }), boes: byDay[key] || 0 })
+    }
+
     const [companyRows] = await db.query('SELECT * FROM companies WHERE id = ?', [company_id])
 
     // Subscription
@@ -42,15 +85,19 @@ router.get('/dashboard', verify, async (req, res) => {
     )
     const sub = subs[0] || { plan: 'free', status: 'active' }
 
-    const PLAN_LIMITS = { free: 5, starter: 50, professional: null, enterprise: null }
-    const limit = PLAN_LIMITS[sub.plan]
+    const { PLANS } = require('../config/plans')            // single source for limits and prices
+    const planKey = PLANS[sub.plan] ? sub.plan : 'free'
+    const limit = PLANS[planKey].boes_per_month
 
     return res.json({
       company:    companyRows[0] || null,
       stats:      { total_users, active_users, pending_invites, total_boes, month_boes: Number(month_boes) },
       recent_boes: recentBoes,
+      week_activity: week,
       subscription: {
         ...sub,
+        plan_label: PLANS[planKey].label,
+        max_users:  PLANS[planKey].max_users,
         limit,
         unlimited: limit === null,
         used:      Number(month_boes),
@@ -183,13 +230,38 @@ router.post('/invites', ...ownerOnly, audit('USER_INVITED', 'invitation'), async
       [req.user.company_id, email.toLowerCase(), assignedRole, invite_code, req.user.id, expires_at]
     )
 
-    const inviteUrl = `${process.env.VITE_API_URL?.replace(':4000', ':3000') || 'http://localhost:3000'}?invite=${invite_code}`
-    console.log(`[COMPANY] invite created — ${email} (${assignedRole}) code=${invite_code}`)
+    const inviteUrl = inviteLink(invite_code)
+    // The code itself is a credential; it is not written to the log.
+    console.log(`[COMPANY] invite created — ${email.toLowerCase()} (${assignedRole}) company=${req.user.company_id}`)
 
-    return res.status(201).json({ invite_code, invite_url: inviteUrl, role: assignedRole })
+    // The invitation exists whatever happens to the email; the link is always returned as a fallback.
+    const email_status = await emailInvite(req, { to: email.toLowerCase(), role: assignedRole, inviteUrl, expiresAt: expires_at })
+
+    return res.status(201).json({ invite_code, invite_url: inviteUrl, role: assignedRole, email_status, email_sent: email_status === 'sent' })
   } catch (err) {
     console.error('[COMPANY] invite error:', err.message)
     return res.status(500).json({ error: 'Could not create invitation' })
+  }
+})
+
+/* ── POST /api/company/invites/:id/resend ────────────────── */
+router.post('/invites/:id/resend', ...ownerOnly, async (req, res) => {
+  try {
+    const [rows] = await db.query(
+      'SELECT id, company_id, email, role, invite_code, status, expires_at FROM invitations WHERE id = ? AND company_id = ?',
+      [req.params.id, req.user.company_id]
+    )
+    if (!rows.length) return res.status(404).json({ error: 'Invitation not found' })
+    const inv = rows[0]
+    if (inv.status !== 'pending' || new Date(inv.expires_at) <= new Date())
+      return res.status(409).json({ error: 'This invitation is no longer pending. Create a new one instead.' })
+
+    const inviteUrl = inviteLink(inv.invite_code)
+    const email_status = await emailInvite(req, { to: inv.email, role: inv.role, inviteUrl, expiresAt: inv.expires_at })
+    return res.json({ invite_url: inviteUrl, email_status, email_sent: email_status === 'sent' })
+  } catch (err) {
+    console.error('[COMPANY] invite resend error:', err.message)
+    return res.status(500).json({ error: 'Could not resend invitation' })
   }
 })
 
@@ -247,6 +319,37 @@ router.post('/boes', verify, async (req, res) => {
     return res.status(201).json({ id: result.insertId, message: 'BOE saved' })
   } catch (err) {
     return res.status(500).json({ error: 'Could not save BOE' })
+  }
+})
+
+/* ── PUT /api/company/profile ────────────────────────────────
+   Updates ZIMRA code, TIN number, and physical address for the
+   authenticated user's company. Used by the onboarding flow.
+────────────────────────────────────────────────────────────────*/
+router.put('/profile', verify, async (req, res) => {
+  const { company_id } = req.user
+  if (!company_id) return res.status(400).json({ error: 'No company associated with this account' })
+
+  const { zimra_code, tin_number, physical_address } = req.body
+
+  try {
+    await db.query(
+      `UPDATE companies
+       SET zimra_code       = COALESCE(NULLIF(?, ''), zimra_code),
+           tin_number       = COALESCE(NULLIF(?, ''), tin_number),
+           physical_address = COALESCE(NULLIF(?, ''), physical_address)
+       WHERE id = ?`,
+      [
+        zimra_code       || null,
+        tin_number       || null,
+        physical_address || null,
+        company_id,
+      ]
+    )
+    const [[company]] = await db.query('SELECT * FROM companies WHERE id = ?', [company_id])
+    return res.json({ message: 'Profile updated', company })
+  } catch (err) {
+    return res.status(500).json({ error: 'Could not update company profile' })
   }
 })
 

@@ -211,7 +211,7 @@ test('HS-8: apply-review route recalculates financial values when HS changes', (
 // CARGO-1..8 — P2-C: Extended cargo / regulatory coverage
 // ══════════════════════════════════════════════════════════════════════════════
 
-test('CARGO-1: Boneless beef (02013000) — CBCA + licence + SADC zero-rate', () => {
+test('CARGO-1: Boneless beef (02013000) — no CBCA (not in SI 35/2024) + licence + SADC zero-rate', () => {
   const tariffSvc = require('../../customs-engine/services/tariffService');
   const cbcaSvc   = require('../../customs-engine/services/cbcaService');
   const licSvc    = require('../../customs-engine/services/licenceService');
@@ -221,7 +221,7 @@ test('CARGO-1: Boneless beef (02013000) — CBCA + licence + SADC zero-rate', ()
   const sadcRate = tariffSvc.getDutyRate('02013000', 'sadc');
   assert.strictEqual(sadcRate, 0, 'Beef SADC duty must be 0%');
   const cbca = cbcaSvc.getCBCAInfo('02013000', 2000);
-  assert.ok(cbca.cbca_required, 'Beef must require CBCA for high-value shipments');
+  assert.strictEqual(cbca.cbca_required, false, 'Beef (ch. 02) is not listed in SI 35/2024 — no CBCA');
   const lic = licSvc.getLicenceInfo('02013000');
   assert.ok(lic.import_required, 'Beef must require import licence');
 });

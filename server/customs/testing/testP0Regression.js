@@ -161,6 +161,20 @@ test('P0-3-D: buildLineItem VAT base includes duty and excise', () => {
   assert.ok(Math.abs(vat - 193.75) < 0.01, `VAT at 15.5% of 1250 should be 193.75, got ${vat}`);
 });
 
+test('P0-3-E: buildLineItem treats tariff duty_rate as a percentage (40 = 40%, not 4000%)', () => {
+  const { buildLineItem } = require('../../processing/processingRoutes');
+  // Men's cotton T-shirts from the demo invoice: FOB 930, 40% duty, no freight share for simplicity.
+  const line = buildLineItem({ no: 1, desc: "Men's cotton T-shirts", qty: 300, value: 930, hs: '61091000' },
+    { hs_code: '61091000', duty_rate: 40, tariff: { vat: { applicable: true, rate: 15.5 } } },
+    { freightShare: 0, insuranceShare: 0 })
+  assert.strictEqual(line.duty_rate, 0.4, `line duty_rate must be the fraction 0.4, got ${line.duty_rate}`)
+  assert.strictEqual(line.customs_duty_usd, 372, `40% of 930 is 372.00, got ${line.customs_duty_usd}`)
+  assert.ok(line.customs_duty_usd < line.cif_value_usd, 'duty at 40% can never exceed CIF')
+  const zero = buildLineItem({ no: 2, desc: 'Solar panels', qty: 20, value: 1920 },
+    { hs_code: '85414010', duty_rate: 0 }, { freightShare: 0, insuranceShare: 0 })
+  assert.strictEqual(zero.customs_duty_usd, 0, '0% duty gives 0')
+});
+
 // ── Summary ───────────────────────────────────────────────────────────────────
 
 console.log('\n═══════════════════════════════════════════════════');

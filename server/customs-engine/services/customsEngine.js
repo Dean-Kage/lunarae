@@ -49,7 +49,13 @@ function evaluateImport({ hsCode, description, country, cifValue, fobValue, impo
 
   const dutyRate    = tariff ? tariff.duty_rate    : 20;
   const vatRate     = tariff ? tariff.vat_rate     : ZW_VAT_RATE;
-  const surtaxRate  = tariff ? tariff.surtax_rate  : surtaxService.getSurtax(hsCode);
+  // Surtax from the supplied instruments (SI 112/2012, SI 50A/2025, SI 84/2026) — customs/surtaxEngine.js.
+  // Engine A's own tariffCodes.json surtax_rate (10/20/30%, unsourced) is no longer used.
+  const surtaxInfo  = require('../../customs/surtaxEngine').lookupSurtax(hsCode, {
+    description, item: { year_of_manufacture: yearOfManufacture }, origin: country,
+  });
+  const surtaxRate  = surtaxInfo.surtaxRate || 0;
+  const surtaxSI    = surtaxInfo.si || null;
   const exciseRate  = tariff ? tariff.excise_rate  : exciseService.getExcise(hsCode);
 
   // ── SADC / COMESA duty-regime metadata ────────────────────────────────────────
@@ -89,9 +95,8 @@ function evaluateImport({ hsCode, description, country, cifValue, fobValue, impo
   const surtaxAmt   = _round(cif * surtaxRate / 100);
   // -- Excise on (CIF + duty)
   const exciseAmt   = _round((cif + dutyAmt) * exciseRate / 100);
-  // -- VAT base = CIF + duty + excise (authoritative rule — matches buildLineItem)
-  // Surtax is a parallel tax on CIF; it does not feed into the VAT base.
-  const vatBase     = _round(cif + dutyAmt + exciseAmt);
+  // -- VAT base = CIF + duty + excise, surtax excluded (owner decision 2026-12-14; customs/vatRule.js)
+  const vatBase     = _round(require('../../customs/vatRule').vatBase({ cif, duty: dutyAmt, excise: exciseAmt, surtax: surtaxAmt }));
   const vatAmt      = _round(vatBase * vatRate / 100);
   const totalTaxes  = _round(dutyAmt + surtaxAmt + exciseAmt + vatAmt);
   const totalPayable = _round(cif + totalTaxes);
@@ -136,7 +141,7 @@ function evaluateImport({ hsCode, description, country, cifValue, fobValue, impo
     warnings.push({ level: 'error', code: 'VEHICLE_AGE', message: vehicleCheck.message });
   }
   if (surtaxAmt > 0) {
-    warnings.push({ level: 'info', code: 'SURTAX', message: `Surtax ${surtaxRate}% (USD ${surtaxAmt.toLocaleString()}) per SI 50A/2025` });
+    warnings.push({ level: 'info', code: 'SURTAX', message: `Surtax ${surtaxRate}% (USD ${surtaxAmt.toLocaleString()}) — ${surtaxInfo.basis}` });
   }
   if (!tariff) {
     warnings.push({ level: 'warning', code: 'HS_NOT_FOUND', message: `HS code ${hsCode} not in tariff database — duty rate estimated at ${dutyRate}%` });
@@ -145,7 +150,7 @@ function evaluateImport({ hsCode, description, country, cifValue, fobValue, impo
   const references = [];
   if (tariff) tariff.si_references.forEach(r => { if (!references.includes(r)) references.push(r); });
   if (cbcaInfo.cbca_required && !references.includes('SI 35/2024')) references.push('SI 35/2024');
-  if (surtaxAmt > 0 && !references.includes('SI 50A/2025')) references.push('SI 50A/2025');
+  if (surtaxAmt > 0 && surtaxSI && !references.includes(surtaxSI)) references.push(surtaxSI);
   if (licenceInfo.import_required && !references.includes('SI 122/2017')) references.push('SI 122/2017');
   if (vehicleCheck && vehicleCheck.applicable && !references.includes('SI 157/2024')) references.push('SI 157/2024');
 
@@ -182,7 +187,7 @@ function evaluateImport({ hsCode, description, country, cifValue, fobValue, impo
       rate_pct:      surtaxRate,
       applies:       surtaxAmt > 0,
       amount:        surtaxAmt,
-      si_reference:  surtaxAmt > 0 ? 'SI 50A/2025' : null,
+      si_reference:  surtaxAmt > 0 ? surtaxSI : null,
     },
     excise: {
       rate_pct:      exciseRate,

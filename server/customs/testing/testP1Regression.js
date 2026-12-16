@@ -367,3 +367,10 @@ console.log(`  PASSED: ${passed} / FAILED: ${failed} / TOTAL: ${passed + failed}
 console.log('═══════════════════════════════════════════════════\n');
 
 if (failed > 0) process.exit(1);
+
+// Modules above lazily open the shared MySQL pool (server/db.js). Close it so the process
+// exits when a database is reachable (otherwise idle connections keep Node alive).
+try {
+  const id = require.resolve('../../db');
+  if (require.cache[id] && typeof require.cache[id].exports.end === 'function') require.cache[id].exports.end().catch(() => {});
+} catch { /* pool never opened */ }

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useAuth } from '../context/AuthContext.jsx'
 import { API } from '../config/api.js'
+import WelcomeGiftBanner from '../components/welcome/WelcomeGiftBanner.jsx'
 import {
   FilePlus, FileText, Brain, ClipboardCheck, BarChart2, ArrowUpRight,
   Zap, TrendingUp, TrendingDown, CheckCircle, AlertTriangle, Clock,
@@ -92,10 +93,13 @@ function KpiTile({ label, value, sub, change, color, sparkData, icon: Icon, acce
       </div>
       {sparkData && <Sparkline data={sparkData} color={color} />}
       <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-        {up ? <TrendingUp size={12} style={{ color: C.success }} /> : <TrendingDown size={12} style={{ color: C.danger }} />}
-        <span style={{ fontSize: 12, fontWeight: 600, color: up ? C.success : C.danger }}>
-          {up ? '+' : ''}{change}%
-        </span>
+        {/* A trend is shown only when a real comparison figure is supplied */}
+        {change != null && (up ? <TrendingUp size={12} style={{ color: C.success }} /> : <TrendingDown size={12} style={{ color: C.danger }} />)}
+        {change != null && (
+          <span style={{ fontSize: 12, fontWeight: 600, color: up ? C.success : C.danger }}>
+            {up ? '+' : ''}{change}%
+          </span>
+        )}
         <span style={{ fontSize: 12, color: C.muted }}>{sub}</span>
       </div>
     </div>
@@ -177,6 +181,7 @@ export default function Dashboard({ onNavigate }) {
 
   const firstName = user?.full_name?.split(' ')[0] || user?.email?.split('@')[0] || 'there'
   const isOwner   = user?.role === 'company_owner' || user?.role === 'super_admin'
+  const isAdmin   = user?.role === 'super_admin'
 
   useEffect(() => { fetchAll() }, [])
 
@@ -200,34 +205,23 @@ export default function Dashboard({ onNavigate }) {
   const stats = dashData?.stats || {}
   const company = dashData?.company || {}
 
-  /* Mock sparklines (replace with real historical data when endpoint available) */
-  const boeSparkData  = [3,5,4,7,6,9,8,11,10,13,12,stats.total_boes||15].map((v,i) => ({ i, v }))
-  const userSparkData = [1,1,2,2,3,3,4,4,4,5,5,stats.total_users||6].map((v,i) => ({ i, v }))
-  const invSparkData  = [2,3,5,4,6,5,8,7,10,9,12,11].map((v,i) => ({ i, v }))
-  const accSparkData  = [70,72,75,74,78,77,82,80,85,84,88,90].map((v,i) => ({ i, v }))
-
-  /* Recent BOE chart mock */
-  const weekData = [
-    { day: 'Mon', boes: 4, invoices: 7  },
-    { day: 'Tue', boes: 7, invoices: 12 },
-    { day: 'Wed', boes: 5, invoices: 9  },
-    { day: 'Thu', boes: 9, invoices: 15 },
-    { day: 'Fri', boes: 6, invoices: 11 },
-    { day: 'Sat', boes: 2, invoices: 4  },
-    { day: 'Sun', boes: 1, invoices: 3  },
-  ]
-
-  /* Classification accuracy data */
-  const classData = [
-    { name: 'Auto-Approved', value: 72, color: C.success  },
-    { name: 'Reviewed',      value: 18, color: C.info     },
-    { name: 'Corrected',     value: 7,  color: C.warning  },
-    { name: 'Rejected',      value: 3,  color: C.danger   },
-  ]
+  /* Everything below comes from GET /api/company/dashboard: no sample or invented figures. */
+  const sub        = dashData?.subscription || {}
+  const recentBoes = dashData?.recent_boes || []
+  const weekData   = dashData?.week_activity || []
+  const weekTotal  = weekData.reduce((s, d) => s + (d.boes || 0), 0)
+  const boeSparkData = weekData.length ? weekData.map((d, i) => ({ i, v: d.boes })) : null
+  const planLabel  = sub.plan_label || 'Free'
+  const usageText  = sub.unlimited ? 'Unlimited BOEs' : `${sub.used ?? 0} of ${sub.limit ?? 0} BOEs used`
+  const fmtUsd     = v => (v == null || v === '' ? '—' : `USD ${Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`)
+  const fmtDay     = v => (v ? new Date(v).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—')
 
   return (
     <div style={{ background: C.bg, minHeight: '100vh', fontFamily: "'Inter',-apple-system,sans-serif" }}>
       <div style={{ maxWidth: 1600, margin: '0 auto', padding: '32px 32px 80px' }}>
+
+        {/* ── Welcome gift (only while it is running) ───── */}
+        <WelcomeGiftBanner onDemo={() => onNavigate('boe')} />
 
         {/* ── Hero greeting ─────────────────────────────── */}
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 16, marginBottom: 32 }}>
@@ -281,42 +275,31 @@ export default function Dashboard({ onNavigate }) {
           <div className="fade-up delay-1">
             <KpiTile
               label="Total BOEs" value={loading ? '…' : stats.total_boes ?? 0}
-              sub="all time" change={12.4} color={C.accent}
+              sub={weekData.length ? `${weekTotal} in the last 7 days` : 'all time'} color={C.accent}
               accent="linear-gradient(90deg,#4F46E5,#7C3AED)" icon={FileText}
-              sparkData={boeSparkData}
+              sparkData={weekTotal ? boeSparkData : null}
             />
           </div>
           <div className="fade-up delay-2">
             <KpiTile
-              label="Team Members" value={loading ? '…' : stats.total_users ?? 0}
-              sub="active users" change={8.3} color={C.info}
-              accent={C.info} icon={Users}
-              sparkData={userSparkData}
+              label="BOEs This Month" value={loading ? '…' : stats.month_boes ?? 0}
+              sub={loading ? '' : `${usageText} · ${planLabel} plan`} color={C.violet}
+              accent={C.violet} icon={Brain}
             />
           </div>
           <div className="fade-up delay-3">
             <KpiTile
-              label="Invoices Processed" value={loading ? '…' : (stats.total_boes ? Math.floor(stats.total_boes * 2.4) : 0)}
-              sub="this month" change={-2.1} color={C.violet}
-              accent={C.violet} icon={Brain}
-              sparkData={invSparkData}
-            />
-          </div>
-          <div className="fade-up delay-4">
-            <KpiTile
-              label="AI Accuracy" value={loading ? '…' : '90%'}
-              sub="classification" change={3.2} color={C.success}
-              accent={C.success} icon={Sparkles}
-              sparkData={accSparkData}
+              label="Team Members" value={loading ? '…' : stats.total_users ?? 0}
+              sub={loading ? '' : (sub.max_users ? `of ${sub.max_users} on your plan` : `${stats.active_users ?? 0} active`)} color={C.info}
+              accent={C.info} icon={Users}
             />
           </div>
           {isOwner && (
-            <div className="fade-up delay-5">
+            <div className="fade-up delay-4">
               <KpiTile
                 label="Pending Invites" value={loading ? '…' : stats.pending_invites ?? 0}
-                sub="awaiting join" change={0} color={C.warning}
+                sub="awaiting acceptance" color={C.warning}
                 accent={C.warning} icon={Clock}
-                sparkData={[1,1,2,1,2,1,stats.pending_invites||0].map((v,i)=>({i,v}))}
               />
             </div>
           )}
@@ -330,55 +313,64 @@ export default function Dashboard({ onNavigate }) {
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 }}>
               <div>
                 <h3 style={{ fontSize: 14, fontWeight: 600, color: C.text, margin: 0 }}>Weekly Activity</h3>
-                <p style={{ fontSize: 12, color: C.muted, marginTop: 3 }}>BOEs & invoices processed</p>
+                <p style={{ fontSize: 12, color: C.muted, marginTop: 3 }}>Bills of Entry saved per day</p>
               </div>
-              <span style={{ fontSize: 11.5, background: 'rgba(79,70,229,0.07)', color: C.accent, borderRadius: 999, padding: '4px 10px', fontWeight: 600 }}>This week</span>
+              <span style={{ fontSize: 11.5, background: 'rgba(79,70,229,0.07)', color: C.accent, borderRadius: 999, padding: '4px 10px', fontWeight: 600 }}>Last 7 days</span>
             </div>
-            <ResponsiveContainer width="100%" height={180}>
-              <BarChart data={weekData} barGap={4} margin={{ top: 0, right: 0, bottom: 0, left: -24 }}>
-                <CartesianGrid vertical={false} stroke="#F1F3F7" />
-                <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: C.muted }} />
-                <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: C.muted }} />
-                <Tooltip content={<ChartTip />} cursor={{ fill: 'rgba(79,70,229,0.04)', radius: 4 }} />
-                <Bar dataKey="boes"     name="BOEs"     fill={C.accent} radius={[4,4,0,0]} maxBarSize={20} />
-                <Bar dataKey="invoices" name="Invoices" fill={C.violet} radius={[4,4,0,0]} maxBarSize={20} />
-              </BarChart>
-            </ResponsiveContainer>
-            <div style={{ display: 'flex', gap: 20, marginTop: 12 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <div style={{ width: 10, height: 10, borderRadius: 3, background: C.accent }} />
-                <span style={{ fontSize: 11.5, color: C.sub }}>BOEs</span>
+            {loading ? (
+              <div style={{ height: 180, display: 'flex', alignItems: 'center', justifyContent: 'center', color: C.muted, fontSize: 13 }}>Loading…</div>
+            ) : weekTotal === 0 ? (
+              <div style={{ height: 180, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6, textAlign: 'center' }}>
+                <BarChart2 size={22} style={{ color: C.muted }} />
+                <p style={{ fontSize: 13, color: C.sub, margin: 0 }}>No Bills of Entry in the last 7 days.</p>
+                <p style={{ fontSize: 12, color: C.muted, margin: 0 }}>Your daily activity will appear here.</p>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <div style={{ width: 10, height: 10, borderRadius: 3, background: C.violet }} />
-                <span style={{ fontSize: 11.5, color: C.sub }}>Invoices</span>
-              </div>
-            </div>
+            ) : (
+              <ResponsiveContainer width="100%" height={180}>
+                <BarChart data={weekData} margin={{ top: 0, right: 0, bottom: 0, left: -24 }}>
+                  <CartesianGrid vertical={false} stroke="#F1F3F7" />
+                  <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: C.muted }} />
+                  <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: C.muted }} />
+                  <Tooltip content={<ChartTip />} cursor={{ fill: 'rgba(79,70,229,0.04)', radius: 4 }} />
+                  <Bar dataKey="boes" name="BOEs" fill={C.accent} radius={[4,4,0,0]} maxBarSize={24} />
+                </BarChart>
+              </ResponsiveContainer>
+            )}
           </div>
 
           {/* Classification breakdown */}
           <div style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 20, padding: 24, boxShadow: '0 10px 40px rgba(15,23,42,0.06)' }} className="fade-up delay-1">
             <div style={{ marginBottom: 20 }}>
-              <h3 style={{ fontSize: 14, fontWeight: 600, color: C.text, margin: 0 }}>AI Classification</h3>
-              <p style={{ fontSize: 12, color: C.muted, marginTop: 3 }}>Prediction outcomes</p>
+              <h3 style={{ fontSize: 14, fontWeight: 600, color: C.text, margin: 0 }}>Plan Usage</h3>
+              <p style={{ fontSize: 12, color: C.muted, marginTop: 3 }}>{planLabel} plan · this month</p>
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              {classData.map(({ name, value, color }) => (
-                <div key={name}>
+            {[
+              { name: 'Bills of Entry', used: sub.used ?? stats.month_boes ?? 0, limit: sub.unlimited ? null : sub.limit, color: C.accent },
+              { name: 'Team members',   used: stats.total_users ?? 0,            limit: sub.max_users ?? null,              color: C.info },
+            ].map(({ name, used, limit, color }) => {
+              const pct = limit ? Math.min(100, Math.round((used / limit) * 100)) : 0
+              return (
+                <div key={name} style={{ marginBottom: 14 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 5 }}>
                     <span style={{ fontSize: 12.5, color: C.sub }}>{name}</span>
-                    <span style={{ fontSize: 12.5, fontWeight: 600, color }}>{value}%</span>
+                    <span style={{ fontSize: 12.5, fontWeight: 600, color: pct >= 100 ? C.danger : color }}>
+                      {loading ? '…' : limit ? `${used} / ${limit}` : `${used} · unlimited`}
+                    </span>
                   </div>
                   <div style={{ height: 6, background: '#F1F3F7', borderRadius: 3, overflow: 'hidden' }}>
-                    <div style={{ height: '100%', width: `${value}%`, background: color, borderRadius: 3, transition: 'width 0.8s ease' }} />
+                    <div style={{ height: '100%', width: `${limit ? pct : 100}%`, background: limit ? (pct >= 100 ? C.danger : color) : `${color}40`, borderRadius: 3, transition: 'width 0.8s ease' }} />
                   </div>
                 </div>
-              ))}
-            </div>
-            <div style={{ marginTop: 20, padding: '14px 16px', background: 'rgba(79,70,229,0.06)', borderRadius: 12 }}>
-              <div style={{ fontSize: 11.5, color: C.accent, fontWeight: 600, marginBottom: 4 }}>🧠 AI Learning Active</div>
-              <p style={{ fontSize: 12, color: C.sub, lineHeight: 1.5 }}>
-                Model continuously improving from reviewed classifications
+              )
+            })}
+            <div style={{ marginTop: 8, padding: '14px 16px', background: sub.blocked ? 'rgba(239,68,68,0.07)' : 'rgba(79,70,229,0.06)', borderRadius: 12 }}>
+              <div style={{ fontSize: 11.5, color: sub.blocked ? C.danger : C.accent, fontWeight: 600, marginBottom: 4 }}>
+                {sub.blocked ? 'Monthly limit reached' : 'How it works'}
+              </div>
+              <p style={{ fontSize: 12, color: C.sub, lineHeight: 1.5, margin: 0 }}>
+                {sub.blocked
+                  ? 'Upgrade your plan to keep saving Bills of Entry this month.'
+                  : 'Upload a supplier invoice: Lunarae suggests an HS code for every line, and your team reviews each one before anything is exported.'}
               </p>
             </div>
           </div>
@@ -408,11 +400,11 @@ export default function Dashboard({ onNavigate }) {
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
                 <Zap size={16} style={{ color: '#fff' }} />
                 <span style={{ fontSize: 12, fontWeight: 600, color: 'rgba(255,255,255,0.8)', textTransform: 'uppercase', letterSpacing: '0.07em' }}>
-                  {user?.plan || 'Free'} Plan
+                  {planLabel} Plan
                 </span>
               </div>
               <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.85)', lineHeight: 1.5, marginBottom: 14 }}>
-                Upgrade for unlimited BOEs, advanced AI, and priority support.
+                {loading ? '…' : `${usageText} this month.`} Upgrade for more Bills of Entry and team members.
               </p>
               <button
                 onClick={() => onNavigate('checkout')}
@@ -433,12 +425,12 @@ export default function Dashboard({ onNavigate }) {
         </div>
 
         {/* ── Quick actions ──────────────────────────────── */}
-        <div style={{ marginBottom: 28 }} className="fade-up">
+        <div style={{ marginBottom: 28 }} className="fade-up" data-tour="quick-actions">
           <h2 style={{ fontSize: 14, fontWeight: 600, color: C.text, marginBottom: 14, letterSpacing: '-0.01em' }}>Quick Actions</h2>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(220px,1fr))', gap: 12 }}>
             <QuickAction icon={FilePlus}       label="New Bill of Entry"         sub="Generate ASYCUDA XML"        color={C.accent}   onClick={() => onNavigate('boe')}       />
             <QuickAction icon={Brain}           label="Invoice Intelligence"      sub="Upload & analyse invoices"   color={C.violet}   onClick={() => onNavigate('analytics')} />
-            <QuickAction icon={ClipboardCheck} label="Review Centre"             sub="Pending classifications"     color={C.warning}  onClick={() => onNavigate('admin')}     />
+            {isAdmin && <QuickAction icon={ClipboardCheck} label="Review Centre" sub="Pending classifications"     color={C.warning}  onClick={() => onNavigate('admin')}     />}
             <QuickAction icon={Globe}           label="Customs Intelligence"      sub="HS codes & tariff rules"     color={C.info}     onClick={() => onNavigate('customs')}   />
             <QuickAction icon={Clock}           label="BOE History"              sub="All generated documents"     color={C.success}  onClick={() => onNavigate('history')}   />
             {isOwner && <QuickAction icon={Users} label="Manage Team"            sub="Invite & manage users"       color={C.sub}      onClick={() => onNavigate('users')}     />}
@@ -456,15 +448,17 @@ export default function Dashboard({ onNavigate }) {
             <Sparkles size={18} style={{ color: '#fff' }} />
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: 13.5, fontWeight: 600, color: C.text, marginBottom: 2 }}>AI Insights</div>
+            <div style={{ fontSize: 13.5, fontWeight: 600, color: C.text, marginBottom: 2 }}>
+              {(stats.total_boes ?? 0) === 0 ? 'Get started' : 'Your activity'}
+            </div>
             <p style={{ fontSize: 13, color: C.sub, lineHeight: 1.5 }}>
-              Your classification accuracy has improved by <strong>+3.2%</strong> this week.
-              3 high-confidence predictions are ready for auto-approval.
-              12 items in the review queue need attention.
+              {loading ? '…' : (stats.total_boes ?? 0) === 0
+                ? 'Upload your first supplier invoice. Lunarae extracts the line items, suggests HS codes and checks CBCA and licence requirements, ready for your review.'
+                : <>Your team has saved <strong>{stats.total_boes}</strong> Bill{stats.total_boes === 1 ? '' : 's'} of Entry, <strong>{stats.month_boes ?? 0}</strong> this month.</>}
             </p>
           </div>
           <button
-            onClick={() => onNavigate('admin')}
+            onClick={() => onNavigate(isAdmin ? 'admin' : 'analytics')}
             style={{
               display: 'flex', alignItems: 'center', gap: 6,
               background: 'rgba(79,70,229,0.07)', border: '1px solid rgba(79,70,229,0.15)',
@@ -476,7 +470,7 @@ export default function Dashboard({ onNavigate }) {
             onMouseEnter={e => e.currentTarget.style.background = 'rgba(79,70,229,0.12)'}
             onMouseLeave={e => e.currentTarget.style.background = 'rgba(79,70,229,0.07)'}
           >
-            View Reviews <ArrowUpRight size={13} />
+            {isAdmin ? 'View Reviews' : 'Upload an invoice'} <ArrowUpRight size={13} />
           </button>
         </div>
 
@@ -485,7 +479,7 @@ export default function Dashboard({ onNavigate }) {
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '18px 24px', borderBottom: `1px solid ${C.border}` }}>
             <div>
               <h3 style={{ fontSize: 14, fontWeight: 600, color: C.text, margin: 0 }}>Recent Bills of Entry</h3>
-              <p style={{ fontSize: 12, color: C.muted, marginTop: 2 }}>Latest generated documents</p>
+              <p style={{ fontSize: 12, color: C.muted, marginTop: 2 }}>The latest 5 saved by your company</p>
             </div>
             <button
               onClick={() => onNavigate('history')}
@@ -505,7 +499,7 @@ export default function Dashboard({ onNavigate }) {
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13.5 }}>
               <thead>
                 <tr style={{ background: '#F7F8FA' }}>
-                  {['Reference','Importer','Items','HS Codes','Status','Date'].map(h => (
+                  {['Reference','Importer','Exporter','Total payable','Saved by','Date'].map(h => (
                     <th key={h} style={{ textAlign: 'left', padding: '10px 16px', fontSize: 11, fontWeight: 600, color: C.muted, textTransform: 'uppercase', letterSpacing: '0.07em', whiteSpace: 'nowrap', borderBottom: `1px solid ${C.border}` }}>{h}</th>
                   ))}
                 </tr>
@@ -515,32 +509,31 @@ export default function Dashboard({ onNavigate }) {
                   <tr><td colSpan={6} style={{ padding: '48px 0', textAlign: 'center', color: C.muted }}>Loading…</td></tr>
                 ) : !dashData ? (
                   <tr><td colSpan={6} style={{ padding: '48px 0', textAlign: 'center', color: C.muted, fontSize: 13 }}>
-                    Connect to load recent documents
+                    Couldn't load your documents. Use Refresh to try again.
+                  </td></tr>
+                ) : recentBoes.length === 0 ? (
+                  <tr><td colSpan={6} style={{ padding: '44px 16px', textAlign: 'center' }}>
+                    <FileText size={22} style={{ color: C.muted, marginBottom: 8 }} />
+                    <div style={{ fontSize: 13.5, fontWeight: 600, color: C.text }}>No Bills of Entry yet</div>
+                    <div style={{ fontSize: 12.5, color: C.muted, margin: '4px 0 14px' }}>Bills of Entry your team saves will appear here.</div>
+                    <button onClick={() => onNavigate('boe')}
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'linear-gradient(135deg,#4F46E5,#7C3AED)', border: 'none', borderRadius: 9, padding: '8px 16px', fontSize: 13, fontWeight: 600, color: '#fff', cursor: 'pointer', fontFamily: 'inherit' }}>
+                      <FilePlus size={14} /> Create your first Bill of Entry
+                    </button>
                   </td></tr>
                 ) : (
-                  [
-                    { ref: 'BOE-2026-0042', imp: 'Acme Trading Co.', items: 14, hs: '8471.30, 8517.12', status: 'generated', date: '2026-07-10' },
-                    { ref: 'BOE-2026-0041', imp: 'Global Imports Ltd', items: 6, hs: '6203.42, 6204.51', status: 'generated', date: '2026-07-09' },
-                    { ref: 'BOE-2026-0040', imp: 'Zimbabwe Pharma', items: 22, hs: '3004.90, 3002.15', status: 'generated', date: '2026-07-09' },
-                    { ref: 'BOE-2026-0039', imp: 'Tech Solutions HQ', items: 8, hs: '8528.72, 8471.41', status: 'generated', date: '2026-07-08' },
-                    { ref: 'BOE-2026-0038', imp: 'Fresh Produce Co.', items: 31, hs: '0702.00, 0704.10', status: 'generated', date: '2026-07-07' },
-                  ].map((row, i) => (
-                    <tr key={i} style={{ borderBottom: `1px solid ${C.border}`, transition: 'background 0.12s', cursor: 'pointer' }}
+                  recentBoes.map(row => (
+                    <tr key={row.id} style={{ borderBottom: `1px solid ${C.border}`, transition: 'background 0.12s', cursor: 'pointer' }}
                       onMouseEnter={e => e.currentTarget.style.background = '#F7F8FA'}
                       onMouseLeave={e => e.currentTarget.style.background = ''}
                       onClick={() => onNavigate('history')}
                     >
-                      <td style={{ padding: '13px 16px', fontWeight: 600, color: C.accent }}>{row.ref}</td>
-                      <td style={{ padding: '13px 16px', color: C.text }}>{row.imp}</td>
-                      <td style={{ padding: '13px 16px', color: C.sub }}>{row.items} items</td>
-                      <td style={{ padding: '13px 16px', color: C.sub, fontFamily: 'monospace', fontSize: 12 }}>{row.hs}</td>
-                      <td style={{ padding: '13px 16px' }}>
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 11.5, fontWeight: 600, background: 'rgba(16,185,129,0.08)', color: C.success, padding: '3px 10px', borderRadius: 999 }}>
-                          <Circle size={5} fill={C.success} strokeWidth={0} />
-                          Generated
-                        </span>
-                      </td>
-                      <td style={{ padding: '13px 16px', color: C.muted, fontSize: 12.5 }}>{row.date}</td>
+                      <td style={{ padding: '13px 16px', fontWeight: 600, color: C.accent, whiteSpace: 'nowrap' }}>BOE-{String(row.id).padStart(4, '0')}</td>
+                      <td style={{ padding: '13px 16px', color: C.text }}>{row.importer || '—'}</td>
+                      <td style={{ padding: '13px 16px', color: C.sub }}>{row.exporter || '—'}</td>
+                      <td style={{ padding: '13px 16px', color: C.text, fontWeight: 600, whiteSpace: 'nowrap' }}>{fmtUsd(row.total_payable)}</td>
+                      <td style={{ padding: '13px 16px', color: C.sub }}>{row.created_by || '—'}</td>
+                      <td style={{ padding: '13px 16px', color: C.muted, fontSize: 12.5, whiteSpace: 'nowrap' }}>{fmtDay(row.created_at)}</td>
                     </tr>
                   ))
                 )}

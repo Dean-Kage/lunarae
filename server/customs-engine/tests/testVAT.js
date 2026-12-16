@@ -148,12 +148,12 @@ test('VAT-23: calculateExcise for beer calculates on duty-inclusive base', () =>
 
 // ── Integration: evaluateImport VAT calculation ───────────────────────
 test('VAT-24: Full evaluation — VAT amount is calculated correctly', () => {
-  // CIF=1000, duty=40%→400, excise=0, surtax=30%→300 (surtax NOT in VAT base — authoritative rule)
-  // VAT base = CIF + duty + excise = 1000 + 400 + 0 = 1400; VAT@15.5% = 217.00
+  // T-shirts: CIF=1000, duty=40%→400, excise=0, no surtax (not in SI 112/2012 or SI 50A/2025)
+  // VAT base = CIF + duty + excise = 1400; VAT@15.5% = 217.00 (surtax never in the base — 2026-12-14)
   const result = customsEngine.evaluateImport({ hsCode: '61091000', cifValue: 1000 });
   const expectedDuty   = 400;   // 40% of 1000
-  const expectedSurtax = 300;   // 30% of 1000 (applied on CIF, not part of VAT base)
-  const expectedVATBase = 1000 + expectedDuty + 0; // CIF + duty + excise (no surtax)
+  const expectedSurtax = 0;
+  const expectedVATBase = 1000 + expectedDuty + 0; // CIF + duty + excise
   const expectedVAT    = parseFloat((expectedVATBase * 0.155).toFixed(2)); // 1400 * 0.155 = 217.00
 
   assert.strictEqual(result.duty.amount,   expectedDuty,    `Duty: expected ${expectedDuty}`);

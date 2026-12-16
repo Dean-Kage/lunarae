@@ -3,6 +3,7 @@
 const router = require('express').Router();
 const db     = require('../../db');
 const verify = require('../../middleware/auth');
+const requireRole = require('../../middleware/requireRole');
 const { logTimeline } = require('./timelineLog');
 
 // GET /api/customs/intelligence/licences
@@ -34,7 +35,7 @@ router.get('/', verify, async (req, res) => {
 });
 
 // POST /api/customs/intelligence/licences
-router.post('/', verify, async (req, res) => {
+router.post('/', verify, requireRole('super_admin'), async (req, res) => {
   try {
     const { hs_code, licence_name, issuing_authority, required, notes } = req.body;
 
@@ -63,7 +64,7 @@ router.post('/', verify, async (req, res) => {
 });
 
 // PUT /api/customs/intelligence/licences/:id
-router.put('/:id', verify, async (req, res) => {
+router.put('/:id', verify, requireRole('super_admin'), async (req, res) => {
   try {
     const { id } = req.params;
     const { hs_code, licence_name, issuing_authority, required, notes, status } = req.body;
@@ -101,7 +102,7 @@ router.put('/:id', verify, async (req, res) => {
 });
 
 // DELETE /api/customs/intelligence/licences/:id  (soft delete)
-router.delete('/:id', verify, async (req, res) => {
+router.delete('/:id', verify, requireRole('super_admin'), async (req, res) => {
   try {
     const { id } = req.params;
     await db.query(

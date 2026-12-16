@@ -20,6 +20,8 @@
  */
 
 const express             = require('express');
+const verify              = require('../../middleware/auth');
+const { customsEngineLimiter } = require('../../middleware/rateLimiter');
 const router              = express.Router();
 const restrictionsService = require('../services/restrictionsService');
 const exciseService       = require('../services/exciseService');
@@ -43,7 +45,7 @@ function err(res, status, message, details) {
 
 // ── GET /api/customs/lookup/:hsCode ──────────────────────────────────────────
 // Legacy 68-record lookup — kept for backward compat with existing integrations
-router.get('/lookup/:hsCode', (req, res) => {
+router.get('/lookup/:hsCode', verify, customsEngineLimiter, (req, res) => {
   try {
     const { hsCode } = req.params;
     if (!hsCode) return err(res, 400, 'hsCode is required');
@@ -60,7 +62,7 @@ router.get('/lookup/:hsCode', (req, res) => {
 
 // ── GET /api/customs/search?q=description ────────────────────────────────────
 // REDIRECTED: now uses primary 6,731-record classifier
-router.get('/search', (req, res) => {
+router.get('/search', verify, customsEngineLimiter, (req, res) => {
   console.warn('[DEPRECATED] Legacy customs route accessed: GET /api/customs/search — redirected to primary 6,731-record classifier');
   try {
     const { q } = req.query;
@@ -81,7 +83,7 @@ router.get('/search', (req, res) => {
 
 // ── POST /api/customs/validate ────────────────────────────────────────────────
 // Legacy validation — kept as-is (validationService is not superseded in all cases)
-router.post('/validate', (req, res) => {
+router.post('/validate', verify, customsEngineLimiter, (req, res) => {
   try {
     const { hsCode, cifValue, fobValue, country, importerType } = req.body;
     if (!hsCode) return err(res, 400, 'hsCode is required');
@@ -95,7 +97,7 @@ router.post('/validate', (req, res) => {
 
 // ── POST /api/customs/calculate ──────────────────────────────────────────────
 // REDIRECTED: now uses primary engine (customsDecisionEngine.evaluate)
-router.post('/calculate', async (req, res) => {
+router.post('/calculate', verify, customsEngineLimiter, async (req, res) => {
   console.warn('[DEPRECATED] Legacy customs route accessed: POST /api/customs/calculate — redirected to primary engine. Use POST /api/customs/evaluate instead.');
   try {
     const { hsCode, cifValue, fobValue, country, description } = req.body;
@@ -124,7 +126,7 @@ router.post('/calculate', async (req, res) => {
 
 // ── POST /api/customs/licence-check ──────────────────────────────────────────
 // REDIRECTED: now uses primary licenceEngine
-router.post('/licence-check', (req, res) => {
+router.post('/licence-check', verify, customsEngineLimiter, (req, res) => {
   console.warn('[DEPRECATED] Legacy customs route accessed: POST /api/customs/licence-check — redirected to primary licenceEngine');
   try {
     const { hsCode, type = 'both' } = req.body;
@@ -157,7 +159,7 @@ router.post('/licence-check', (req, res) => {
 
 // ── POST /api/customs/cbca-check ─────────────────────────────────────────────
 // REDIRECTED: now uses primary cbcaEngine
-router.post('/cbca-check', (req, res) => {
+router.post('/cbca-check', verify, customsEngineLimiter, (req, res) => {
   console.warn('[DEPRECATED] Legacy customs route accessed: POST /api/customs/cbca-check — redirected to primary cbcaEngine');
   try {
     const { hsCode, fobValue } = req.body;
@@ -173,7 +175,7 @@ router.post('/cbca-check', (req, res) => {
 
 // ── POST /api/customs/restriction-check ──────────────────────────────────────
 // NOT REDIRECTED: restrictionsService has unique vehicle age logic (SI 157/2024)
-router.post('/restriction-check', (req, res) => {
+router.post('/restriction-check', verify, customsEngineLimiter, (req, res) => {
   try {
     const { hsCode, direction = 'import' } = req.body;
     if (!hsCode) return err(res, 400, 'hsCode is required');
@@ -193,7 +195,7 @@ router.post('/restriction-check', (req, res) => {
 
 // ── POST /api/customs/vehicle-check ──────────────────────────────────────────
 // NOT REDIRECTED: unique vehicle age compliance check (SI 157/2024)
-router.post('/vehicle-check', (req, res) => {
+router.post('/vehicle-check', verify, customsEngineLimiter, (req, res) => {
   try {
     const { hsCode, yearOfManufacture } = req.body;
     if (!hsCode)            return err(res, 400, 'hsCode is required');
@@ -208,7 +210,7 @@ router.post('/vehicle-check', (req, res) => {
 
 // ── GET /api/customs/surtax/:hsCode ─────────────────────────────────────────
 // REDIRECTED: now uses primary surtaxEngine
-router.get('/surtax/:hsCode', (req, res) => {
+router.get('/surtax/:hsCode', verify, customsEngineLimiter, (req, res) => {
   console.warn('[DEPRECATED] Legacy customs route accessed: GET /api/customs/surtax/:hsCode — redirected to primary surtaxEngine');
   try {
     const result = lookupSurtax(req.params.hsCode);
@@ -220,7 +222,7 @@ router.get('/surtax/:hsCode', (req, res) => {
 
 // ── GET /api/customs/excise/:hsCode ─────────────────────────────────────────
 // Kept: excise not yet fully replicated in primary engine
-router.get('/excise/:hsCode', (req, res) => {
+router.get('/excise/:hsCode', verify, customsEngineLimiter, (req, res) => {
   try {
     const info = exciseService.getExciseInfo(req.params.hsCode);
     return ok(res, info);

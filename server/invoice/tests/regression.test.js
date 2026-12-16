@@ -378,6 +378,46 @@ for (const tc of edgeCases) {
   }
 }
 
+// Test 9 — CIF invoice with FOB/Freight/Insurance/CIF summary lines
+// (production bug 2026-11-21: summary lines were parsed as products and the
+// unit price was read as the quantity).
+console.log('\n── CIF summary lines + qty/unit-price split ──')
+{
+  const cifText = [
+    'SHENZHEN BRIGHTWAY TRADING CO., LTD',
+    'COMMERCIAL INVOICE',
+    'Invoice No: SBT-2026-11871',
+    '#  Description of goods  Qty  Unit price USD  Amount USD',
+    '1  Samsung Galaxy A15 smartphones, 128GB  40  145.00  5800.00',
+    '2  Lithium-ion rechargeable batteries 18650  200  2.40  480.00',
+    '3  Men\'s cotton T-shirts, knitted  300  3.10  930.00',
+    '4  Monocrystalline solar panels 450W  20  96.00  1920.00',
+    '5  LED light bulbs 9W E27  500  0.55  275.00',
+    '6  Laptop computers 15.6 inch, Core i5  10  410.00  4100.00',
+    '7  Liquid laundry detergent, 5L  60  6.80  408.00',
+    '8  Engine oil 15W-40, 4L  80  11.50  920.00',
+    'FOB total: 14833.00',
+    'Freight: 1450.00',
+    'Insurance: 180.00',
+    'CIF TOTAL USD: 16463.00',
+  ].join('\n')
+  const r = parseInvoice(cifText)
+  assertEqual(r.rows.length, 8, 'CIF invoice: exactly 8 product rows')
+  assert(!r.rows.some(x => /fob|freight|insurance|cif total/i.test(x.desc)), 'CIF invoice: no summary line parsed as a product')
+  const phone = r.rows.find(x => /Samsung/.test(x.desc)) || {}
+  assertEqual(phone.qty, 40, 'CIF invoice: qty is 40, not the unit price')
+  assertClose(phone.unitPrice, 145, 0.001, 'CIF invoice: unit price 145.00')
+  assertEqual(phone.desc, 'Samsung Galaxy A15 smartphones, 128GB', 'CIF invoice: description has no trailing qty')
+  assertClose(r.rows.reduce((s, x) => s + x.value, 0), 14833, 0.01, 'CIF invoice: row values sum to FOB 14833.00')
+
+  const goods = parseInvoice([
+    '#  Description  Qty  Unit price  Amount',
+    '1  Freight forwarding ratchet straps  10  2.50  25.00',
+    '2  Insurance document folders A4  4  3.00  12.00',
+  ].join('\n'))
+  assertEqual(goods.rows.length, 2, 'Products containing "freight"/"insurance" words are kept')
+}
+
 // ─── Summary ─────────────────────────────────────────────────────────────────
 
 console.log('\n══════════════════════════════════════════════════════')

@@ -115,10 +115,11 @@ test('DUTY-17: evaluateImport basic duty calculation', () => {
   assert.strictEqual(result.duty.amount, 400); // 40% of 1000
 });
 
-test('DUTY-18: evaluateImport VAT base = CIF + duty + excise (authoritative rule — no surtax)', () => {
-  // CIF=1000, duty=400, excise=0, surtax=300 (parallel tax, not in VAT base) → VAT base = 1400
-  const result = customsEngine.evaluateImport({ hsCode: '61091000', cifValue: 1000 });
+test('DUTY-18: evaluateImport VAT base = CIF + duty + excise, surtax excluded (owner decision 2026-12-14)', () => {
+  // Frozen chicken: SI 112/2012 surtax 25% → 250, which must NOT be in the VAT base
+  const result = customsEngine.evaluateImport({ hsCode: '02071200', cifValue: 1000 });
   const expectedVATBase = result.duty.cif_value + result.duty.amount + result.excise.amount;
+  assert.ok(result.surtax.amount > 0, 'fixture must carry surtax so the rule is actually exercised');
   assert.strictEqual(result.vat.base, expectedVATBase, `VAT base mismatch: expected ${expectedVATBase}, got ${result.vat.base}`);
 });
 

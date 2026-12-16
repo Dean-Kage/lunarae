@@ -75,20 +75,22 @@ async function find({
   const conditions = ['1=1'];
   const params     = [];
 
-  if (company_id  != null) { conditions.push('company_id = ?');     params.push(company_id);  }
-  if (user_id     != null) { conditions.push('user_id = ?');        params.push(user_id);     }
-  if (action)              { conditions.push('action = ?');          params.push(action);      }
-  if (entity_type)         { conditions.push('entity_type = ?');     params.push(entity_type); }
-  if (entity_id   != null) { conditions.push('entity_id = ?');      params.push(entity_id);   }
-  if (from_date)           { conditions.push('created_at >= ?');     params.push(from_date);   }
-  if (to_date)             { conditions.push('created_at <= ?');     params.push(to_date);     }
+  // Columns are qualified with "al." because the list query joins users and companies, which also
+  // have company_id / created_at. Unqualified, MySQL rejects them as ambiguous (500 for company owners).
+  if (company_id  != null) { conditions.push('al.company_id = ?');     params.push(company_id);  }
+  if (user_id     != null) { conditions.push('al.user_id = ?');        params.push(user_id);     }
+  if (action)              { conditions.push('al.action = ?');          params.push(action);      }
+  if (entity_type)         { conditions.push('al.entity_type = ?');     params.push(entity_type); }
+  if (entity_id   != null) { conditions.push('al.entity_id = ?');      params.push(entity_id);   }
+  if (from_date)           { conditions.push('al.created_at >= ?');     params.push(from_date);   }
+  if (to_date)             { conditions.push('al.created_at <= ?');     params.push(to_date);     }
 
   const where   = conditions.join(' AND ');
   const offset  = (Math.max(1, parseInt(page)) - 1) * Math.min(200, Math.max(1, parseInt(limit)));
   const lim     = Math.min(200, Math.max(1, parseInt(limit)));
 
   const [[{ total }]] = await db.query(
-    `SELECT COUNT(*) AS total FROM audit_logs WHERE ${where}`,
+    `SELECT COUNT(*) AS total FROM audit_logs al WHERE ${where}`,
     params
   );
 

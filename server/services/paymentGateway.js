@@ -12,8 +12,9 @@
  *   PAYNOW_TEST_MODE        — 'true' to use Paynow sandbox
  */
 
-const crypto = require('crypto')
-const axios  = require('axios')
+const crypto   = require('crypto')
+const axios    = require('axios')
+const protocol = require('../payments/paynowProtocol')
 
 const INTEGRATION_ID  = process.env.PAYNOW_INTEGRATION_ID
 const INTEGRATION_KEY = process.env.PAYNOW_INTEGRATION_KEY
@@ -21,7 +22,18 @@ const TEST_MODE       = process.env.PAYNOW_TEST_MODE === 'true'
 // Keep the legacy checkout flow consistent with the shared provider: explicit
 // sandbox mode must never contact the live Paynow endpoints.
 const MOCK_MODE       = !INTEGRATION_ID || process.env.PAYNOW_SANDBOX !== 'false'
+// Mock payments auto-complete after 5s and activate the plan. In production
+// that hands out paid plans for free, so fail closed instead.
+const MOCK_BLOCKED    = MOCK_MODE && process.env.NODE_ENV === 'production'
+  && process.env.PAYNOW_ALLOW_MOCK !== 'true'
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+console.info('[GATEWAY] Paynow mode:', MOCK_MODE ? (MOCK_BLOCKED ? 'MOCK (BLOCKED in production)' : 'MOCK') : 'LIVE', {
+  hasIntegrationId:  Boolean(INTEGRATION_ID),
+  hasIntegrationKey: Boolean(INTEGRATION_KEY),
+  PAYNOW_SANDBOX:    process.env.PAYNOW_SANDBOX ?? '(unset)',
+  NODE_ENV:          process.env.NODE_ENV ?? '(unset)',
+})
 
 /* ── In-memory mock state (dev only) ────────────────────── */
 const _mock = new Map() // payment_id → { createdAt, shouldFail }
@@ -38,43 +50,31 @@ function paynowHash(fields) {
   return crypto.createHash('sha512').update(str).digest('hex').toUpperCase()
 }
 
-/* ── Paynow response parser ─────────────────────────────── */
+/* ── Paynow message decoding / verification ─────────────── */
+// Shared with the subscription provider — see server/payments/paynowProtocol.js.
 function parsePaynowResponse(text) {
-  const map = {}
-  text.split('&').forEach(pair => {
-    const [k, v] = pair.split('=')
-    if (k) map[decodeURIComponent(k)] = decodeURIComponent(v || '')
-  })
-  return map
+  const parsed = protocol.parseMessage(text)
+  return parsed.ok ? parsed.fields : {}
 }
 
 function verifyResponseHash(text) {
   if (MOCK_MODE) return true
-  const pairs = String(text).split('&').map(pair => {
-    const index = pair.indexOf('=')
-    return index < 0 ? null : [
-      decodeURIComponent(pair.slice(0, index)).toLowerCase(),
-      decodeURIComponent(pair.slice(index + 1)),
-    ]
-  }).filter(Boolean)
-  const hash = pairs.find(([key]) => key === 'hash')?.[1]
-  if (!hash) return false
-  const raw = pairs.filter(([key]) => key !== 'hash').map(([, value]) => value).join('') + INTEGRATION_KEY
-  const computed = crypto.createHash('sha512').update(raw).digest('hex').toUpperCase()
-  return computed === String(hash).toUpperCase()
+  return protocol.parseAndVerify(text, INTEGRATION_KEY).valid
 }
 
-function verifyWebhook(body = {}) {
-  if (MOCK_MODE) return true
-  const entries = Object.entries(body)
-  const hash = entries.find(([key]) => key.toLowerCase() === 'hash')?.[1]
-  if (!hash || !INTEGRATION_KEY) return false
-  const raw = entries
-    .filter(([key]) => key.toLowerCase() !== 'hash')
-    .map(([, value]) => String(value ?? ''))
-    .join('') + INTEGRATION_KEY
-  const computed = crypto.createHash('sha512').update(raw).digest('hex').toUpperCase()
-  return computed === String(hash).toUpperCase()
+/**
+ * Verify a result-URL status update from its raw (unparsed) body.
+ * Returns { valid, fields?, error? }.
+ */
+function verifyWebhook(rawBody) {
+  if (MOCK_BLOCKED) return { valid: false, error: 'mock_blocked' }
+  if (typeof rawBody !== 'string' && !Buffer.isBuffer(rawBody)) return { valid: false, error: 'raw_body_required' }
+  if (MOCK_MODE) {
+    const parsed = protocol.parseMessage(rawBody)
+    return parsed.ok ? { valid: true, fields: parsed.fields } : { valid: false, error: parsed.error }
+  }
+  if (!INTEGRATION_KEY) return { valid: false, error: 'no_integration_key' }
+  return protocol.parseAndVerify(rawBody, INTEGRATION_KEY)
 }
 
 /* ══════════════════════════════════════════════════════════
@@ -89,6 +89,10 @@ async function initiate({ payment_id, payment_method, amount, phone, email, name
   if (!EMAIL_RE.test(String(email || '').trim())) return { success: false, error: 'Missing or invalid customer email' }
   if (String(name || '').trim().length < 2) return { success: false, error: 'Missing customer name' }
   if (phone && !/^\+?[0-9\s-]{8,20}$/.test(String(phone))) return { success: false, error: 'Invalid customer phone number' }
+  if (MOCK_BLOCKED) {
+    console.error('[GATEWAY] refusing mock payment in production — set PAYNOW_INTEGRATION_ID and PAYNOW_SANDBOX=false', { reference })
+    return { success: false, error: 'Payments are temporarily unavailable — please contact support' }
+  }
   if (MOCK_MODE) {
     return _mockInitiate({ payment_id, payment_method, amount, phone })
   }
@@ -140,8 +144,12 @@ async function initiate({ payment_id, payment_method, amount, phone, email, name
     // Warn on hash mismatch but do not abort — if status=ok, Paynow accepted the
     // request and (for EcoCash) already sent the USSD push. Killing the response
     // here causes a false 422 even though the payment is in progress.
+    // Not fatal: the poll URL is only trusted once a hash-verified poll
+    // response comes back (checkStatus), so a forged response cannot complete
+    // a payment. Logged as an error because with correct decoding a mismatch
+    // means a wrong integration key or a tampered response.
     if (!verifyResponseHash(resp.data)) {
-      console.warn('[GATEWAY] Paynow response hash mismatch — continuing since status=ok', { reference })
+      console.error('[GATEWAY] Paynow initiate response hash mismatch — continuing since status=ok', { reference })
     }
 
     const instructions = isMobile
@@ -168,26 +176,37 @@ async function initiate({ payment_id, payment_method, amount, phone, email, name
    Returns: { status: 'processing'|'completed'|'failed', error? }
 ════════════════════════════════════════════════════════════ */
 async function checkStatus({ payment_id, gateway_reference, payment_method, created_at }) {
+  if (MOCK_BLOCKED) return { status: 'processing' }
   if (MOCK_MODE) {
     return _mockCheckStatus(payment_id)
   }
 
-  if (!gateway_reference) return { status: 'processing' }
+  if (!gateway_reference || !protocol.isPaynowUrl(gateway_reference)) return { status: 'processing' }
 
+  let raw
   try {
     const resp = await axios.post(gateway_reference, '', {
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       timeout: 10000,
+      responseType: 'text',
+      transformResponse: [d => d],
     })
-    const data = parsePaynowResponse(resp.data)
-    const s    = data.status?.toLowerCase()
-
-    if (s === 'paid' || s === 'awaiting delivery') return { status: 'completed' }
-    if (s === 'cancelled' || s === 'disputed')     return { status: 'failed', error: data.status }
-    return { status: 'processing' }
+    raw = resp.data
   } catch (err) {
     return { status: 'processing' }
   }
+
+  // Only a hash-verified poll response may complete or fail a payment.
+  const result = protocol.parseAndVerify(raw, INTEGRATION_KEY)
+  if (!result.valid) {
+    console.error('[GATEWAY] poll response failed verification', { error: result.error })
+    return { status: 'processing' }
+  }
+  const outcome = protocol.normaliseStatus(result.fields.status)
+  const details = { reference: result.fields.reference, amount: result.fields.amount }
+  if (outcome === 'paid')   return { status: 'completed', ...details }
+  if (outcome === 'failed') return { status: 'failed', error: result.fields.status, ...details }
+  return { status: 'processing' }
 }
 
 /* ══════════════════════════════════════════════════════════

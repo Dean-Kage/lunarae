@@ -6,8 +6,11 @@ const audit           = require('../middleware/audit')
 const generateInvoiceNumber = require('../utils/invoiceNumber')
 const gateway         = require('../services/paymentGateway')
 const { paymentLimiter } = require('../middleware/rateLimiter')
+const protocol = require('../payments/paynowProtocol')
+const { rawBody: paynowRawBody, amountsMatch } = protocol
 
-const PLAN_PRICES = { free: 0, starter: 49, professional: 149, enterprise: 499 }
+// Prices come from config/plans.js (single source of truth).
+const PLAN_PRICES = Object.fromEntries(Object.entries(require('../config/plans').PLANS).map(([k, p]) => [k, p.price]))
 const PLAN_LABELS = { free: 'Free', starter: 'Starter', professional: 'Professional', enterprise: 'Enterprise' }
 
 /* ── Activate subscription after successful payment ─────── */
@@ -25,11 +28,15 @@ async function activateSubscription(company_id, plan) {
 }
 
 /* ── Mark payment complete and activate subscription ───── */
+// Atomic processing → completed claim: concurrent pollers / webhook retries
+// activate the subscription at most once. Returns true if this call did it.
 async function completePayment(payment) {
-  await db.query(
-    `UPDATE payments SET status = 'completed', completed_at = NOW() WHERE id = ?`,
+  const [claim] = await db.query(
+    `UPDATE payments SET status = 'completed', completed_at = NOW()
+     WHERE id = ? AND status = 'processing'`,
     [payment.id]
   )
+  if (!claim.affectedRows) return false
   await db.query(
     `UPDATE invoices SET status = 'paid', paid_at = NOW() WHERE id = ?`,
     [payment.invoice_id]
@@ -41,6 +48,7 @@ async function completePayment(payment) {
     actorId: null, actorName: 'system',
     details: `${payment.payment_method} — $${payment.amount} — invoice ${payment.invoice_id}`,
   })
+  return true
 }
 
 /* ══ POST /api/payments/invoice — create invoice ══════════ */
@@ -232,12 +240,14 @@ router.get('/status/:id', verify, async (req, res) => {
         created_at:        payment.created_at,
       })
 
-      if (gs.status === 'completed') {
+      if (gs.status === 'completed' && gs.amount !== undefined && !amountsMatch(gs.amount, payment.amount)) {
+        console.error('[PAY] poll amount mismatch', { payment_id: payment.id })
+      } else if (gs.status === 'completed') {
         await completePayment(payment)
         payment.status = 'completed'
       } else if (gs.status === 'failed') {
         await db.query(
-          `UPDATE payments SET status = 'failed', failure_reason = ? WHERE id = ?`,
+          `UPDATE payments SET status = 'failed', failure_reason = ? WHERE id = ? AND status = 'processing'`,
           [gs.error || 'Payment declined', payment.id]
         )
         await db.query(
@@ -257,37 +267,59 @@ router.get('/status/:id', verify, async (req, res) => {
   } catch (err) { return res.status(500).json({ error: 'Could not fetch status' }) }
 })
 
-/* ══ POST /api/payments/webhook — Paynow webhook ══════════ */
-router.post('/webhook', async (req, res) => {
-  const { reference, status, paynowreference } = req.body
+/* ══ POST /api/payments/webhook — Paynow webhook ══════════
+   Raw body → hash verified over the exact message. A "paid" update is
+   confirmed by an independent, hash-verified poll before completing.
+   200 = processed, 400 = rejected, 500 = transient (Paynow retries). */
+router.post('/webhook', paynowRawBody, async (req, res) => {
   try {
-    if (!gateway.verifyWebhook(req.body)) {
-      console.warn('[PAY] webhook rejected: invalid Paynow hash')
-      return res.status(200).send('OK')
+    const { valid, fields, error } = gateway.verifyWebhook(req.body)
+    if (!valid) {
+      console.warn('[PAY] webhook rejected:', error || 'invalid Paynow hash')
+      return res.status(400).send('Rejected')
     }
-    const ref = paynowreference || reference
-    if (!ref) return res.status(200).send('OK')
 
+    // gateway_reference holds the Paynow poll URL (or the Paynow reference
+    // when no poll URL was returned) — exact match only.
+    const keys = [fields.pollurl, fields.paynowreference].filter(Boolean)
+    if (!keys.length) return res.status(400).send('Rejected')
     const [rows] = await db.query(
-      'SELECT * FROM payments WHERE gateway_reference LIKE ?',
-      [`%${ref}%`]
+      'SELECT * FROM payments WHERE gateway_reference IN (?) ORDER BY id DESC LIMIT 1',
+      [keys]
     )
     if (!rows.length) return res.status(200).send('OK')
     const payment = rows[0]
 
-    const s = status?.toLowerCase()
-    if ((s === 'paid' || s === 'awaiting delivery') && payment.status !== 'completed') {
-      await completePayment(payment)
-    } else if (s === 'cancelled' || s === 'disputed') {
+    if (!amountsMatch(fields.amount, payment.amount)) {
+      console.error('[PAY] webhook amount mismatch', { payment_id: payment.id })
+      return res.status(400).send('Rejected')
+    }
+    if (payment.status !== 'processing') return res.status(200).send('OK')
+
+    const outcome = protocol.normaliseStatus(fields.status)
+    if (outcome === 'paid') {
+      const gs = await gateway.checkStatus({
+        payment_id:        payment.id,
+        gateway_reference: payment.gateway_reference,
+        payment_method:    payment.payment_method,
+        created_at:        payment.created_at,
+      })
+      if (gs.status === 'completed' && (gs.amount === undefined || amountsMatch(gs.amount, payment.amount))) {
+        await completePayment(payment)
+      } else {
+        console.warn('[PAY] webhook paid status not confirmed by poll', { payment_id: payment.id, poll: gs.status })
+      }
+    } else if (outcome === 'failed') {
       await db.query(
-        `UPDATE payments SET status = 'failed', failure_reason = ?, gateway_response = ? WHERE id = ?`,
-        [status, JSON.stringify(req.body), payment.id]
+        `UPDATE payments SET status = 'failed', failure_reason = ?, gateway_response = ?
+         WHERE id = ? AND status = 'processing'`,
+        [fields.status, JSON.stringify({ ...fields, hash: undefined }), payment.id]
       )
     }
     return res.status(200).send('OK')
   } catch (err) {
     console.error('[PAY] webhook error:', err.message)
-    return res.status(200).send('OK')
+    return res.status(500).send('Error')
   }
 })
 

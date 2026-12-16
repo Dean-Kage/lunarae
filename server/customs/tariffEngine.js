@@ -2,6 +2,9 @@
 
 const { tariff_records } = require('../../data/lunarae_knowledge_base.json');
 const { codes: richCodes } = require('../customs-engine/database/tariffCodes.json');
+// Authoritative duty rates: SI 203/2022 + supplied amendments (see tariffSource.js).
+// The knowledge base and tariffCodes.json still supply VAT, controls and SADC/COMESA data.
+const tariffSource = require('./tariffSource');
 
 // Node require() caches both JSON files — subsequent requires() in other engines are free
 const baseMap = new Map(tariff_records.map(r => [r.hs_code, r]));
@@ -16,14 +19,15 @@ const richMap = new Map(richCodes.map(c => [c.hs_code, c]));
  * @param {string} hsCode  8-digit HS code
  * @returns {object}
  */
-function lookupTariff(hsCode) {
+function lookupTariff(hsCode, { asOf } = {}) {
   if (!hsCode) return { found: false, error: 'HS code is required' };
 
   const key = String(hsCode).replace(/[.\s-]/g, '');
   const base = baseMap.get(key);
   const rich = richMap.get(key);
+  const book = tariffSource.getLine(key, { asOf });
 
-  if (!base && !rich) {
+  if (!base && !rich && !book) {
     return { found: false, hsCode: key, error: `HS code ${key} not found in tariff schedule` };
   }
 
@@ -45,6 +49,22 @@ function lookupTariff(hsCode) {
     dutyGeneral = parseFloat((r.duty_rate * 100).toFixed(2));
   }
 
+  // The tariff book is authoritative for the general (MFN) duty whenever it has a rate.
+  let dutyKind = null, specific = null, dutySource = { rateSource: base ? 'knowledge_base' : 'tariffCodes', instrument: null, page: null, needsReview: true };
+  if (book) {
+    const pct = tariffSource.adValoremPct(book.duty);
+    if (pct != null) dutyGeneral = pct;
+    dutyKind = book.duty.kind;
+    if (['compound', 'specific', 'alternative'].includes(book.duty.kind)) {
+      specific = { kind: book.duty.kind, amount_usd: book.duty.amount_usd, per: book.duty.per };
+    }
+    dutySource = {
+      rateSource: book.rateSource, instrument: book.source && book.source.instrument,
+      page: book.source && book.source.page, needsReview: book.needsReview, reviewReason: book.reviewReason,
+      amendments: book.amendments,
+    };
+  }
+
   const vatRate = e.vat_rate != null
     ? e.vat_rate
     : (r.vat_rate != null ? parseFloat((r.vat_rate * 100).toFixed(2)) : null);
@@ -56,15 +76,17 @@ function lookupTariff(hsCode) {
   return {
     found: true,
     hsCode: key,
-    description: e.description || (r.description || '').replace(/Page \d+/g, '').replace(/\s+/g, ' ').trim() || null,
+    description: (book && book.fullDescription) || e.description || (r.description || '').replace(/Page \d+/g, '').replace(/\s+/g, ' ').trim() || null,
     unit: e.unit || r.unit || null,
 
     duty: {
       general:  dutyGeneral,
       sadc:     dutySadc,
       comesa:   dutyComesa,
-      type:     r.duty_type || (dutyGeneral === 0 ? 'free' : 'ad_valorem'),
-      original: r.duty_original || null,
+      type:     dutyKind || r.duty_type || (dutyGeneral === 0 ? 'free' : 'ad_valorem'),
+      original: (book && book.duty && book.duty.expr) || r.duty_original || null,
+      specific,             // { kind, amount_usd, per } for compound / specific / alternative duties
+      source:   dutySource, // instrument + page of the rate, and whether it needs human review
       // Convenience: which agreements have lower-than-MFN preferential rates
       sadc_preferential:   dutySadc   !== null && dutySadc   < dutyGeneral,
       comesa_preferential: dutyComesa !== null && dutyComesa < dutyGeneral,
@@ -82,7 +104,9 @@ function lookupTariff(hsCode) {
     },
 
     excise: {
-      applicable: e.excise_rate != null ? e.excise_rate > 0 : (r.has_excise || false),
+      // The book prints "+ Excise" on excisable lines. The knowledge base's has_excise flag read
+      // every "+" (including "+ US$x/kg" specific duty) as excise, so it is used only without a book line.
+      applicable: (e.excise_rate != null && e.excise_rate > 0) || (book ? !!book.duty.excise : (r.has_excise || false)),
       rate:       e.excise_rate || 0,
     },
 

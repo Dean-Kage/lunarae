@@ -21,6 +21,7 @@ const ctrl    = require('./paynowController');
 const webhook = require('./paynowWebhook');
 const val     = require('./paymentValidator');
 const logger  = require('./paymentLogger');
+const { rawBody: paynowRawBody } = require('./paynowProtocol');
 
 const adminGuard = [verify, reqRole('super_admin')];
 
@@ -50,18 +51,20 @@ router.post('/initiate', verify, async (req, res) => {
 
 /* ── POST /result ───────────────────────────────────────────
    Paynow result URL — called server-to-server by Paynow.
-   Must always return HTTP 200 so Paynow doesn't retry.
+   Body is kept raw so the hash is verified over the exact message.
+   200 = processed, 400 = rejected (bad signature), 500 = transient
+   error (Paynow retries; processing is idempotent).
    Never authenticated.
 ──────────────────────────────────────────────────────────── */
-router.post('/result', async (req, res) => {
+router.post('/result', paynowRawBody, async (req, res) => {
   try {
     const outcome = await webhook.processResult(req.body);
     console.log('[Paynow Routes] /result processed:', outcome);
+    return outcome.accepted ? res.status(200).send('OK') : res.status(400).send('Rejected');
   } catch (err) {
-    await logger.error('webhook_unhandled_error', { error: err.message, body: req.body });
+    await logger.error('webhook_unhandled_error', { error: err.message });
+    return res.status(500).send('Error');
   }
-  // Always 200 — Paynow will retry on any other status code
-  return res.status(200).send('OK');
 });
 
 /* ── GET /status/:reference ─────────────────────────────────

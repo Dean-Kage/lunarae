@@ -3,6 +3,16 @@
 // Lines that terminate the product table
 const TOTAL_BOUNDARY_RE = /^\s*(grand\s+total|total\s+cif|total\s+fob|total\s+amount|total\s+value|total\s+usd|total\s+price|sub[\s-]?total|subtotal|amount\s+due|net\s+amount|total\s*:)/i
 
+// Summary/charge lines that carry only a label and an amount, e.g.
+// "FOB total: 14833.00", "CIF TOTAL USD: 16463", "Freight: 1450", "Insurance 180".
+// Anchored to the whole line so real goods ("Freight forwarding straps") survive.
+const SUMMARY_LINE_RE = /^\s*(fob|cif|cfr|c\s*&\s*f|cnf|exw|fca|dap|ddp)?\s*(total|sub[\s-]?total|grand\s+total|freight|insurance|ins\.?|shipping|handling|discount|deposit|balance(\s+due)?|tax|vat|gst|duty|duties|(bank|other|packing|handling)\s+charges?|charges?)?\s*(total|value|amount|cost|charges?)?\s*(in\s+)?(usd|us\$|cny|rmb|eur|gbp|zar|zwg)?\s*[:=\-–]?\s*(usd|us\$|\$|cny|rmb|eur|gbp|zar|zwg)?\s*[\d.,\s]*$/i
+function isSummaryLine(text) {
+  const t = String(text || '').trim()
+  if (!t || !/[a-z]/i.test(t)) return false
+  return SUMMARY_LINE_RE.test(t)
+}
+
 // Lines that are definitively metadata — never a product row.
 // Pattern requires the keyword to appear at the START of a trimmed line (with optional colon/dash).
 const META_RE = /^\s*(proforma\s+invoice\b|commercial\s+invoice\b|invoice\s*$|bill\s+of\s+lading\b|packing\s+list\b|invoice\s*(no|number|#|date|ref|to|from)\b|exporter\b|shipper\b|consignee\b|notify\s+party\b|importer\b|buyer\b|seller\b|address\b|phone\b|tel\b|telephone\b|fax\b|email\b|date\s*[:\-–]|port\s+of\s+(loading|discharge|destination|entry)|country\s+of\s+(origin|destination)|payment\s+terms\b|delivery\s+terms\b|incoterms?\b|bank\b|swift\b|certificate\s+(no|number)\b|signature\b|page\s+\d+\s*(of\s+\d+)?$|vessel\b|flight\b|ref\s+no\b|po\s+no\b|contract\s+no\b|lc\s+no\b|date\s+of\s+(issue|shipment|departure|arrival)\b|ship\s+date\b|departure\s+date\b)/i
@@ -91,9 +101,11 @@ const COL_TYPE_MAP = [
 
 function classifyColumn(name) {
   const lc = name.trim().toLowerCase()
+  // A blank header is not a column we know ("".includes is always true — it used to become "desc")
+  if (!lc) return 'unknown'
   for (const [type, tokens] of COL_TYPE_MAP) {
     for (const token of tokens) {
-      if (lc === token || lc.includes(token) || token.includes(lc)) return type
+      if (lc === token || lc.includes(token) || (lc.length >= 3 && token.includes(lc))) return type
     }
   }
   return 'unknown'
@@ -158,9 +170,13 @@ function rejectionReason(row) {
   const raw = String(row?.rawLine || desc).trim()
   if (!desc) return 'Missing product description'
   if (TOTAL_BOUNDARY_RE.test(desc) || TOTAL_BOUNDARY_RE.test(raw)) return 'Invoice total or summary row'
+  if (isSummaryLine(desc) || isSummaryLine(raw)) return 'Invoice total or summary row'
   if (META_RE.test(desc) || META_RE.test(raw)) return 'Invoice header or party metadata'
   if (countHeaderKeywords(desc) >= 2) return 'Column header row'
-  if (!/[A-Za-z\u3400-\u9fff]{2,}/.test(desc)) return 'Description does not contain a product name'
+  // A model-code-only description ("68142-47A") is kept when the line has a value AND an HS code —
+  // dropping it would make the declaration short; it is flagged for review instead.
+  const codedLine = Number(row?.value ?? row?.total_value) > 0 && /^\d{6,10}$/.test(String(row?.hs ?? row?.hs_code ?? '').replace(/\D/g, ''))
+  if (!/[A-Za-z\u3400-\u9fff]{2,}/.test(desc) && !codedLine) return 'Description does not contain a product name'
   const hasCommercialSignal = Number(row?.value ?? row?.total_value) > 0 ||
     Number(row?.unitPrice ?? row?.unit_price) > 0 || row?.hs || row?.hs_code || /\d/.test(raw)
   if (!hasCommercialSignal) return 'No quantity, HS code, or monetary value detected'
@@ -290,7 +306,7 @@ function mapCellsToRow(cells, colTypes) {
       const raw  = cells[i]
       const cell = raw.replace(/[$€£¥]/g, '').trim()
       switch (colTypes[i]) {
-        case 'desc':      r.desc      = raw.trim(); break
+        case 'desc':      if (!r.desc || !r.desc.trim()) r.desc = raw.trim(); break // first non-empty description column wins
         case 'qty':       r.qty       = parseInt2(cell) || null; break
         case 'unit':      r.unit      = raw.trim() || null; break
         case 'unitPrice': r.unitPrice = parseNum(cell); break

@@ -84,26 +84,9 @@ function validateHsCode(hsCode) {
   }
 
   // ── CBCA ──────────────────────────────────────────────────────────────────
-  const cbcaRulesPresent =
-    r.cbca_always != null ||
-    r.cbca_if_above_usd1000 != null ||
-    e.cbca_required != null ||
-    e.cbca_always != null;
-
-  if (!cbcaRulesPresent) {
-    warnings.push('CBCA applicability is not defined — assume SI 35/2024 threshold rules apply');
-  } else {
-    const cbcaRequired =
-      e.cbca_required || e.cbca_always || r.cbca_always || r.cbca_if_above_usd1000 || false;
-    if (cbcaRequired) {
-      const siRefs = (e.si_references || []).concat(r.si_reference ? [r.si_reference] : []);
-      if (!siRefs.includes(CBCA_SI)) {
-        warnings.push(
-          `CBCA is marked as required but ${CBCA_SI} is not in the SI references — verify CBCA basis`
-        );
-      }
-    }
-  }
+  // SI 35/2024 lists every CBCA heading (data/controls/zw_cbca.json), so applicability is
+  // always defined: a code not in its First/Fourth Schedule simply needs no CBCA.
+  const cbcaRulesPresent = true;
 
   // ── Prohibited / Restricted ───────────────────────────────────────────────
   if (e.prohibited || r.prohibited) {

@@ -1,6 +1,6 @@
 'use strict';
 
-const { evaluate }              = require('../customs/customsDecisionEngine');
+const { evaluate, lookupRules } = require('../customs/customsDecisionEngine');
 const { getCache, setCache }    = require('./classificationCache');
 const { classify_ai, computeCompositeConfidence } = require('../customs/aiClassifier');
 
@@ -36,16 +36,44 @@ function staticCandidates(predictions = []) {
  *   ai_confidence,         [SPRINT 3 — when AI called]
  *   composite_confidence,  [SPRINT 3 — when AI called]
  */
-async function classifyItem({ desc, hs, qty, value, country }) {
+// Result for a code whose rates/controls come from lookupRules (cache hits and AI choices).
+function ruleFields(rules) {
+  const { tariff = {}, licences = {}, cbca = {}, surtax = {} } = rules || {};
+  return {
+    duty_rate:        tariff.duty?.general ?? null,
+    cbca_required:    !!(cbca.triggered),
+    licence_required: !!(licences.importLicenceRequired),
+    tariff, licences, cbca, surtax,
+    hs_description:   tariff.description || '',
+    regulatory_flags: {
+      cbca_required: !!(cbca.triggered),
+      licence_required: !!(licences.importLicenceRequired),
+      surtax_applicable: !!(surtax.surtaxApplicable),
+      sadc_treatment: tariff?.sadc || null,
+    },
+  };
+}
+
+async function classifyItem(item = {}, { companyId = null, origin = null, fobFactor = 1 } = {}) {
+  const { desc, hs, qty, value, country } = item;
+  const lineFob = (Number(value) || 0) * (Number(fobFactor) || 1) || undefined;
   const description = String(desc || '').trim();
   if (!description) {
     return { hs_code: hs || null, confidence: 0, needsAI: false, source: 'none' };
   }
 
-  // ── 1. Cache ─────────────────────────────────────────────────────────────
-  const cached = await getCache(description);
-  if (cached && cached.confidence >= CONFIDENCE_THRESHOLD) {
-    return { ...cached, fromCache: true, needsAI: false };
+  // ── 1. Cache: the DECISION only. Rates and controls are always looked up fresh ──
+  const cached = await getCache(description, companyId);
+  if (cached && cached.hs_code && cached.confidence >= CONFIDENCE_THRESHOLD) {
+    const rules = await lookupRules(cached.hs_code, { fobValue: lineFob, description, item, origin });
+    return {
+      hs_code: cached.hs_code, confidence: cached.confidence, source: cached.source,
+      ...ruleFields(rules),
+      reviewRequired: false, needsAI: false, fromCache: true,
+      reasoning: `Previously classified for this company as HS ${cached.hs_code}; rates and controls re-checked for this line`,
+      reasons: [], evidence: { classification_basis: ['company_cache'], missing_information: [], corpus_validated: true },
+      alternatives: [], static_candidates: [],
+    };
   }
 
   // ── 2. Customs Decision Engine (KB + Learned Reviews + Tariff) ───────────
@@ -56,6 +84,7 @@ async function classifyItem({ desc, hs, qty, value, country }) {
       quantity:   qty         || undefined,
       unitPrice:  (value && qty) ? value / qty : undefined,
       fobValue:   value        || undefined,
+      companyId,
     });
   } catch (e) {
     return { hs_code: hs || null, confidence: 0, needsAI: false, source: 'none', error: e.message };
@@ -63,15 +92,11 @@ async function classifyItem({ desc, hs, qty, value, country }) {
 
   const staticHsCode   = engineResult.classification?.hsCode     || hs    || null;
   const staticConf     = engineResult.classification?.confidence || 0;
-  const tariff         = engineResult.tariff    || {};
-  const licences       = engineResult.licences  || {};
-  const cbca           = engineResult.cbca      || {};
-  const surtax         = engineResult.surtax    || {};
+  let   tariff         = engineResult.tariff    || {};
+  let   licences       = engineResult.licences  || {};
+  let   cbca           = engineResult.cbca      || {};
+  let   surtax         = engineResult.surtax    || {};
 
-  // hs_description: prefer tariff.description, fall back to first prediction description
-  const hs_description = tariff.description
-    || engineResult.classification?.predictions?.[0]?.description
-    || '';
 
   // ── 3. AI Classification (when static confidence < threshold) ────────────
   let aiResult = null;
@@ -119,6 +144,18 @@ async function classifyItem({ desc, hs, qty, value, country }) {
     source = 'static_fallback';
   }
 
+  // ── 4b. Rates and controls must belong to the FINAL code (D3) ─────────────
+  const norm8 = c => String(c || '').replace(/\D/g, '');
+  if (finalHsCode && norm8(finalHsCode) !== norm8(staticHsCode)) {
+    const rules = await lookupRules(finalHsCode, { fobValue: lineFob, description, item, origin });
+    ({ tariff, licences, cbca, surtax } = rules);
+  }
+
+  // hs_description: from the final code's tariff line
+  const hs_description = tariff.description
+    || (norm8(finalHsCode) === norm8(staticHsCode) ? engineResult.classification?.predictions?.[0]?.description : '')
+    || '';
+
   const result = {
     hs_code:             finalHsCode,
     duty_rate:           tariff.duty?.general  ?? null,
@@ -162,9 +199,9 @@ async function classifyItem({ desc, hs, qty, value, country }) {
     },
   };
 
-  // Cache entries with reasonable confidence to avoid re-running engine
+  // Cache the decision for this company (served only at >= CONFIDENCE_THRESHOLD)
   if (finalConf >= 60 && finalHsCode) {
-    await setCache(description, result).catch(() => {});
+    await setCache(description, { hs_code: finalHsCode, confidence: finalConf, source }, companyId).catch(() => {});
   }
 
   return result;
@@ -174,7 +211,7 @@ async function classifyItem({ desc, hs, qty, value, country }) {
  * Classify an array of items concurrently (bounded by `concurrency`).
  * Results are returned in the same order as `items`.
  */
-async function classifyChunk(items, concurrency = 10) {
+async function classifyChunk(items, concurrency = 10, opts = {}) {
   const results = new Array(items.length);
   let next = 0;
 
@@ -182,7 +219,7 @@ async function classifyChunk(items, concurrency = 10) {
     while (next < items.length) {
       const i = next++;
       try {
-        results[i] = await classifyItem(items[i]);
+        results[i] = await classifyItem(items[i], opts);
       } catch (e) {
         results[i] = { hs_code: items[i].hs || null, confidence: 0, needsAI: false, error: e.message };
       }

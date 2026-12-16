@@ -5,7 +5,7 @@ export default function Register({ onNavigate }) {
   const { register } = useAuth()
   const [form, setForm] = useState({
     full_name: '', email: '', company_name: '',
-    phone: '', password: '', confirm_password: '',
+    phone: '', password: '', confirm_password: '', account_type: 'clearing_agent',
   })
   const [error,    setError]    = useState('')
   const [loading,  setLoading]  = useState(false)
@@ -33,7 +33,7 @@ export default function Register({ onNavigate }) {
   const fields = [
     { key: 'full_name',    label: 'Full Name',                  type: 'text',     placeholder: 'John Doe',             half: false },
     { key: 'email',        label: 'Email Address',              type: 'email',    placeholder: 'you@company.com',      half: false },
-    { key: 'company_name', label: 'Company / Firm Name',        type: 'text',     placeholder: 'Acme Clearing Agents', half: false },
+    { key: 'company_name', label: 'Company / Firm Name',        type: 'text',     placeholder: form.account_type === 'transporter' ? 'Acme Haulage' : 'Acme Clearing Agents', half: false },
     { key: 'phone',        label: 'Phone Number (optional)',     type: 'tel',      placeholder: '+263 77 xxx xxxx',     half: false },
     { key: 'password',     label: 'Password',                   type: showPass ? 'text' : 'password', placeholder: 'Min. 8 characters', half: true },
     { key: 'confirm_password', label: 'Confirm Password',       type: showPass ? 'text' : 'password', placeholder: 'Repeat password',   half: true },
@@ -93,6 +93,18 @@ export default function Register({ onNavigate }) {
           )}
 
           <form onSubmit={submit}>
+            {/* Account type: clearing agent, transporter, or both */}
+            <div style={{ marginBottom: 16 }}>
+              <span style={lbl}>I am a…</span>
+              <div role="radiogroup" aria-label="Account type" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
+                {[['clearing_agent', 'Clearing agent'], ['transporter', 'Transporter'], ['both', 'Both']].map(([v, l]) => {
+                  const on = form.account_type === v
+                  return <button key={v} type="button" role="radio" aria-checked={on} onClick={() => setForm(f => ({ ...f, account_type: v }))}
+                    style={{ padding: '10px 6px', borderRadius: 10, fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit',
+                             border: `1.5px solid ${on ? '#4F46E5' : '#E8EAED'}`, background: on ? 'rgba(79,70,229,0.07)' : '#fff', color: on ? '#4F46E5' : '#475569' }}>{l}</button>
+                })}
+              </div>
+            </div>
             {/* Full-width fields */}
             {fields.filter(f => !f.half).map(f => (
               <div key={f.key} style={{ marginBottom: 16 }}>

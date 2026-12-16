@@ -15,7 +15,7 @@ const C = {
 
 const PLAN_META = {
   free:         { label: 'Free',         boes: '5 / month',   users: '5',         price: '$0',     color: '#94A3B8' },
-  starter:      { label: 'Starter',      boes: '50 / month',  users: '10',        price: '$49/mo', color: '#3B82F6' },
+  starter:      { label: 'Starter',      boes: '50 / month',  users: '10',        price: '$49.99/mo', color: '#3B82F6' },
   professional: { label: 'Professional', boes: 'Unlimited',   users: '25',        price: '$149/mo', color: '#8B5CF6' },
   enterprise:   { label: 'Enterprise',   boes: 'Unlimited',   users: 'Unlimited', price: '$499/mo', color: '#4F46E5' },
 }

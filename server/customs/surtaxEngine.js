@@ -1,101 +1,137 @@
 'use strict';
+/**
+ * Surtax (Customs and Excise Act s97) — rates from the supplied instruments only.
+ *
+ *   data/surtax/zw_surtax.json  (built by server/scripts/surtax/build_surtax.js)
+ *     SI 112 of 2012   First Schedule 25% ad valorem; s3 trade-agreement exclusion (MW/NA/BW);
+ *                      second-hand 87.03 vehicles more than five years old
+ *     SI 50A of 2025   yoghurt moved out of the First Schedule; Second Schedule 30% ad valorem
+ *     SI 84 of 2026    Second Schedule steel deletions from 2026-05-11
+ *
+ * Surtax is charged on the value for duty purposes (VDP / CIF) — the caller multiplies.
+ * Replaces the Engine A tariffCodes.json surtax rates (10/20/30%, no source) used before 2026-12-14.
+ *
+ * Not decided here (returned as warnings so the line is reviewed, never silently changed):
+ *   - ZITA 2026 Lesson 2 says surtax is suspended on all excisable goods; the suspension
+ *     instrument was not supplied, and SI 50A/2025 lists excisable opaque beer (2203.00.19).
+ *   - Goods entered under the Malawi/Namibia/Botswana agreements are excluded (s3) only when
+ *     actually entered under that agreement, so the exclusion is offered, not applied.
+ */
+const path = require('path');
+const DATA = require(path.join(__dirname, '..', '..', 'data', 'surtax', 'zw_surtax.json'));
+const TARIFF = require(path.join(__dirname, '..', '..', 'data', 'tariff', 'zw_tariff.json')).lines;
 
-const { codes: richCodes } = require('../customs-engine/database/tariffCodes.json');
-const { tariff_records } = require('../../data/lunarae_knowledge_base.json');
+const SECOND_HAND = /\b(second[\s-]?hand|used|pre[\s-]?owned|ex[\s-]?japan|ex[\s-]?uk|reconditioned)\b/i;
+const NEW_GOODS   = /\bbrand[\s-]?new\b|\bnew\b/i;
+const today = () => new Date().toISOString().slice(0, 10);
 
-const richMap = new Map(richCodes.map(c => [c.hs_code, c]));
-const baseMap = new Map(tariff_records.map(r => [r.hs_code, r]));
+function inForce(e, asOf) {
+  return asOf >= e.effective_from && (!e.effective_to || asOf < e.effective_to);
+}
 
-const SURTAX_SI = 'SI 50A/2025';
+function statedYear(description, item = {}) {
+  if (item.year_of_manufacture) return Number(item.year_of_manufacture);
+  const m = String(description || '').match(/\b(19[5-9]\d|20[0-4]\d)\b/);
+  return m ? Number(m[1]) : null;
+}
 
-// Chapter-level surtax category map per SI 50A/2025
-const CHAPTER_CATEGORIES = {
-  2:  'Poultry and meat products',
-  50: 'Textile fibres',
-  51: 'Textile fibres',
-  52: 'Cotton fabrics',
-  53: 'Textile fibres',
-  54: 'Man-made filaments',
-  55: 'Man-made staple fibres',
-  56: 'Wadding, felt and nonwovens',
-  57: 'Carpets and floor coverings',
-  58: 'Special woven fabrics',
-  59: 'Impregnated textile fabrics',
-  60: 'Knitted or crocheted fabrics',
-  61: 'Knitted or crocheted clothing',
-  62: 'Woven clothing accessories',
-  63: 'Made-up textile articles',
-  64: 'Footwear',
-  85: 'Electronics and electrical equipment',
-};
-
-function getCategory(hsCode) {
-  const chapter = parseInt(String(hsCode).slice(0, 2), 10);
-  return { chapter, label: CHAPTER_CATEGORIES[chapter] || null };
+function vehicleSurtax(code, { asOf, description, item }) {
+  const V = DATA.vehicles;
+  if (!code.startsWith(V.heading)) return null;
+  const text = `${description || ''} ${item && item.condition || ''}`;
+  const secondHand = SECOND_HAND.test(text);
+  if (!secondHand && NEW_GOODS.test(text)) return null;
+  const year = statedYear(description, item || {});
+  const age  = year ? Number(asOf.slice(0, 4)) - year : null;
+  const basis = `${V.statutory.instrument} (p.${V.statutory.page}), rate per ${V.training_material.source}`;
+  if (secondHand && age != null && age > V.min_age_years_exclusive) {
+    return { rate: V.applied_rate_pct, applied: true, basis,
+      warning: `Surtax ${V.applied_rate_pct}%: second-hand 87.03 vehicle manufactured ${year} (${age} years, over 5). ${V.applied_note}` };
+  }
+  if (secondHand && age != null) return null; // second-hand, five years old or less
+  return { rate: 0, applied: false, basis,
+    warning: secondHand
+      ? `Second-hand 87.03 vehicle: surtax ${V.applied_rate_pct}% applies if more than five years old — enter the year of manufacture`
+      : `87.03 vehicle: surtax ${V.applied_rate_pct}% applies if second-hand and more than five years old — confirm condition and year of manufacture` };
 }
 
 /**
- * Return surtax information for a given HS code under SI 50A/2025.
- *
- * @param {string} hsCode  8-digit HS code
- * @returns {object}
+ * @param {string} hsCode 8-digit code
+ * @param {object} [opts]
+ * @param {string} [opts.asOf]        YYYY-MM-DD (default today)
+ * @param {string} [opts.description] line description (vehicle condition/year)
+ * @param {object} [opts.item]        raw line (year_of_manufacture, condition)
+ * @param {string} [opts.origin]      ISO-2 country of origin (s3 exclusion)
+ * @param {boolean}[opts.excisable]   tariff line carries excise
  */
-function lookupSurtax(hsCode) {
+function lookupSurtax(hsCode, { asOf, description, item, origin, excisable } = {}) {
   if (!hsCode) return { found: false, error: 'HS code is required' };
+  const key  = String(hsCode).replace(/[.\s-]/g, '');
+  const date = asOf || today();
+  const book = TARIFF[key];
 
-  const key = String(hsCode).replace(/[.\s-]/g, '');
-  const rich = richMap.get(key);
-  const base = baseMap.get(key);
+  const entries = DATA.lines[key] || [];
+  const live    = entries.filter(e => inForce(e, date));
+  const ended   = entries.filter(e => !inForce(e, date) && e.deleted_by && date >= e.effective_to);
+  const warnings = [];
+  let reviewRequired = false;
 
-  if (!rich && !base) {
-    return { found: false, hsCode: key, error: `HS code ${key} not found` };
+  // Highest schedule rate in force (a code is never in both at once after SI 50A, but be safe)
+  let hit = live.sort((a, b) => b.rate_pct - a.rate_pct)[0] || null;
+  let rate = hit ? hit.rate_pct : 0;
+  let si = hit ? hit.instrument : null;
+  let basis = hit ? `${hit.instrument}, ${hit.schedule} Schedule (${hit.section}), p.${hit.page}, printed ${hit.printed_code}` : null;
+  let verified = hit ? !hit.needs_review : null;
+  if (hit && hit.needs_review) { warnings.push(`Surtax schedule code renumbered: ${hit.review_reason}`); reviewRequired = true; }
+
+  const veh = vehicleSurtax(key, { asOf: date, description, item });
+  if (veh) {
+    warnings.push(veh.warning);
+    reviewRequired = true;
+    if (veh.applied && veh.rate > rate) { rate = veh.rate; si = DATA.vehicles.statutory.instrument; basis = veh.basis; verified = false; }
   }
 
-  const { chapter, label } = getCategory(key);
-  const surtaxRate = rich ? (rich.surtax_rate || 0) : 0;
-  const surtaxApplicable = surtaxRate > 0;
+  if (rate > 0 && excisable) {
+    warnings.push('ZITA 2026 Lesson 2 states surtax is suspended on excisable goods; the suspension instrument was not supplied — surtax charged per the schedule, confirm');
+    reviewRequired = true;
+  }
+  const possibleRelief = [];
+  const X = DATA.meta.excluded_origins;
+  if (rate > 0 && origin && X.codes.includes(String(origin).toUpperCase())) {
+    possibleRelief.push({ basis: X.basis, condition: X.rule, applied: false });
+    warnings.push(`Origin ${String(origin).toUpperCase()}: no surtax if entered under the trade agreement (${X.basis}) — not applied`);
+    reviewRequired = true;
+  }
 
+  const deleted = ended.find(e => e.deleted_by);
   return {
-    found: true,
+    found: !!book || entries.length > 0,
     hsCode: key,
-    description: rich
-      ? rich.description
-      : (base ? base.description.replace(/Page \d+/g, '').replace(/\s+/g, ' ').trim() : null),
-
-    surtaxApplicable,
-    surtaxRate,
-
-    si:      surtaxApplicable ? SURTAX_SI : null,
-    chapter,
-    category: label,
-
-    reason: surtaxApplicable
-      ? `${surtaxRate}% surtax under ${SURTAX_SI} — ${label || 'protected domestic industry'}`
-      : (label ? `Chapter ${chapter} (${label}) may attract surtax — verify current schedule` : null),
-
-    notes: rich ? (rich.notes || null) : null,
+    description: book ? book.description : null,
+    surtaxApplicable: rate > 0,
+    surtaxRate: rate,
+    si,
+    basis,
+    reason: rate > 0 ? `${rate}% surtax — ${basis}` : null,
+    rateSource: rate > 0 ? basis : null,
+    verified,
+    deletedBy: !hit && deleted ? `${deleted.deleted_by} (from ${deleted.effective_to})` : null,
+    warnings,
+    reviewRequired,
+    possibleRelief,
   };
 }
 
-/**
- * List all HS codes in the enriched database that carry a surtax.
- *
- * @returns {{ hsCode, description, surtaxRate, category, si }[]}
- */
-function listSurtaxable() {
-  return richCodes
-    .filter(c => c.surtax_rate > 0)
-    .map(c => {
-      const { label } = getCategory(c.hs_code);
-      return {
-        hsCode:      c.hs_code,
-        description: c.description,
-        surtaxRate:  c.surtax_rate,
-        category:    label,
-        si:          SURTAX_SI,
-      };
+/** Every code with surtax in force on asOf (vehicles excluded: they depend on age). */
+function listSurtaxable({ asOf } = {}) {
+  const date = asOf || today();
+  return Object.entries(DATA.lines)
+    .map(([code, es]) => {
+      const e = es.filter(x => inForce(x, date)).sort((a, b) => b.rate_pct - a.rate_pct)[0];
+      return e && { hsCode: code, description: TARIFF[code] ? TARIFF[code].description : e.printed_description, surtaxRate: e.rate_pct, si: e.instrument, schedule: e.schedule };
     })
-    .sort((a, b) => b.surtaxRate - a.surtaxRate);
+    .filter(Boolean)
+    .sort((a, b) => b.surtaxRate - a.surtaxRate || a.hsCode.localeCompare(b.hsCode));
 }
 
-module.exports = { lookupSurtax, listSurtaxable };
+module.exports = { lookupSurtax, listSurtaxable, meta: () => DATA.meta };

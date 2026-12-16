@@ -11,8 +11,11 @@
  * Authoritative rule (per buildLineItem comment and P0 completion doc):
  *   duty    = CIF × dutyRate
  *   excise  = (CIF + duty) × exciseRate
- *   vatBase = CIF + duty + excise          ← surtax NOT included
- *   surtax  = CIF × surtaxRate             ← parallel tax, not in vatBase
+ *   surtax  = CIF × surtaxRate (tariff line's own rate)
+ *   vatBase = CIF + duty + excise ← surtax EXCLUDED (owner decision 2026-12-14, per ZITA 2026
+ *             Lesson 2 "VTP = VDP + Customs duty + excise duty"; reverses the 2026-11-21 rule;
+ *             see server/customs/vatRule.js). Surtax rates: SI 112/2012 + SI 50A/2025
+ *             (server/customs/surtaxEngine.js).
  */
 
 const assert        = require('assert');
@@ -75,45 +78,44 @@ test('P4-1B: Plain goods — VAT amount = base × rate', () => {
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
-// TEST 2 — Surtax goods (clothing 61091000 — 40% duty, 30% surtax, no excise)
-// Expected: vatBase = CIF + duty (surtax NOT in vatBase)
+// TEST 2 — Surtax goods (frozen whole chicken 02071200 — SI 112/2012 First Schedule 25%)
+// Expected: vatBase = CIF + duty (+ excise); surtax is NOT in the VAT base (2026-12-14)
 // ─────────────────────────────────────────────────────────────────────────────
 test('P4-2A: Surtax goods — evaluateImport vatBase excludes surtax', () => {
   const CIF = 1000;
-  const r   = customsEngine.evaluateImport({ hsCode: '61091000', cifValue: CIF });
+  const r   = customsEngine.evaluateImport({ hsCode: '02071200', cifValue: CIF });
 
-  assert.ok(r.surtax.amount > 0, 'Clothing should have non-zero surtax');
-  assert.strictEqual(r.excise.amount, 0, 'Clothing should have 0 excise');
+  assert.ok(r.surtax.amount > 0, 'Frozen chicken should have non-zero surtax');
+  assert.strictEqual(r.excise.amount, 0, 'Chicken should have 0 excise');
 
-  // Surtax must NOT be included in VAT base
-  const vatBaseWithSurtax = round2(CIF + r.duty.amount + r.surtax.amount);
-  assert.notStrictEqual(r.vat.base, vatBaseWithSurtax,
-    `vatBase MUST NOT include surtax (would be ${vatBaseWithSurtax})`);
-
-  // VAT base must be exactly CIF + duty
   const expectedVatBase = round2(CIF + r.duty.amount);
   assert.strictEqual(r.vat.base, expectedVatBase,
-    `vatBase: expected CIF+duty=${expectedVatBase}, got ${r.vat.base}`);
+    `vatBase: expected CIF+duty=${expectedVatBase} (surtax excluded), got ${r.vat.base}`);
 });
 
 test('P4-2B: Surtax goods — surtax still counted in totalTaxes', () => {
-  const r = customsEngine.evaluateImport({ hsCode: '61091000', cifValue: 1000 });
-  // Total taxes must include surtax even though it's not in vatBase
+  const r = customsEngine.evaluateImport({ hsCode: '02071200', cifValue: 1000 });
   const reconstructed = round2(r.duty.amount + r.surtax.amount + r.excise.amount + r.vat.amount);
   assert.strictEqual(r.totalTaxes, reconstructed,
     `totalTaxes: expected ${reconstructed}, got ${r.totalTaxes}`);
-  assert.ok(r.surtax.amount > 0, 'Surtax amount must be positive for clothing');
+  assert.ok(r.surtax.amount > 0, 'Surtax amount must be positive for chicken');
 });
 
 test('P4-2C: Surtax goods — specific values (CIF=1000)', () => {
-  // CIF=1000, duty=40%→400, surtax=30%→300, excise=0
-  // vatBase = 1000+400+0 = 1400; VAT@15.5% = 217.00
-  const r = customsEngine.evaluateImport({ hsCode: '61091000', cifValue: 1000 });
-  assert.strictEqual(r.duty.amount,   400,   `duty: expected 400, got ${r.duty.amount}`);
-  assert.strictEqual(r.surtax.amount, 300,   `surtax: expected 300, got ${r.surtax.amount}`);
+  // SI 112/2012: 25% surtax on VDP → 250; vatBase = CIF + duty (surtax excluded)
+  const r = customsEngine.evaluateImport({ hsCode: '02071200', cifValue: 1000 });
+  assert.strictEqual(r.surtax.rate_pct, 25,  `surtax rate: expected 25, got ${r.surtax.rate_pct}`);
+  assert.strictEqual(r.surtax.amount, 250,   `surtax: expected 250, got ${r.surtax.amount}`);
+  assert.strictEqual(r.surtax.si_reference, 'SI 112 of 2012', `surtax SI: got ${r.surtax.si_reference}`);
   assert.strictEqual(r.excise.amount, 0,     `excise: expected 0, got ${r.excise.amount}`);
-  assert.strictEqual(r.vat.base,      1400,  `vatBase: expected 1400, got ${r.vat.base}`);
-  assert.strictEqual(r.vat.amount,    217,   `vat: expected 217.00, got ${r.vat.amount}`);
+  assert.strictEqual(r.vat.base, round2(1000 + r.duty.amount), `vatBase: expected ${round2(1000 + r.duty.amount)}, got ${r.vat.base}`);
+});
+
+test('P4-2D: Clothing (61091000) carries no surtax — not in SI 112/2012 or SI 50A/2025', () => {
+  const r = customsEngine.evaluateImport({ hsCode: '61091000', cifValue: 1000 });
+  assert.strictEqual(r.surtax.amount, 0, `surtax: expected 0, got ${r.surtax.amount}`);
+  assert.strictEqual(r.vat.base, 1400, `vatBase: expected 1400, got ${r.vat.base}`);
+  assert.strictEqual(r.vat.amount, 217, `vat: expected 217, got ${r.vat.amount}`);
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -165,9 +167,9 @@ test('P4-3C: Excise goods — VAT amount = vatBase × vatRate', () => {
 
 // ─────────────────────────────────────────────────────────────────────────────
 // TEST 4 — Combined edge case (surtax + excise goods: cigarettes 24022000)
-// Expected: vatBase = CIF + duty + excise; surtax not in vatBase
+// Expected: vatBase = CIF + duty + excise (surtax never in the base)
 // ─────────────────────────────────────────────────────────────────────────────
-test('P4-4A: Combined surtax+excise — vatBase excludes surtax, includes excise', () => {
+test('P4-4A: Combined surtax+excise — vatBase = CIF + duty + excise', () => {
   const CIF = 800;
   const r   = customsEngine.evaluateImport({ hsCode: '24022000', cifValue: CIF });
 
@@ -222,21 +224,21 @@ test('P4-5A: apply-review formula — excise base is (CIF+duty)', () => {
 });
 
 test('P4-5B: apply-review formula — surtax goods (chicken 02071200)', () => {
-  const HS  = '02071200'; // frozen chicken — surtax=20%, typically duty=40%
+  const HS  = '02071200'; // frozen chicken — surtax 25% (SI 112/2012), typically duty=40%
   const CIF = 600;
   const tariff = tariffService.getFullTariff(HS, 'general');
   assert.ok(tariff, 'Chicken tariff must exist');
 
   const dutyRate = (tariff.duty_rate ?? 20) / 100;
   const excRate  = (tariff.excise_rate ?? 0) / 100;
-  const surRate  = (tariff.surtax_rate ?? 0) / 100;
+  const surRate  = require('../surtaxEngine').lookupSurtax(HS).surtaxRate / 100;
   const vatRate  = (tariff.vat_rate ?? 15.5) / 100;
 
   const duty    = round2(CIF * dutyRate);
   const excise  = round2((CIF + duty) * excRate);   // (CIF+duty) base — authoritative rule
-  const vatBase = round2(CIF + duty + excise);       // surtax NOT included
+  const surtax  = round2(CIF * surRate);             // surtax on CIF at the tariff's rate
+  const vatBase = round2(CIF + duty + excise);          // surtax excluded (owner decision 2026-12-14)
   const vat     = round2(vatBase * vatRate);
-  const surtax  = round2(CIF * surRate);             // surtax on CIF only
 
   const r = customsEngine.evaluateImport({ hsCode: HS, cifValue: CIF });
 

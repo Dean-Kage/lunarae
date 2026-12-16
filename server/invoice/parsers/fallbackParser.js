@@ -56,6 +56,17 @@ function parse(text) {
     const before = tokens.slice(0, valIdx)
     while (before.length > 0 && isUnit(before[before.length - 1])) before.pop()
 
+    // "… 40  145.00  5800.00": the decimal just before the line total is the unit
+    // price, not the quantity. Only treat it so when qty × price reconciles with
+    // the total, so lines with other numeric layouts keep their old behaviour.
+    if (before.length >= 2) {
+      const last = before[before.length - 1], prev = before[before.length - 2]
+      if (/^\d[\d,]*\.\d{1,4}$/.test(last) && /^\d[\d,]*$/.test(prev)) {
+        const up = parseNum(last), q = parseInt2(prev)
+        if (up > 0 && q > 0 && Math.abs(q * up - value) <= Math.max(value * 0.02, 0.05)) before.pop()
+      }
+    }
+
     let qtyIdx = -1, qty = 1
     for (let i = before.length - 1; i >= 0; i--) {
       if (isUnit(before[i])) continue

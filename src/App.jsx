@@ -1,10 +1,11 @@
-import { useState, lazy, Suspense } from 'react'
+import { useState, useEffect, lazy, Suspense } from 'react'
 import { Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom'
 import { AuthProvider, useAuth } from './context/AuthContext.jsx'
 import Landing          from './pages/Landing.jsx'
 import ZimraBOEViewer   from './pages/ZimraBOEViewer.jsx'
 import Dashboard        from './pages/Dashboard.jsx'
 const LunaraeBOE       = lazy(() => import('./pages/LunaraeBOE.jsx'))
+const BoeWorkspace     = lazy(() => import('./pages/BoeWorkspace.jsx'))   // preview of the new BOE workspace
 const SuperAdmin        = lazy(() => import('./pages/SuperAdmin.jsx'))
 const InvoiceAnalytics  = lazy(() => import('./pages/InvoiceAnalytics.jsx'))
 import Profile          from './pages/Profile.jsx'
@@ -20,18 +21,31 @@ import PaymentFailed      from './pages/PaymentFailed.jsx'
 import PaymentPending     from './pages/PaymentPending.jsx'
 import ActivityCenter    from './pages/ActivityCenter.jsx'
 import Worksheet         from './pages/Worksheet.jsx'
+const Communications   = lazy(() => import('./pages/Communications.jsx'))
+const Shipments        = lazy(() => import('./pages/Shipments.jsx'))
+const Clients          = lazy(() => import('./pages/Clients.jsx'))
+const Trips            = lazy(() => import('./pages/Trips.jsx'))
+const Fleet            = lazy(() => import('./pages/Fleet.jsx'))
+const DriverTrip       = lazy(() => import('./pages/DriverTrip.jsx'))
+const Invoices         = lazy(() => import('./pages/Invoices.jsx'))
+const InvoicePrint     = lazy(() => import('./pages/InvoicePrint.jsx'))
+const TrackShipment    = lazy(() => import('./pages/TrackShipment.jsx'))
+const Privacy          = lazy(() => import('./pages/Privacy.jsx'))
 import SubscriptionGate    from './components/SubscriptionGate.jsx'
 import Login            from './pages/Login.jsx'
 import Register         from './pages/Register.jsx'
 import ForgotPassword   from './pages/ForgotPassword.jsx'
 import AcceptInvite     from './pages/AcceptInvite.jsx'
 import AppShell         from './layouts/AppShell.jsx'
+import OnboardingFlow   from './pages/OnboardingFlow.jsx'
+import { TourManager }  from './components/tour/GuidedTour.jsx'
 
 /* ── Page name → URL path mapping (used by onNavigate callers) ── */
 const PAGE_ROUTES = {
   home:            '/dashboard',
   dashboard:       '/dashboard',
   boe:             '/boe',
+  boe_workspace:   '/boe/workspace',
   zimra:           '/viewer',
   viewer:          '/viewer',
   profile:         '/profile',
@@ -46,6 +60,12 @@ const PAGE_ROUTES = {
   payments:        '/payments',
   activity:        '/activity',
   worksheet:       '/worksheet',
+  communications:  '/communications',
+  shipments:       '/shipments',
+  clients:         '/clients',
+  trips:           '/trips',
+  invoices:        '/invoices',
+  fleet:           '/fleet',
   'payment-success': '/payment/success',
   'payment-failed':  '/payment/failed',
   'payment-pending': '/payment/pending',
@@ -102,6 +122,19 @@ function AppInner() {
   const location = useLocation()
   const [checkoutPlan, setCheckoutPlan] = useState(null)
 
+  // ── Onboarding flow — show full-page flow for new users ──────────────────
+  const ONBOARDING_KEY = 'lunarae_onboarding_v2_done'
+  const [showOnboarding, setShowOnboarding] = useState(false)
+
+  useEffect(() => {
+    if (!user) return
+    if (localStorage.getItem(ONBOARDING_KEY)) return
+    // Show onboarding for new accounts (created within the last 7 days)
+    const created = user.created_at ? new Date(user.created_at) : null
+    const isNew   = created && (Date.now() - created.getTime()) < 7 * 24 * 60 * 60 * 1000
+    if (isNew) setShowOnboarding(true)
+  }, [user])
+
   /* navigate() keeps backward-compatible string-based API used by all pages */
   const navigate = (dest, param = null) => {
     if (dest === 'checkout' && param) setCheckoutPlan(param)
@@ -138,6 +171,7 @@ function AppInner() {
   }
 
   return (
+    <>
     <Routes>
       {/* ── Public / guest routes ──────────────────────────── */}
       <Route path="/" element={
@@ -158,6 +192,11 @@ function AppInner() {
 
       {/* ── Payment status pages (standalone, no shell) ────── */}
       <Route path="/payment/success" element={<PaymentSuccess onNavigate={navigate} />} />
+      <Route path="/track/:token" element={<Suspense fallback={<LazySpinner />}><TrackShipment /></Suspense>} />
+      {/* Public driver trip link (no login) */}
+      <Route path="/drive/:token" element={<Suspense fallback={<LazySpinner />}><DriverTrip /></Suspense>} />
+      {/* Public privacy policy (required by Meta for the WhatsApp app); open to everyone */}
+      <Route path="/privacy" element={<Suspense fallback={<LazySpinner />}><Privacy onNavigate={() => rnav(user ? '/dashboard' : '/')} /></Suspense>} />
       <Route path="/payment/failed"  element={<PaymentFailed  onNavigate={navigate} />} />
       <Route path="/payment/pending" element={<PaymentPending onNavigate={navigate} />} />
 
@@ -167,6 +206,17 @@ function AppInner() {
           <SubscriptionGate onNavigate={navigate}>
             <Suspense fallback={<LazySpinner />}>
               <LunaraeBOE onNavigate={navigate} />
+            </Suspense>
+          </SubscriptionGate>
+        </ProtectedRoute>
+      } />
+
+      {/* ── BOE workspace (preview, alongside /boe) — same gate as /boe ── */}
+      <Route path="/boe/workspace" element={
+        <ProtectedRoute>
+          <SubscriptionGate onNavigate={navigate}>
+            <Suspense fallback={<LazySpinner />}>
+              <BoeWorkspace onNavigate={navigate} />
             </Suspense>
           </SubscriptionGate>
         </ProtectedRoute>
@@ -189,9 +239,10 @@ function AppInner() {
       {/* ── Authenticated pages with AppShell ─────────────── */}
       <Route path="/dashboard" element={
         <ProtectedRoute>
+          {user && user.company_type === 'transporter' ? <Navigate to="/trips" replace /> :
           <AppShell onNavigate={navigate} page="home">
             <Dashboard onNavigate={navigate} />
-          </AppShell>
+          </AppShell>}
         </ProtectedRoute>
       } />
 
@@ -286,10 +337,79 @@ function AppInner() {
       } />
 
       {/* ── Catch-all ──────────────────────────────────────── */}
+      <Route path="/shipments" element={
+        <ProtectedRoute>
+          <AppShell onNavigate={navigate} page="shipments">
+            <Suspense fallback={<LazySpinner />}>
+              <Shipments />
+            </Suspense>
+          </AppShell>
+        </ProtectedRoute>
+      } />
+      <Route path="/invoices" element={
+        <ProtectedRoute>
+          <AppShell onNavigate={navigate} page="invoices">
+            <Suspense fallback={<LazySpinner />}><Invoices /></Suspense>
+          </AppShell>
+        </ProtectedRoute>
+      } />
+      <Route path="/invoices/:id/print" element={
+        <ProtectedRoute>
+          <Suspense fallback={<LazySpinner />}><InvoicePrint /></Suspense>
+        </ProtectedRoute>
+      } />
+      <Route path="/trips" element={
+        <ProtectedRoute>
+          <AppShell onNavigate={navigate} page="trips">
+            <Suspense fallback={<LazySpinner />}><Trips /></Suspense>
+          </AppShell>
+        </ProtectedRoute>
+      } />
+      <Route path="/fleet" element={
+        <ProtectedRoute>
+          <AppShell onNavigate={navigate} page="fleet">
+            <Suspense fallback={<LazySpinner />}><Fleet /></Suspense>
+          </AppShell>
+        </ProtectedRoute>
+      } />
+      <Route path="/clients" element={
+        <ProtectedRoute>
+          <AppShell onNavigate={navigate} page="clients">
+            <Suspense fallback={<LazySpinner />}>
+              <Clients onNavigate={p => rnav(p)} />
+            </Suspense>
+          </AppShell>
+        </ProtectedRoute>
+      } />
+      <Route path="/communications" element={
+        <ProtectedRoute>
+          <AppShell onNavigate={navigate} page="communications">
+            <Suspense fallback={<LazySpinner />}>
+              <Communications onNavigate={navigate} />
+            </Suspense>
+          </AppShell>
+        </ProtectedRoute>
+      } />
       <Route path="*" element={
         user ? <Navigate to="/dashboard" replace /> : <Navigate to="/" replace />
       } />
     </Routes>
+
+    {/* ── Full-page onboarding overlay for new users ──────── */}
+    {/* Never over public customer pages such as /track/:token */}
+    {showOnboarding && user && user.company_type !== 'transporter' && !location.pathname.startsWith('/track/') && !location.pathname.startsWith('/drive/') && !location.pathname.endsWith('/print') && location.pathname !== '/privacy' && (
+      <OnboardingFlow
+        onNavigate={(dest) => {
+          setShowOnboarding(false)
+          navigate(dest)
+        }}
+        onComplete={() => setShowOnboarding(false)}
+      />
+    )}
+
+    {/* ── Guided tour: starts once per page for first-time users; "?" button replays it ── */}
+    <TourManager user={user} suspended={showOnboarding && user?.company_type !== 'transporter'} navigate={rnav} />
+    </>
   )
 }
 

@@ -28,6 +28,8 @@
 
 const router  = require('express').Router()
 const verify  = require('../middleware/auth')
+const { invoiceExtractLimiter, aiLimiter } = require('../middleware/rateLimiter')
+const requireRole = require('../middleware/requireRole')
 const multer  = require('multer')
 const path    = require('path')
 const fs      = require('fs')
@@ -99,15 +101,27 @@ router.get('/health', (req, res) => {
 
 // ── Helper ────────────────────────────────────────────────────────────────────
 
+// Company scope for invoice data. super_admin = platform-wide; any other user
+// must belong to a company (a missing company_id never widens access).
+function invoiceScope(req, res, next) {
+  const { role, company_id } = req.user || {}
+  if (role === 'super_admin') { req.invoiceScope = { platform: true, companyId: company_id ?? null }; return next() }
+  if (company_id == null) return res.status(403).json({ error: 'Your account is not linked to a company' })
+  req.invoiceScope = { platform: false, companyId: company_id }
+  return next()
+}
+
 function userId(req) {
   return req.user ? (req.user.id || req.user.userId || null) : null
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
 // POST /api/invoice/extract
-// No auth required (matches existing /api/extract behaviour)
+// Auth required. Order matters: verify → per-user rate limit → multer, so an
+// unauthenticated or rate-limited request is rejected before any upload is
+// parsed or written to disk and before PDF/OCR processing.
 // ─────────────────────────────────────────────────────────────────────────────
-router.post('/extract', upload.single('file'), async (req, res) => {
+router.post('/extract', verify, invoiceExtractLimiter, upload.single('file'), async (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'No file uploaded' })
 
   // Phase 2: security check
@@ -128,6 +142,7 @@ router.post('/extract', upload.single('file'), async (req, res) => {
       tables:      result.tables,
       warnings:    [...(result.warnings || []), ...sec.warnings],
       diagnostics: result.diagnostics || {},
+      language:    require('./translate').detectLanguage(result.text || ''),
       filename:    originalname,
       filesize:    size,
     })
@@ -135,6 +150,26 @@ router.post('/extract', upload.single('file'), async (req, res) => {
     await cleanupFile(filePath)
     console.error('[invoice/extract]', err.message)
     return res.status(500).json({ error: 'Extraction failed: ' + err.message })
+  }
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// POST /api/invoice/detect-language   { text } → { lang, name, isEnglish, confidence }  (local)
+// POST /api/invoice/translate         { text } → { text, original, from, warnings, model }
+//   Sends the text to the AI provider — only called when the user clicks "Translate".
+// ─────────────────────────────────────────────────────────────────────────────
+router.post('/detect-language', verify, (req, res) => {
+  res.json(require('./translate').detectLanguage(String((req.body || {}).text || '').slice(0, 200000)))
+})
+router.post('/translate', verify, aiLimiter, async (req, res) => {
+  try {
+    const out = await require('./translate').translateText(String((req.body || {}).text || ''))
+    console.log(`[invoice/translate] user ${req.user && req.user.id} ${out.from.lang} → en, ${out.original.length} chars`)
+    res.json(out)
+  } catch (err) {
+    const status = err.status || 500
+    if (status >= 500) console.error('[invoice/translate]', err.message)
+    res.status(status).json({ error: status >= 500 && status !== 502 && status !== 503 ? 'Translation failed' : err.message })
   }
 })
 
@@ -152,22 +187,37 @@ router.post('/parse', verify, async (req, res) => {
     const layoutInfo    = detectLayout(text || '', tables || [], method || '')
     const parsed        = await parseInvoiceWithAI(text || '', tables || [], layoutInfo, method || '')
     const totalsResult  = checkTotals(parsed.rows, parsed.invoiceTotal)
-    const finalRows     = (totalsResult.wasRepaired && totalsResult.repaired)
+    // A total read from a spreadsheet's TOTAL row is only compared, never used to rescale line values
+    const sheetTotal    = parsed.invoiceTotalSource === 'sheet'
+    const finalRows     = (!sheetTotal && totalsResult.wasRepaired && totalsResult.repaired)
       ? totalsResult.repaired
       : parsed.rows
+    // Workbooks with several item sheets: every sheet's rows, so the review screen can switch sheets
+    const { prepareAttempt } = require('./orchestrator')
+    const sheets = parsed.parsedBy === 'native_excel' && Array.isArray(parsed.sheets)
+      ? parsed.sheets.map(sh => ({
+          name: sh.name, lines: sh.lines, lineSum: sh.lineSum, qtySum: sh.qtySum, hsCount: sh.hsCount,
+          declaredTotal: sh.declaredTotal, rows: prepareAttempt({ rows: sh.rows }, 'native_excel').rows,
+        }))
+      : null
 
     const warnings = []
-    if (totalsResult.warning) warnings.push(totalsResult.warning)
+    if (totalsResult.warning) warnings.push(sheetTotal && totalsResult.wasRepaired
+      ? `Lines add up to ${totalsResult.computed} but the sheet's TOTAL says ${totalsResult.declared} — line values were NOT changed; check the lines`
+      : totalsResult.warning)
 
     return res.json({
       rows:             finalRows,
       layout:           layoutInfo.layout,
       currency:         parsed.currency,
       invoiceTotal:     parsed.invoiceTotal,
+      invoiceTotalSource: parsed.invoiceTotalSource || null,
+      sheets,
+      sheetChoice:      sheets ? parsed.sheetChoice : null,
       computedTotal:    totalsResult.computed,
       totalsMatch:      totalsResult.match,
       totalsVariance:   totalsResult.variance,
-      wasRepaired:      totalsResult.wasRepaired,
+      wasRepaired:      !sheetTotal && totalsResult.wasRepaired,
       warnings,
       layoutConfidence: layoutInfo.confidence,
       parseConfidence:  parsed.parseConfidence,
@@ -231,15 +281,17 @@ router.post('/corrections', verify, async (req, res) => {
 // ─────────────────────────────────────────────────────────────────────────────
 // GET /api/invoice/corrections/supplier/:name
 // ─────────────────────────────────────────────────────────────────────────────
-router.get('/corrections/supplier/:name', verify, async (req, res) => {
+router.get('/corrections/supplier/:name', verify, invoiceScope, async (req, res) => {
   try {
+    const s = req.invoiceScope
+    const companyFilter = s.platform ? '' : ' AND created_by IN (SELECT id FROM users WHERE company_id = ?)'
     const [rows] = await db.execute(
       `SELECT id, filename, layout, corrected_rows, created_at
          FROM invoice_parse_corrections
-        WHERE supplier_name = ?
+        WHERE supplier_name = ?${companyFilter}
         ORDER BY created_at DESC
         LIMIT 50`,
-      [req.params.name]
+      s.platform ? [req.params.name] : [req.params.name, s.companyId]
     )
     const parsed = rows.map(r => {
       try { return { ...r, corrected_rows: JSON.parse(r.corrected_rows) } }
@@ -421,8 +473,15 @@ router.post('/compare', verify, async (req, res) => {
 // ─────────────────────────────────────────────────────────────────────────────
 // GET /api/invoice/timeline/:id
 // ─────────────────────────────────────────────────────────────────────────────
-router.get('/timeline/:id', verify, async (req, res) => {
+router.get('/timeline/:id', verify, invoiceScope, async (req, res) => {
   try {
+    if (!req.invoiceScope.platform) {
+      const [own] = await db.execute(
+        'SELECT 1 FROM document_uploads WHERE upload_id = ? AND user_id IN (SELECT id FROM users WHERE company_id = ?) LIMIT 1',
+        [req.params.id, req.invoiceScope.companyId]
+      )
+      if (!own.length) return res.status(404).json({ error: 'Upload not found' })
+    }
     const timeline = await getTimeline(req.params.id)
     if (!timeline) return res.status(404).json({ error: 'Upload not found' })
     return res.json({ success: true, timeline })
@@ -447,7 +506,7 @@ router.get('/uploads', verify, async (req, res) => {
 // ─────────────────────────────────────────────────────────────────────────────
 // GET /api/invoice/supplier/profile/:name
 // ─────────────────────────────────────────────────────────────────────────────
-router.get('/supplier/profile/:name', verify, async (req, res) => {
+router.get('/supplier/profile/:name', verify, requireRole('super_admin'), async (req, res) => {
   try {
     const profile = await getProfile(decodeURIComponent(req.params.name))
     if (!profile) return res.status(404).json({ error: 'Supplier profile not found' })
@@ -461,10 +520,10 @@ router.get('/supplier/profile/:name', verify, async (req, res) => {
 // Analytics routes  (admin only — caller passes auth; role check optional here)
 // ─────────────────────────────────────────────────────────────────────────────
 
-router.get('/analytics', verify, async (req, res) => {
+router.get('/analytics', verify, invoiceScope, async (req, res) => {
   try {
     const days   = Number(req.query.days) || 30
-    const result = await analytics.fullSummary(days)
+    const result = await analytics.fullSummary(days, req.invoiceScope)
     return res.json({ success: true, ...result })
   } catch (err) {
     console.error('[invoice/analytics]', err.message)
@@ -472,7 +531,7 @@ router.get('/analytics', verify, async (req, res) => {
   }
 })
 
-router.get('/analytics/suppliers', verify, async (req, res) => {
+router.get('/analytics/suppliers', verify, requireRole('super_admin'), async (req, res) => {
   try {
     const data = await analytics.topSuppliers(Number(req.query.limit) || 10)
     return res.json({ success: true, suppliers: data })
@@ -481,7 +540,7 @@ router.get('/analytics/suppliers', verify, async (req, res) => {
   }
 })
 
-router.get('/analytics/hscodes', verify, async (req, res) => {
+router.get('/analytics/hscodes', verify, requireRole('super_admin'), async (req, res) => {
   try {
     const data = await analytics.topHsCodes(Number(req.query.limit) || 15)
     return res.json({ success: true, hsCodes: data })
@@ -490,7 +549,7 @@ router.get('/analytics/hscodes', verify, async (req, res) => {
   }
 })
 
-router.get('/analytics/products', verify, async (req, res) => {
+router.get('/analytics/products', verify, requireRole('super_admin'), async (req, res) => {
   try {
     const data = await analytics.topProducts(Number(req.query.limit) || 15)
     return res.json({ success: true, products: data })

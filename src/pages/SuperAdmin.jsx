@@ -6,7 +6,7 @@ import {
   Search, Menu, X, ChevronLeft, TrendingUp, TrendingDown,
   Activity, AlertTriangle, CheckCircle, XCircle,
   LogOut, Database, Zap, Globe, Home, ExternalLink,
-  RefreshCw, Copy, ArrowRight, Brain, DollarSign, AlertCircle, Clock,
+  RefreshCw, Copy, ArrowRight, Brain, DollarSign, AlertCircle, Clock, Gift,
 } from 'lucide-react'
 import RecentActivityWidget, { AuditKpiWidgets, MostActiveUsersWidget } from '../components/activity/RecentActivityWidget.jsx'
 import ActivityCenter from './ActivityCenter.jsx'
@@ -15,6 +15,10 @@ import ReviewCenter    from '../components/review/ReviewCenter.jsx'
 import ShadowDashboard from '../components/shadow/ShadowDashboard.jsx'
 import CustomsIntelligenceAdmin from '../components/customs/intelligence/CustomsIntelligenceAdmin.jsx'
 import InvoiceAnalytics from './InvoiceAnalytics.jsx'
+import SiteContentEditor from '../components/admin/SiteContentEditor.jsx'
+import AsycudaTaxCodesEditor from '../components/admin/AsycudaTaxCodesEditor.jsx'
+import LearningEngineAdmin from '../components/admin/LearningEngineAdmin.jsx'
+import WelcomeOutreachAdmin from '../components/admin/WelcomeOutreachAdmin.jsx'
 
 /* ── Responsive hook ──────────────────────────────────────── */
 function useIsMobile(bp = 768) {
@@ -29,7 +33,7 @@ function useIsMobile(bp = 768) {
 
 /* ── Constants ────────────────────────────────────────────── */
 const API        = '/api/admin'
-const PLAN_PRICE = { free: 0, starter: 49, professional: 149, enterprise: 499 }
+const PLAN_PRICE = { free: 0, starter: 49.99, professional: 149, enterprise: 499 }  // must match server/config/plans.js (checked by tests)
 const PLAN_COLOR = { free: '#94A3B8', starter: '#3B82F6', professional: '#8B5CF6', enterprise: '#4F46E5' }
 const PLAN_BOES  = { free: '5/mo', starter: '50/mo', professional: 'Unlimited', enterprise: 'Unlimited' }
 const PLIMIT     = 20
@@ -1417,6 +1421,28 @@ function SectionReviews() {
   return <ReviewCenter />
 }
 
+/* Shown on every SuperAdmin screen when the usage-limit check has been failing open. */
+function UsageFailOpenBanner() {
+  const [s, setS] = useState(null)
+  useEffect(() => {
+    let alive = true
+    const load = () => apiFetch('/api/admin/usage-fail-open').then(d => { if (alive) setS(d) }).catch(() => {})
+    load(); const t = setInterval(load, 60000)
+    return () => { alive = false; clearInterval(t) }
+  }, [])
+  if (!s || (!s.alert_active && !s.last_hour)) return null
+  const alert = s.alert_active
+  return (
+    <div role="alert" style={{ marginBottom: 16, padding: '12px 16px', borderRadius: 10, fontSize: 13.5, lineHeight: 1.5,
+      background: alert ? '#FEF2F2' : '#FFFBEB', border: `1px solid ${alert ? '#FCA5A5' : '#FCD34D'}`, color: alert ? '#991B1B' : '#92400E' }}>
+      <b>{alert ? 'Alert: usage limits are not being verified.' : 'Usage check unavailable recently.'}</b>{' '}
+      {s.last_hour} save{s.last_hour === 1 ? '' : 's'} in the last hour went through without a monthly-limit check because the database was unavailable
+      {s.totals.blocked ? `; ${s.totals.blocked} blocked after reaching the per-company cap of ${s.config.max_per_company_hour}/hour` : ''}.
+      {' '}Check the database. Details are in the server log (<code>[USAGE_FAIL_OPEN]</code>) and the audit log (<code>USAGE_FAIL_OPEN</code>).
+    </div>
+  )
+}
+
 function SectionShadow() {
   return <ShadowDashboard />
 }
@@ -1850,6 +1876,10 @@ const SECTIONS = [
   { id: 'audit_logs',           label: 'Audit Logs',           Icon: Shield        },
   { id: 'customs_intelligence', label: 'Customs Intelligence', Icon: Brain         },
   { id: 'financial_intel',      label: 'Financial Intel',      Icon: DollarSign    },
+  { id: 'public_site',          label: 'Public Site',          Icon: Globe         },
+  { id: 'asycuda_tax_codes',    label: 'ASYCUDA Tax Codes',    Icon: Database      },
+  { id: 'learning_engine',      label: 'Learning Engine',      Icon: Brain         },
+  { id: 'welcome_messages',     label: 'Welcome Messages',     Icon: Gift          },
   { id: 'settings',             label: 'System Settings',      Icon: Settings      },
   { id: 'support',              label: 'Support',              Icon: HelpCircle    },
 ]
@@ -2110,6 +2140,7 @@ export default function SuperAdmin({ onNavigate }) {
 
           {/* Page content */}
           <main style={{ flex: 1, overflowY: 'auto', overflowX: 'hidden', padding: isMobile ? '20px 16px 48px' : '28px 32px 48px' }}>
+            <UsageFailOpenBanner />
             {section === 'dashboard'       && <SectionDashboard goSection={goSection} />}
             {section === 'analytics'       && <SectionAnalytics />}
             {section === 'users'           && <SectionUsers />}
@@ -2125,6 +2156,10 @@ export default function SuperAdmin({ onNavigate }) {
             {section === 'audit_logs'            && <SectionLogs />}
             {section === 'customs_intelligence'  && <CustomsIntelligenceAdmin />}
             {section === 'financial_intel'       && <SectionFinancialIntelligence />}
+            {section === 'public_site'           && <SiteContentEditor />}
+            {section === 'asycuda_tax_codes'     && <AsycudaTaxCodesEditor />}
+            {section === 'learning_engine'       && <LearningEngineAdmin />}
+            {section === 'welcome_messages'      && <WelcomeOutreachAdmin />}
             {section === 'settings'              && <SectionSettings />}
             {section === 'support'               && <SectionSupport />}
           </main>

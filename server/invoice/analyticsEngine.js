@@ -14,6 +14,14 @@
 
 const db = require('../db')
 
+// Company scope for tables that record the uploading/correcting user.
+// companyId == null means platform-wide (callers must only pass null for super_admin).
+function owner(col, companyId) {
+  return companyId != null
+    ? { sql: ` AND ${col} IN (SELECT id FROM users WHERE company_id = ?)`, params: [companyId] }
+    : { sql: '', params: [] }
+}
+
 async function safeQuery(sql, params = []) {
   try {
     const [rows] = await db.execute(sql, params)
@@ -125,7 +133,8 @@ async function avgParseConfidence() {
  * Upload volume and readiness stats over last N days.
  * @param {number} days
  */
-async function uploadStats(days = 30) {
+async function uploadStats(days = 30, companyId = null) {
+  const o = owner('user_id', companyId)
   const uploads = await safeQuery(
     `SELECT
         COUNT(*)                                             AS total_uploads,
@@ -135,8 +144,8 @@ async function uploadStats(days = 30) {
         SUM(CASE WHEN readiness_score >= 60 AND readiness_score < 80 THEN 1 ELSE 0 END) AS review,
         SUM(CASE WHEN readiness_score < 60 THEN 1 ELSE 0 END) AS high_risk
        FROM document_uploads
-      WHERE created_at >= DATE_SUB(NOW(), INTERVAL ? DAY)`,
-    [Math.min(365, Number(days) || 30)]
+      WHERE created_at >= DATE_SUB(NOW(), INTERVAL ? DAY)${o.sql}`,
+    [Math.min(365, Number(days) || 30), ...o.params]
   )
 
   if (!uploads.length) return { totalUploads: 0, completed: 0, avgReadiness: 0, ready: 0, review: 0, highRisk: 0 }
@@ -155,14 +164,15 @@ async function uploadStats(days = 30) {
  * Daily upload volume for sparkline chart.
  * @param {number} days
  */
-async function dailyVolume(days = 30) {
+async function dailyVolume(days = 30, companyId = null) {
+  const o = owner('user_id', companyId)
   const rows = await safeQuery(
     `SELECT DATE(created_at) AS day, COUNT(*) AS uploads
        FROM document_uploads
-      WHERE created_at >= DATE_SUB(NOW(), INTERVAL ? DAY)
+      WHERE created_at >= DATE_SUB(NOW(), INTERVAL ? DAY)${o.sql}
       GROUP BY DATE(created_at)
       ORDER BY day`,
-    [Math.min(365, Number(days) || 30)]
+    [Math.min(365, Number(days) || 30), ...o.params]
   )
   return rows.map(r => ({ day: r.day, uploads: Number(r.uploads) || 0 }))
 }
@@ -170,14 +180,16 @@ async function dailyVolume(days = 30) {
 /**
  * Correction rate — how often users manually correct parsed rows.
  */
-async function correctionStats() {
+async function correctionStats(companyId = null) {
+  const o = owner('created_by', companyId)
   const rows = await safeQuery(
     `SELECT
         COUNT(*) AS total,
         COUNT(DISTINCT supplier_name) AS unique_suppliers,
         COUNT(DISTINCT filename) AS corrected_files
-       FROM invoice_parse_corrections`,
-    []
+       FROM invoice_parse_corrections
+      WHERE 1=1${o.sql}`,
+    o.params
   )
   if (!rows.length) return { totalCorrections: 0, uniqueSuppliers: 0, correctedFiles: 0 }
   const r = rows[0]
@@ -192,15 +204,16 @@ async function correctionStats() {
  * Most corrected suppliers — suppliers with the most manual corrections.
  * @param {number} limit
  */
-async function mostCorrectedSuppliers(limit = 10) {
+async function mostCorrectedSuppliers(limit = 10, companyId = null) {
+  const o = owner('created_by', companyId)
   const rows = await safeQuery(
     `SELECT supplier_name AS supplier, COUNT(*) AS corrections
        FROM invoice_parse_corrections
-      WHERE supplier_name IS NOT NULL
+      WHERE supplier_name IS NOT NULL${o.sql}
       GROUP BY supplier_name
       ORDER BY corrections DESC
       LIMIT ?`,
-    [Math.min(50, Number(limit) || 10)]
+    [...o.params, Math.min(50, Number(limit) || 10)]
   )
   return rows.map(r => ({ supplier: r.supplier, corrections: Number(r.corrections) || 0 }))
 }
@@ -208,14 +221,15 @@ async function mostCorrectedSuppliers(limit = 10) {
 /**
  * Document type distribution across uploads.
  */
-async function documentTypeDistribution() {
+async function documentTypeDistribution(companyId = null) {
+  const o = owner('user_id', companyId)
   const rows = await safeQuery(
     `SELECT document_type, COUNT(*) AS count
        FROM document_uploads
-      WHERE document_type IS NOT NULL
+      WHERE document_type IS NOT NULL${o.sql}
       GROUP BY document_type
       ORDER BY count DESC`,
-    []
+    o.params
   )
   return rows.map(r => ({ type: r.document_type, count: Number(r.count) || 0 }))
 }
@@ -223,14 +237,15 @@ async function documentTypeDistribution() {
 /**
  * Extraction method distribution.
  */
-async function extractionMethodDistribution() {
+async function extractionMethodDistribution(companyId = null) {
+  const o = owner('user_id', companyId)
   const rows = await safeQuery(
     `SELECT extraction_method, COUNT(*) AS count
        FROM document_uploads
-      WHERE extraction_method IS NOT NULL
+      WHERE extraction_method IS NOT NULL${o.sql}
       GROUP BY extraction_method
       ORDER BY count DESC`,
-    []
+    o.params
   )
   return rows.map(r => ({ method: r.extraction_method, count: Number(r.count) || 0 }))
 }
@@ -239,7 +254,16 @@ async function extractionMethodDistribution() {
  * Full analytics summary in one call.
  * @param {number} days  - Window for time-based stats
  */
-async function fullSummary(days = 30) {
+/**
+ * scope: { companyId } for a customer (company-only data), or { platform: true }
+ * for super_admin. supplier_layout_profiles has no owner column (it is shared
+ * learning data), so its sections are only returned at platform scope.
+ */
+async function fullSummary(days = 30, scope = {}) {
+  const platform  = scope.platform === true
+  const companyId = platform ? null : scope.companyId
+  if (!platform && companyId == null) throw new Error('analytics scope required')
+  const none = async (v) => v
   const [
     suppliers,
     hsCodes,
@@ -252,19 +276,20 @@ async function fullSummary(days = 30) {
     docTypes,
     methods,
   ] = await Promise.all([
-    topSuppliers(10),
-    topHsCodes(15),
-    topProducts(15),
-    avgParseConfidence(),
-    uploadStats(days),
-    dailyVolume(days),
-    correctionStats(),
-    mostCorrectedSuppliers(10),
-    documentTypeDistribution(),
-    extractionMethodDistribution(),
+    platform ? topSuppliers(10) : none([]),
+    platform ? topHsCodes(15)   : none([]),
+    platform ? topProducts(15)  : none([]),
+    platform ? avgParseConfidence() : none({ avg: 0, suppliers: 0 }),
+    uploadStats(days, companyId),
+    dailyVolume(days, companyId),
+    correctionStats(companyId),
+    mostCorrectedSuppliers(10, companyId),
+    documentTypeDistribution(companyId),
+    extractionMethodDistribution(companyId),
   ])
 
   return {
+    scope:              platform ? 'platform' : 'company',
     windowDays:         days,
     topSuppliers:       suppliers,
     topHsCodes:         hsCodes,

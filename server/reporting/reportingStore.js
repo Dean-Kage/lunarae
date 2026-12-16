@@ -35,10 +35,13 @@ function fillMonths(rows, months = 12, xKey = 'month', yKey = 'count') {
   });
 }
 
+// Derived from config/plans.js (single source of truth for prices).
+const { PLANS: _PLANS } = require('../config/plans');
 const PLAN_PRICE_FALLBACK = {
-  free: 0, FREE_TRIAL: 0, starter: 49,
-  professional: 149, PROFESSIONAL: 149,
-  enterprise: 499, ENTERPRISE: 499,
+  free: _PLANS.free.price, FREE_TRIAL: _PLANS.free.price,
+  starter: _PLANS.starter.price, STARTER: _PLANS.starter.price,
+  professional: _PLANS.professional.price, PROFESSIONAL: _PLANS.professional.price,
+  enterprise: _PLANS.enterprise.price, ENTERPRISE: _PLANS.enterprise.price,
 };
 
 /* ── Revenue ─────────────────────────────────────────────────── */

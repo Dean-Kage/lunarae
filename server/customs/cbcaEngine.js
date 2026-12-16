@@ -6,72 +6,54 @@ const { codes: richCodes } = require('../customs-engine/database/tariffCodes.jso
 const baseMap = new Map(tariff_records.map(r => [r.hs_code, r]));
 const richMap = new Map(richCodes.map(c => [c.hs_code, c]));
 
-const CBCA_SI        = 'SI 35/2024';
-const CBCA_THRESHOLD = 1000; // FOB USD threshold per SI 35/2024
+const { cbcaStatus, CBCA, THRESHOLD } = require('./cbcaRules');
+const BOOK = require('../../data/tariff/zw_tariff.json').lines;
+const CBCA_SI = 'SI 35/2024';
 
 /**
- * Return Cross-Border Cash Arrangement (CBCA) requirements for a given HS code.
+ * Consignment Based Conformity Assessment (CBCA) requirement for an HS code — SI 35 of 2024
+ * (data/controls/zw_cbca.json via customs/cbcaRules.js; the knowledge-base flags are no longer used).
  *
- * cbcaAlways      — CBCA declaration required for every shipment regardless of value.
- *                   Applies to alcohol, tobacco, fuel, motor vehicles.
- *
- * cbcaIfAboveUsd1000 — CBCA declaration required only when FOB value > USD 1,000.
- *                      Applies to most general goods.
+ * cbcaAlways         — First Schedule (87.01–87.07, 87.16): CBCA whatever the FOB value.
+ * cbcaIfAboveUsd1000 — Fourth Schedule: CBCA when the FOB value is MORE than US$1,000.
  *
  * @param {string} hsCode  8-digit HS code
- * @returns {object}
  */
 function lookupCbca(hsCode) {
   if (!hsCode) return { found: false, error: 'HS code is required' };
-
   const key = String(hsCode).replace(/[.\s-]/g, '');
   const base = baseMap.get(key);
   const rich = richMap.get(key);
+  const book = BOOK[key];
+  if (!base && !rich && !book) return { found: false, hsCode: key, error: `HS code ${key} not found` };
 
-  if (!base && !rich) {
-    return { found: false, hsCode: key, error: `HS code ${key} not found` };
-  }
-
-  const r = base || {};
-  const e = rich || {};
-
-  const cbcaAlways     = e.cbca_always != null ? e.cbca_always : (r.cbca_always || false);
-  const cbcaThreshold  = r.cbca_if_above_usd1000 || false;
-  const cbcaRequired   = e.cbca_required != null
-    ? e.cbca_required
-    : (cbcaAlways || cbcaThreshold);
-
-  let threshold    = null;
-  let triggerNote  = null;
-
-  if (cbcaAlways) {
-    triggerNote = `CBCA declaration required for ALL shipments of this commodity — value is irrelevant`;
-  } else if (cbcaRequired) {
-    threshold   = CBCA_THRESHOLD;
-    triggerNote = `CBCA declaration required when FOB value exceeds USD ${CBCA_THRESHOLD}`;
-  }
-
-  const siRefs = (e.si_references || []);
-  const cbcaSIPresent = siRefs.includes(CBCA_SI) || (r.si_reference || '').includes(CBCA_SI);
+  const st = cbcaStatus(key);
+  const cbcaAlways = st.status === 'always';
+  const cbcaIfAboveUsd1000 = st.status === 'fob_over_1000';
+  const threshold = cbcaIfAboveUsd1000 ? THRESHOLD : null;
+  const triggerNote = cbcaAlways
+    ? `CBCA required for every consignment — ${st.schedule} of ${CBCA_SI} (heading ${st.entry.slice(0, 2)}.${st.entry.slice(2, 4)})`
+    : cbcaIfAboveUsd1000
+      ? `CBCA required when the FOB value is more than USD ${THRESHOLD.toLocaleString()} — ${st.schedule} of ${CBCA_SI}`
+      : st.excluded ? `Expressly excluded from CBCA by ${CBCA_SI}` : null;
 
   return {
     found: true,
     hsCode: key,
-    description: e.description || (r.description || '').replace(/Page \d+/g, '').replace(/\s+/g, ' ').trim() || null,
-
-    cbcaRequired,
+    description: (rich && rich.description) || (book && book.description) || ((base && base.description) || '').replace(/Page \d+/g, '').replace(/\s+/g, ' ').trim() || null,
+    cbcaRequired: cbcaAlways || cbcaIfAboveUsd1000,
     cbcaAlways,
-    cbcaIfAboveUsd1000: cbcaThreshold,
-
+    cbcaIfAboveUsd1000,
     threshold,
     thresholdCurrency: threshold ? 'USD' : null,
     thresholdBasis:    threshold ? 'FOB' : null,
-
     siReference: CBCA_SI,
-    siConfirmed: cbcaSIPresent,
+    siConfirmed: true,
+    schedule: st.schedule,
+    scheduleEntry: st.entry,
     triggerNote,
-
-    notes: e.notes || null,
+    penalty: (cbcaAlways || cbcaIfAboveUsd1000) ? CBCA.meta.penalty : null,
+    notes: (rich && rich.notes) || null,
   };
 }
 

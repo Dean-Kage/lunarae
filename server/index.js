@@ -5,8 +5,19 @@
  * Port: 4000
  */
 
-// dotenv MUST load before any other require that reads process.env
-require('dotenv').config({ path: __dirname + '/../.env' })
+// dotenv MUST load before any other require that reads process.env.
+// Production (cPanel) keeps its config in server/.env; local dev uses the
+// repo-root .env. Exactly one file is loaded — they are never merged.
+const ENV_PATH = require('fs').existsSync(__dirname + '/.env')
+  ? __dirname + '/.env'
+  : __dirname + '/../.env'
+require('dotenv').config({ path: ENV_PATH })
+console.info('[ENV] loaded', require('path').relative(require('path').join(__dirname, '..'), ENV_PATH))
+if (ENV_PATH === __dirname + '/.env' && require('fs').existsSync(__dirname + '/../.env')) {
+  console.warn('[ENV] both server/.env and .env exist — using server/.env, root .env is IGNORED')
+}
+// Refuse to start with a missing/weak JWT secret (never falls back silently).
+require('./config/jwtConfig').assertJwtConfigOrExit()
 
 const express      = require('express')
 const cors         = require('cors')
@@ -36,6 +47,7 @@ const reportingRoutes    = require('./reporting/reportingRoutes')
 const processingRoutes      = require('./processing/processingRoutes')
 const intelligenceRoutes    = require('./customs/intelligence/intelligenceRoutes')
 const rbzRoutes             = require('./intelligence/rbz/rbzRoutes')
+const ssoRoutes             = require('./routes/sso')
 const { cleanupFile }       = require('./utils/cleanupFile')
 
 const app  = express()
@@ -78,6 +90,22 @@ app.use(cors({
   credentials: true,
 }))
 app.use(cookieParser())
+
+// ── WhatsApp Business + logistics platform (server/platform/index.js) ─────────
+// Requires migration 0006 (server/migrations). Meta webhooks need the RAW body
+// for signature verification, so the webhook is mounted before express.json.
+const platform = require('./platform').createPlatform({
+  repo:        require('./platform/sqlRepo').createSqlRepo(require('./db')),
+  verify:      require('./middleware/auth'),
+  requireRole: require('./middleware/requireRole'),
+  companyName: async (id) => {
+    try { const [[c]] = await require('./db').query('SELECT company_name FROM companies WHERE id = ?', [id]); return (c && c.company_name) || 'your clearing agent' }
+    catch { return 'your clearing agent' }
+  },
+})
+app.locals.platform = platform   // lets routes/boes.js link a saved BOE to its shipment file
+app.use('/api/whatsapp/webhook', platform.webhookRouter)
+
 app.use(express.json({ limit: '20mb' }))
 
 // ── Security headers ──────────────────────────────────────────────────────────
@@ -85,6 +113,12 @@ app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff')
   res.setHeader('X-Frame-Options', 'DENY')
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()')
+  // HSTS only when the request reached us over HTTPS (header set by the hosting proxy).
+  // A spoofed header only affects the spoofing client, so trust proxy is not needed here.
+  if (req.secure || req.headers['x-forwarded-proto'] === 'https') {
+    res.setHeader('Strict-Transport-Security', 'max-age=15552000; includeSubDomains')
+  }
   next()
 })
 
@@ -97,12 +131,38 @@ app.use((req, res, next) => {
 })
 
 // ── Auth routes ───────────────────────────────────────────────────────────
-app.use('/api/auth', authRoutes)
+app.use('/api/auth',     authRoutes)
+app.use('/api/auth/sso', ssoRoutes)
 
 // ── Company management routes ─────────────────────────────────────────────
 app.use('/api/company', companyRoutes)
 app.use('/api/invite',  inviteRoutes)
 app.use('/api/boes',    boesRoutes)
+// Admin-managed public website content (migration 0007). Mounted before /api/admin.
+const siteContent = require('./siteContent/routes').createSiteContentRouters({
+  db: require('./db'), verify: require('./middleware/auth'), requireRole: require('./middleware/requireRole'),
+})
+app.use('/api/site-content',       siteContent.publicRouter)
+app.use('/api/admin/site-content', siteContent.adminRouter)
+// ASYCUDA taxation-line codes (stored in site_content, never public)
+const asycudaTaxCodes = require('./export/asycudaTaxCodes').createTaxCodeRouters({
+  db: require('./db'), verify: require('./middleware/auth'), requireRole: require('./middleware/requireRole'),
+})
+app.use('/api/process/asycuda-tax-codes', asycudaTaxCodes.userRouter)
+app.use('/api/admin/asycuda-tax-codes',   asycudaTaxCodes.adminRouter)
+// Learning engine: precedents from past declarations (migration 0012), super_admin only
+app.use('/api/admin/learning-engine', require('./learning/routes').createLearningRouter({
+  verify: require('./middleware/auth'), requireRole: require('./middleware/requireRole'),
+}))
+// Welcome outreach: gift banner (any user) + Admin → Welcome messages (super_admin); migration 0013
+const welcomeRouters = require('./welcome/routes').createWelcomeRouters({
+  db: require('./db'), verify: require('./middleware/auth'), requireRole: require('./middleware/requireRole'),
+})
+app.use('/api/welcome',       welcomeRouters.userRouter)
+app.use('/api/admin/welcome', welcomeRouters.adminRouter)
+// Usage-limit fail-open monitoring (see middleware/usageFailOpenMonitor.js)
+app.get('/api/admin/usage-fail-open', require('./middleware/auth'), require('./middleware/requireRole')('super_admin'),
+  (req, res) => res.json(require('./middleware/usageFailOpenMonitor').monitor.stats()))
 app.use('/api/admin',        adminRoutes)
 app.use('/api/subscription', subscriptionRoutes)
 app.use('/api/payments/paynow', paynowRoutes)  // General-purpose Paynow: /initiate, /result, /status/:ref
@@ -118,11 +178,17 @@ app.use('/api/reporting',       reportingRoutes)
 app.use('/api/process',              processingRoutes)
 app.use('/api/customs/intelligence', intelligenceRoutes)
 app.use('/api/invoice',              require('./invoice/invoiceRoutes'))
+app.use('/api/track',                platform.trackingRouter)    // public shipment tracking links
+app.use('/api/drive',                platform.driverRouter)      // driver trip links (no login)
+app.use('/api/v1',                   platform.publicApiRouter)   // organisation API keys
+app.use('/api',                      platform.apiRouter)         // /whatsapp, /shipments, /integrations
+if (process.env.PLATFORM_JOBS !== 'off') platform.startBackgroundJobs()
 app.use('/api/intelligence/rbz',     rbzRoutes)
 app.use('/api/worksheets',           require('./routes/worksheets'))
 
 
 app.get('/api/onboarding/test', (req, res) => {
+  if (!['development', 'test'].includes(process.env.NODE_ENV)) return res.status(404).json({ error: 'Not found' })
   res.json({
     success: true
   })
@@ -211,50 +277,8 @@ app.post('/api/extract', extractLimiter, verifyToken, uploadMiddleware, async (r
 })
 
 // ── Claude / OpenRouter proxy (auth + rate limit required) ───────────────
-app.post('/api/claude', aiLimiter, verifyToken, async (req, res) => {
-  try {
-    console.log('Forwarding request to OpenRouter…')
-
-    const response = await axios.post(
-      'https://openrouter.ai/api/v1/chat/completions',
-      {
-        model: 'openrouter/auto',
-        messages: [
-          { role: 'system', content: req.body.system },
-          ...req.body.messages
-        ],
-        temperature: 0.1,
-        max_tokens:  12000
-      },
-      {
-        headers: {
-          'Authorization': `Bearer ${process.env.OPENROUTER_API_KEY}`,
-          'Content-Type':  'application/json',
-          'HTTP-Referer':  process.env.SITE_URL || 'https://lunaraeai.inka.co.zw',
-          'X-Title':       'Lunarae'
-        },
-        timeout: 120000
-      }
-    )
-
-    const content = response.data.choices[0].message.content
-    console.log('OpenRouter response received ✓')
-
-    // Return in Anthropic-compatible shape so the frontend works unchanged
-    return res.json({ content: [{ text: content }] })
-
-  } catch (err) {
-    // Log full detail server-side; never expose API keys or provider internals to client
-    console.error('OpenRouter error:', err.response?.status, err.message)
-    const status = err.response?.status || 500
-    const safeMsg = status === 429
-      ? 'AI service is temporarily busy — please try again in a moment'
-      : status >= 400 && status < 500
-        ? 'AI request failed — check your input and try again'
-        : 'AI service unavailable — please try again'
-    return res.status(status >= 500 ? 502 : status).json({ error: safeMsg })
-  }
-})
+// Restricted AI proxy (super_admin, server-controlled prompt, bounded usage) — see routes/aiProxy.js
+app.use('/api/claude', require('./routes/aiProxy'))
 
 // ── Static frontend (production) ──────────────────────────────────────────
 // When NODE_ENV=production and there is no upstream Nginx handling static
@@ -265,15 +289,12 @@ if (process.env.NODE_ENV === 'production') {
   const distDir = path.join(__dirname, '../dist')
   if (fs.existsSync(distDir)) {
     app.use(express.static(distDir))
-    app.get('*', (_req, res) => {
-      res.sendFile(path.join(distDir, 'index.html'))
-    })
+    // Path-less catch-all: works on Express 4 and 5 (a bare star path crashes Express 5).
+    app.use(require('./utils/spaFallback').spaFallback(distDir))
   }
 } else {
   // Dev: 404 JSON for unmatched routes (Vite dev server handles frontend)
-  app.use('*', (req, res) => {
-    res.status(404).json({ error: `Route ${req.originalUrl} not found` })
-  })
+  app.use(require('./utils/spaFallback').jsonNotFound())
 }
 
 // ── Auto-create tables ────────────────────────────────────────────────────────
@@ -294,13 +315,6 @@ const { ensureTable: initPaynow }         = require('./payments/paynowController
 app.listen(PORT, () => {
   console.log(`\n⚖  Lunarae API server running on http://localhost:${PORT}`)
   console.log(`   OpenRouter key: ${process.env.OPENROUTER_API_KEY ? '✓ loaded' : '✗ MISSING – check .env'}`)
-  if (!process.env.JWT_SECRET) {
-    if (process.env.NODE_ENV === 'production') {
-      console.error('\n✗  FATAL: JWT_SECRET is not set. Production cannot start without it.\n')
-      process.exit(1)
-    }
-    console.warn('\n⚠  WARNING: JWT_SECRET not set — using development placeholder. DO NOT use in production.\n')
-  }
   console.log(`   Health:  GET  http://localhost:${PORT}/api/health`)
   console.log(`   Extract: POST http://localhost:${PORT}/api/extract`)
   console.log(`   Claude:  POST http://localhost:${PORT}/api/claude\n`)

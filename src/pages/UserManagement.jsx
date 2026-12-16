@@ -92,13 +92,31 @@ export default function UserManagement({ onNavigate }) {
     setMsg(''); setErr('')
     try {
       const res  = await fetch(`${API}/api/company/invites/${inviteId}`, {
-        method: 'DELETE', headers: authHeader(),
+        method: 'DELETE', credentials: 'include', headers: authHeader(),   // cookie was missing → always 401
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error)
       setMsg('Invitation cancelled')
       setInvites(prev => prev.filter(i => i.id !== inviteId))
     } catch (err) { setErr(err.message) }
+  }
+
+  async function resendInvite(inv) {
+    setMsg(''); setErr('')
+    try {
+      const res  = await fetch(`${API}/api/company/invites/${inv.id}/resend`, { method: 'POST', credentials: 'include' })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error)
+      if (data.email_sent) setMsg(`Invitation emailed again to ${inv.email}`)
+      else setErr(data.email_status === 'not_configured'
+        ? 'Email is not set up on the server yet. Use "Copy link" and send it yourself.'
+        : `The email to ${inv.email} could not be sent. Use "Copy link" and send it yourself.`)
+    } catch (err) { setErr(err.message) }
+  }
+
+  function copyInviteLink(inv) {
+    const url = `${window.location.origin}/?invite=${inv.invite_code}`
+    navigator.clipboard.writeText(url).then(() => setMsg(`Invite link for ${inv.email} copied`), () => setErr('Could not copy the link'))
   }
 
   async function sendInvite(e) {
@@ -111,7 +129,7 @@ export default function UserManagement({ onNavigate }) {
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error)
-      setInviteResult(data)
+      setInviteResult({ ...data, sentTo: invEmail.trim().toLowerCase() })
       setInvEmail('')
       load()
     } catch (err) { setInviteErr(err.message) }
@@ -170,8 +188,19 @@ export default function UserManagement({ onNavigate }) {
           {inviteResult ? (
             <div>
               <div style={{ background: 'rgba(52,211,153,0.08)', border: '1px solid rgba(52,211,153,0.2)', borderRadius: 12, padding: 16, marginBottom: 16 }}>
-                <div style={{ fontSize: 12, color: '#065F46', fontWeight: 700, marginBottom: 8 }}>✓ Invitation created</div>
-                <div style={{ fontSize: 12, color: '#64748B', marginBottom: 8 }}>Share this link with your new team member:</div>
+                <div style={{ fontSize: 12, color: '#065F46', fontWeight: 700, marginBottom: 8 }}>
+                  {inviteResult.email_sent ? `✓ Invitation emailed to ${inviteResult.sentTo}` : '✓ Invitation created'}
+                </div>
+                {!inviteResult.email_sent && (
+                  <div style={{ fontSize: 12, color: '#92400E', background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.25)', borderRadius: 8, padding: '8px 10px', marginBottom: 10 }}>
+                    {inviteResult.email_status === 'not_configured'
+                      ? 'Email is not set up on the server yet, so no email was sent. Copy the link below and send it yourself (e.g. on WhatsApp).'
+                      : 'The invitation email could not be sent. Copy the link below and send it yourself, or try "Resend" from the Invites tab later.'}
+                  </div>
+                )}
+                <div style={{ fontSize: 12, color: '#64748B', marginBottom: 8 }}>
+                  {inviteResult.email_sent ? 'You can also share the link directly:' : 'Share this link with your new team member:'}
+                </div>
                 <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                   <code style={{ flex: 1, background: '#F7F8FA', border: '1px solid #E8EAED', borderRadius: 8, padding: '8px 12px', fontSize: 11, color: '#4F46E5', wordBreak: 'break-all' }}>
                     {inviteResult.invite_url}
@@ -213,7 +242,7 @@ export default function UserManagement({ onNavigate }) {
                 onMouseEnter={e => !inviting && (e.currentTarget.style.filter = 'brightness(1.1)')}
                 onMouseLeave={e => (e.currentTarget.style.filter = 'brightness(1)')}
               >
-                {inviting ? 'Sending…' : 'Generate Invite Link'}
+                {inviting ? 'Sending…' : 'Send Invitation'}
               </button>
             </form>
           )}
@@ -245,7 +274,7 @@ export default function UserManagement({ onNavigate }) {
       ) : tab === 'team' ? (
         <TeamTab users={users} currentUser={user} isOwner={isOwner} onChangeRole={changeRole} onToggleStatus={toggleStatus} />
       ) : (
-        <InvitesTab invites={invites} onCancel={cancelInvite} />
+        <InvitesTab invites={invites} onCancel={cancelInvite} onResend={resendInvite} onCopy={copyInviteLink} />
       )}
     </div>
   )
@@ -368,7 +397,7 @@ function UserCard({ user: u, isSelf, isOwner, onChangeRole, onToggleStatus }) {
 }
 
 /* ── Invites Tab ──────────────────────────────────────────── */
-function InvitesTab({ invites, onCancel }) {
+function InvitesTab({ invites, onCancel, onResend, onCopy }) {
   if (!invites.length) return (
     <div style={emptyState}>
       <div style={{ fontSize: 40, marginBottom: 14, opacity: 0.5 }}>✉️</div>
@@ -402,6 +431,20 @@ function InvitesTab({ invites, onCancel }) {
               {ROLE_LABELS[inv.role]}
             </span>
             <InviteStatusPill status={inv.status} expires={inv.expires_at} />
+            {isPending && (
+              <button onClick={() => onResend(inv)} style={{
+                background: 'rgba(79,70,229,0.06)', border: '1px solid rgba(79,70,229,0.2)',
+                borderRadius: 8, padding: '5px 12px', fontSize: 11, fontWeight: 700,
+                color: '#4F46E5', cursor: 'pointer', flexShrink: 0, fontFamily: 'inherit',
+              }}>Resend email</button>
+            )}
+            {isPending && inv.invite_code && (
+              <button onClick={() => onCopy(inv)} style={{
+                background: '#FFFFFF', border: '1px solid #E8EAED',
+                borderRadius: 8, padding: '5px 12px', fontSize: 11, fontWeight: 700,
+                color: '#64748B', cursor: 'pointer', flexShrink: 0, fontFamily: 'inherit',
+              }}>Copy link</button>
+            )}
             {isPending && (
               <button onClick={() => onCancel(inv.id)} style={{
                 background: 'rgba(239,68,68,0.06)', border: '1px solid rgba(239,68,68,0.2)',

@@ -1,0 +1,664 @@
+{
+ "source": "Production export 2026-11-21 (MariaDB 10.11) \u2014 table/column/index NAMES ONLY, no data",
+ "tables": {
+  "audit_logs": {
+   "columns": [
+    "id",
+    "company_id",
+    "user_id",
+    "action",
+    "entity_type",
+    "entity_id",
+    "before_json",
+    "after_json",
+    "ip_address",
+    "user_agent",
+    "details",
+    "created_at"
+   ],
+   "indexes": []
+  },
+  "boes": {
+   "columns": [
+    "id",
+    "company_id",
+    "user_id",
+    "importer",
+    "exporter",
+    "total_duty",
+    "total_vat",
+    "total_payable",
+    "xml_data",
+    "result_json",
+    "status",
+    "created_at"
+   ],
+   "indexes": []
+  },
+  "cbca_rules": {
+   "columns": [
+    "id",
+    "hs_code",
+    "description",
+    "cbca_required",
+    "trigger_value",
+    "effective_date",
+    "status",
+    "created_at",
+    "updated_at"
+   ],
+   "indexes": []
+  },
+  "classification_cache": {
+   "columns": [
+    "id",
+    "desc_hash",
+    "desc_normalized",
+    "hs_code",
+    "duty_rate",
+    "cbca_required",
+    "licence_required",
+    "confidence",
+    "source",
+    "hit_count",
+    "created_at",
+    "updated_at"
+   ],
+   "indexes": []
+  },
+  "classification_feedback": {
+   "columns": [
+    "id",
+    "old_hs",
+    "new_hs",
+    "old_duty",
+    "new_duty",
+    "reason",
+    "reviewer",
+    "approved",
+    "review_date",
+    "company_id",
+    "boe_id",
+    "line_item",
+    "created_at"
+   ],
+   "indexes": []
+  },
+  "classification_patterns": {
+   "columns": [
+    "id",
+    "pattern_text",
+    "pattern_type",
+    "hs_code",
+    "priority",
+    "confidence_boost",
+    "active",
+    "notes",
+    "created_at",
+    "updated_at"
+   ],
+   "indexes": []
+  },
+  "classification_review_events": {
+   "columns": [
+    "id",
+    "review_id",
+    "company_id",
+    "event_type",
+    "original_hs",
+    "approved_hs",
+    "reviewer_id",
+    "reviewer_name",
+    "reviewer_reason",
+    "created_at"
+   ],
+   "indexes": []
+  },
+  "classification_reviews": {
+   "columns": [
+    "id",
+    "description",
+    "suggested_hs",
+    "confidence",
+    "all_predictions",
+    "approved_hs",
+    "reviewed_by",
+    "reviewed_at",
+    "review_date",
+    "status",
+    "notes",
+    "reasons",
+    "ai_hs_code",
+    "created_at"
+   ],
+   "indexes": []
+  },
+  "classification_training": {
+   "columns": [
+    "id",
+    "description",
+    "normalized_description",
+    "correct_hs",
+    "source",
+    "created_by",
+    "weight",
+    "times_used",
+    "accuracy",
+    "created_at"
+   ],
+   "indexes": []
+  },
+  "companies": {
+   "columns": [
+    "id",
+    "company_name",
+    "contact_email",
+    "max_users",
+    "subscription_plan",
+    "created_at",
+    "updated_at",
+    "zimra_code",
+    "tin_number",
+    "physical_address"
+   ],
+   "indexes": []
+  },
+  "document_uploads": {
+   "columns": [
+    "id",
+    "upload_id",
+    "filename",
+    "original_name",
+    "user_id",
+    "supplier",
+    "document_type",
+    "status",
+    "readiness_score",
+    "events",
+    "file_size",
+    "extraction_method",
+    "currency",
+    "row_count",
+    "created_at",
+    "updated_at"
+   ],
+   "indexes": []
+  },
+  "exchange_rates": {
+   "columns": [
+    "id",
+    "currency",
+    "buy_rate",
+    "sell_rate",
+    "mid_rate",
+    "effective_date",
+    "source",
+    "download_url",
+    "created_at",
+    "updated_at"
+   ],
+   "indexes": []
+  },
+  "invitations": {
+   "columns": [
+    "id",
+    "company_id",
+    "email",
+    "role",
+    "invite_code",
+    "invited_by",
+    "status",
+    "expires_at",
+    "created_at"
+   ],
+   "indexes": []
+  },
+  "invoice_parse_corrections": {
+   "columns": [
+    "id",
+    "filename",
+    "file_hash",
+    "layout",
+    "supplier_name",
+    "original_rows",
+    "corrected_rows",
+    "original_text",
+    "created_by",
+    "created_at"
+   ],
+   "indexes": []
+  },
+  "invoices": {
+   "columns": [
+    "id",
+    "company_id",
+    "user_id",
+    "invoice_number",
+    "plan",
+    "amount",
+    "currency",
+    "status",
+    "due_date",
+    "paid_at",
+    "notes",
+    "created_at",
+    "updated_at"
+   ],
+   "indexes": []
+  },
+  "knowledge_chunks": {
+   "columns": [
+    "id",
+    "document_id",
+    "chunk_text",
+    "chunk_type",
+    "chunk_index",
+    "keywords",
+    "source_page"
+   ],
+   "indexes": []
+  },
+  "knowledge_documents": {
+   "columns": [
+    "id",
+    "title",
+    "document_type",
+    "document_hash",
+    "document_hash_algo",
+    "file_path",
+    "uploaded_by",
+    "file_size",
+    "chunk_count",
+    "version_number",
+    "parent_document_id",
+    "is_current",
+    "created_at"
+   ],
+   "indexes": []
+  },
+  "knowledge_embeddings": {
+   "columns": [
+    "id",
+    "chunk_id",
+    "embedding_model",
+    "embedding",
+    "created_at"
+   ],
+   "indexes": []
+  },
+  "knowledge_timeline": {
+   "columns": [
+    "id",
+    "category",
+    "event_type",
+    "event_title",
+    "event_detail",
+    "entity_type",
+    "entity_id",
+    "actor",
+    "created_at"
+   ],
+   "indexes": []
+  },
+  "learned_classifications": {
+   "columns": [
+    "id",
+    "description_pattern",
+    "hs_code",
+    "confidence",
+    "approval_count",
+    "rejection_count",
+    "times_applied",
+    "last_used_at",
+    "created_by",
+    "approved_by",
+    "status",
+    "notes",
+    "created_at",
+    "updated_at"
+   ],
+   "indexes": []
+  },
+  "licence_rules": {
+   "columns": [
+    "id",
+    "hs_code",
+    "licence_name",
+    "issuing_authority",
+    "requirements",
+    "required",
+    "effective_from",
+    "effective_to",
+    "notes",
+    "status",
+    "created_at",
+    "updated_at"
+   ],
+   "indexes": []
+  },
+  "payment_logs": {
+   "columns": [
+    "id",
+    "level",
+    "event",
+    "payload_json",
+    "created_at"
+   ],
+   "indexes": []
+  },
+  "payments": {
+   "columns": [
+    "id",
+    "invoice_id",
+    "company_id",
+    "payment_method",
+    "amount",
+    "currency",
+    "status",
+    "gateway_reference",
+    "gateway_response",
+    "phone_number",
+    "failure_reason",
+    "retry_count",
+    "last_retry_at",
+    "completed_at",
+    "created_at",
+    "updated_at"
+   ],
+   "indexes": []
+  },
+  "paynow_transactions": {
+   "columns": [
+    "id",
+    "reference",
+    "poll_url",
+    "paynow_reference",
+    "amount",
+    "currency",
+    "customer_name",
+    "customer_email",
+    "status",
+    "payment_method",
+    "gateway",
+    "gateway_reference",
+    "description",
+    "redirect_url",
+    "created_at",
+    "updated_at"
+   ],
+   "indexes": []
+  },
+  "processing_jobs": {
+   "columns": [
+    "id",
+    "company_id",
+    "user_id",
+    "status",
+    "total_items",
+    "processed_items",
+    "failed_chunks",
+    "context_json",
+    "result_json",
+    "error_message",
+    "created_at",
+    "updated_at"
+   ],
+   "indexes": []
+  },
+  "shadow_comparisons": {
+   "columns": [
+    "id",
+    "boe_id",
+    "invoice_hash",
+    "description",
+    "current_hs",
+    "new_hs",
+    "hs_match",
+    "current_duty",
+    "new_duty",
+    "duty_match",
+    "current_cbca",
+    "new_cbca",
+    "cbca_match",
+    "current_licence",
+    "new_licence",
+    "licence_match",
+    "confidence",
+    "created_at"
+   ],
+   "indexes": []
+  },
+  "si_hs_changes": {
+   "columns": [
+    "id",
+    "si_id",
+    "hs_code",
+    "old_duty",
+    "new_duty",
+    "cbca_required",
+    "licence_required",
+    "notes"
+   ],
+   "indexes": []
+  },
+  "statutory_instruments": {
+   "columns": [
+    "id",
+    "si_number",
+    "title",
+    "gazette_number",
+    "publication_date",
+    "effective_date",
+    "expiry_date",
+    "version",
+    "supersedes_si",
+    "superseded_by",
+    "status",
+    "summary",
+    "source_document",
+    "created_at",
+    "updated_at"
+   ],
+   "indexes": []
+  },
+  "subscriptions": {
+   "columns": [
+    "id",
+    "company_id",
+    "plan",
+    "start_date",
+    "end_date",
+    "status",
+    "created_at",
+    "updated_at"
+   ],
+   "indexes": []
+  },
+  "supplier_layout_profiles": {
+   "columns": [
+    "id",
+    "supplier",
+    "country",
+    "currency",
+    "fingerprint",
+    "header_layout",
+    "column_positions",
+    "extraction_method",
+    "typical_products",
+    "typical_hs_codes",
+    "last_parse_at",
+    "success_count",
+    "correction_count",
+    "confidence"
+   ],
+   "indexes": []
+  },
+  "system_logs": {
+   "columns": [
+    "id",
+    "level",
+    "action",
+    "entity",
+    "entity_id",
+    "actor_id",
+    "actor_name",
+    "details",
+    "created_at"
+   ],
+   "indexes": []
+  },
+  "system_versions": {
+   "columns": [
+    "id",
+    "module",
+    "version",
+    "installed_at",
+    "notes"
+   ],
+   "indexes": []
+  },
+  "tariff_history": {
+   "columns": [
+    "id",
+    "tariff_rule_id",
+    "hs_code",
+    "changed_by",
+    "change_reason",
+    "field_changed",
+    "old_value",
+    "new_value",
+    "changed_at"
+   ],
+   "indexes": []
+  },
+  "tariff_rules": {
+   "columns": [
+    "id",
+    "hs_code",
+    "description",
+    "duty_rate",
+    "vat_rate",
+    "surtax_rate",
+    "rebate_rate",
+    "excise_rate",
+    "currency",
+    "effective_from",
+    "effective_to",
+    "version_number",
+    "cbca_required",
+    "licence_required",
+    "status",
+    "created_at",
+    "updated_at"
+   ],
+   "indexes": []
+  },
+  "tariff_versions": {
+   "columns": [
+    "id",
+    "tariff_rule_id",
+    "version_number",
+    "hs_code",
+    "duty_rate",
+    "vat_rate",
+    "surtax_rate",
+    "rebate_rate",
+    "excise_rate",
+    "cbca_required",
+    "licence_required",
+    "effective_from",
+    "effective_to",
+    "status",
+    "approved_by",
+    "change_reason",
+    "created_at"
+   ],
+   "indexes": []
+  },
+  "user_onboarding": {
+   "columns": [
+    "id",
+    "user_id",
+    "company_created",
+    "profile_completed",
+    "first_invoice_uploaded",
+    "ai_reviewed",
+    "team_invited",
+    "first_boe_generated",
+    "first_xml_downloaded",
+    "completed",
+    "created_at",
+    "updated_at"
+   ],
+   "indexes": []
+  },
+  "users": {
+   "columns": [
+    "id",
+    "company_id",
+    "full_name",
+    "email",
+    "phone",
+    "password_hash",
+    "role",
+    "status",
+    "reset_token",
+    "reset_token_expires",
+    "last_login",
+    "created_at",
+    "updated_at",
+    "google_id",
+    "has_password",
+    "profile_picture_url"
+   ],
+   "indexes": []
+  },
+  "worksheets": {
+   "columns": [
+    "id",
+    "company_id",
+    "user_id",
+    "boe_id",
+    "title",
+    "status",
+    "importer",
+    "exporter",
+    "consignee",
+    "supplier",
+    "invoice_number",
+    "invoice_date",
+    "transport_mode",
+    "country_of_origin",
+    "country_of_export",
+    "destination",
+    "incoterms",
+    "currency",
+    "exchange_rate",
+    "exchange_rate_source",
+    "exchange_rate_date",
+    "invoice_value_usd",
+    "freight_usd",
+    "insurance_usd",
+    "cif_value_usd",
+    "total_duty_usd",
+    "total_vat_usd",
+    "total_surtax_usd",
+    "total_payable_usd",
+    "total_payable_zwg",
+    "line_items",
+    "notes",
+    "reviewed_by",
+    "reviewed_at",
+    "approved_by",
+    "approved_at",
+    "created_at",
+    "updated_at",
+    "port_of_entry",
+    "importer_tin",
+    "xml_generated_at",
+    "xml_generated_by"
+   ],
+   "indexes": []
+  }
+ }
+}

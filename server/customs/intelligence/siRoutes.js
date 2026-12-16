@@ -3,6 +3,7 @@
 const router = require('express').Router();
 const db     = require('../../db');
 const verify = require('../../middleware/auth');
+const requireRole = require('../../middleware/requireRole');
 const { logTimeline } = require('./timelineLog');
 
 const SI_STATUSES = ['draft', 'pending_review', 'published', 'superseded', 'archived'];
@@ -105,7 +106,7 @@ router.get('/:id/impact', verify, async (req, res) => {
 });
 
 // POST /api/customs/intelligence/si
-router.post('/', verify, async (req, res) => {
+router.post('/', verify, requireRole('super_admin'), async (req, res) => {
   try {
     const { si_number, title, effective_date, expiry_date, publication_date, gazette_number, summary, supersedes_si } = req.body;
     const actor = req.user?.email || 'admin';
@@ -126,7 +127,7 @@ router.post('/', verify, async (req, res) => {
 });
 
 // PUT /api/customs/intelligence/si/:id
-router.put('/:id', verify, async (req, res) => {
+router.put('/:id', verify, requireRole('super_admin'), async (req, res) => {
   try {
     const { id } = req.params;
     const { si_number, title, effective_date, expiry_date, publication_date, gazette_number, summary, supersedes_si } = req.body;
@@ -152,7 +153,7 @@ router.put('/:id', verify, async (req, res) => {
 });
 
 // PUT /api/customs/intelligence/si/:id/publish
-router.put('/:id/publish', verify, async (req, res) => {
+router.put('/:id/publish', verify, requireRole('super_admin'), async (req, res) => {
   try {
     const { id } = req.params;
     const actor = req.user?.email || 'admin';
@@ -198,7 +199,7 @@ router.put('/:id/publish', verify, async (req, res) => {
 });
 
 // PUT /api/customs/intelligence/si/:id/status  — generic status change
-router.put('/:id/status', verify, async (req, res) => {
+router.put('/:id/status', verify, requireRole('super_admin'), async (req, res) => {
   try {
     const { id } = req.params;
     const { status } = req.body;
@@ -214,7 +215,7 @@ router.put('/:id/status', verify, async (req, res) => {
 });
 
 // POST /api/customs/intelligence/si/:id/changes
-router.post('/:id/changes', verify, async (req, res) => {
+router.post('/:id/changes', verify, requireRole('super_admin'), async (req, res) => {
   try {
     const { hs_code, old_duty, new_duty, cbca_required, licence_required, notes } = req.body;
     const [result] = await db.query(
@@ -230,7 +231,7 @@ router.post('/:id/changes', verify, async (req, res) => {
 });
 
 // DELETE /api/customs/intelligence/si/:id/changes/:changeId
-router.delete('/:id/changes/:changeId', verify, async (req, res) => {
+router.delete('/:id/changes/:changeId', verify, requireRole('super_admin'), async (req, res) => {
   try {
     await db.query('DELETE FROM si_hs_changes WHERE id = ? AND si_id = ?', [req.params.changeId, req.params.id]);
     return res.json({ success: true });

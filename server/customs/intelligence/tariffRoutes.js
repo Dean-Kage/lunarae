@@ -3,6 +3,7 @@
 const router = require('express').Router();
 const db     = require('../../db');
 const verify = require('../../middleware/auth');
+const requireRole = require('../../middleware/requireRole');
 const { logTimeline } = require('./timelineLog');
 const { ZW_VAT_RATE } = require('../../constants');
 
@@ -68,7 +69,7 @@ router.get('/hs/:hs', verify, async (req, res) => {
 });
 
 // POST /api/customs/intelligence/tariff
-router.post('/', verify, async (req, res) => {
+router.post('/', verify, requireRole('super_admin'), async (req, res) => {
   try {
     const { hs_code, description, duty_rate, vat_rate, surtax_rate, cbca_required, licence_required } = req.body;
     const actor = req.user?.email || req.user?.full_name || 'admin';
@@ -96,7 +97,7 @@ router.post('/', verify, async (req, res) => {
 });
 
 // PUT /api/customs/intelligence/tariff/:id — versioned update, never overwrites history
-router.put('/:id', verify, async (req, res) => {
+router.put('/:id', verify, requireRole('super_admin'), async (req, res) => {
   try {
     const { id } = req.params;
     const actor  = req.user?.email || req.user?.full_name || 'admin';
@@ -150,7 +151,7 @@ router.put('/:id', verify, async (req, res) => {
 });
 
 // DELETE /api/customs/intelligence/tariff/:id — soft delete
-router.delete('/:id', verify, async (req, res) => {
+router.delete('/:id', verify, requireRole('super_admin'), async (req, res) => {
   try {
     const { id } = req.params;
     const actor = req.user?.email || 'admin';
@@ -164,7 +165,7 @@ router.delete('/:id', verify, async (req, res) => {
 });
 
 // POST /api/customs/intelligence/tariff/:id/restore/:versionId
-router.post('/:id/restore/:versionId', verify, async (req, res) => {
+router.post('/:id/restore/:versionId', verify, requireRole('super_admin'), async (req, res) => {
   try {
     const { id, versionId } = req.params;
     const actor = req.user?.email || 'admin';

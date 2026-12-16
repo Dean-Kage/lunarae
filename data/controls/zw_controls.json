@@ -1,0 +1,1519 @@
+{
+ "meta": {
+  "generated": "2026-12-10",
+  "instruments": [
+   {
+    "instrument": "SI 59 of 2026",
+    "title": "Control of Goods (Import and Export) (Commerce) (Amendment) Regulations, 2026 (No. 15)",
+    "gazetted": "2026-03-25",
+    "effective_from": "2026-03-25",
+    "effective_basis": "no commencement date printed; date of publication used",
+    "file": "SI 2026-059 Control of Goods (Import and Export) (Commerce) (Amendment) Regulations, 2026.pdf",
+    "used_for": [
+     "import licence list (First Schedule Part I)",
+     "export licence list (Part II)",
+     "second-hand vehicle age ban (s7A, Second Schedule)",
+     "second-hand clothing (s7B)",
+     "licence fees (s5B)",
+     "licence exemptions (Third Schedule Part II)"
+    ],
+    "sha256": "38a4120a6cc134c390dfa2de5a386d44cf2c60e8adeb99e01b8e18329d64cfcf"
+   },
+   {
+    "instrument": "SI 192 of 2026",
+    "title": "Control of Goods (Import and Export) (Commerce) (Amendment) Regulations, 2026 (No. 16)",
+    "gazetted": "2026-11-27",
+    "effective_from": "2026-11-27",
+    "effective_basis": "no commencement date printed; date of publication used",
+    "file": "zw-government-gazette-dated-2026-11-27-no-88.pdf",
+    "used_for": [
+     "licence application fees (s5B as amended)"
+    ],
+    "sha256": "5cac30f83ca0ce76be999c49813a4e3f1109857519df41e65a889a123ad1ef9f"
+   },
+   {
+    "instrument": "SI 84 of 2026",
+    "title": "Customs and Excise (Surtax Tariff) (Amendment) Notice, 2026 (No. 7)",
+    "gazetted": "2026-05-11",
+    "effective_from": "2026-05-11",
+    "effective_basis": "no commencement date printed; date of publication used",
+    "file": "SI 2026-084 Customs and Excise (Surtax Tariff) (Amendment) Notice, 2026.pdf",
+    "used_for": [
+     "surtax deletions"
+    ],
+    "sha256": "062abdf4556d95b3347af1e0ba3b5750ba8da186981c659dafe79e891b4eddd2"
+   },
+   {
+    "instrument": "SI 237 of 2025",
+    "title": "Customs and Excise (Suspension) (Amendment) Regulations, 2025 (No. 284)",
+    "gazetted": "2025-12-31",
+    "effective_from": "2026-01-01",
+    "effective_basis": "section 2",
+    "file": "SI 2025-237 Customs and Excise (Suspension) Regulations, 2025 (No. 284).pdf",
+    "used_for": [
+     "duty suspensions 9K, 9JJ, 9RR, 9SS, 9TT, 9UU (9HH replaced by SI 74/2026)"
+    ],
+    "sha256": "4932740b5c9f60309e446fa6973f0d56166f74e81100bf508db5b3c34272e139"
+   },
+   {
+    "instrument": "SI 74 of 2026",
+    "title": "Customs and Excise (Suspension) (Amendment) Regulations, 2026 (No. 286)",
+    "gazetted": "2026-04-13",
+    "effective_from": "2026-01-01",
+    "effective_basis": "section 2",
+    "file": "customs-and-excise-suspension-amendment-regulations-2026-no-286.pdf",
+    "used_for": [
+     "duty suspension 9HH (public service buses)"
+    ],
+    "sha256": "5a4854991e750404335f6500e974802fe74a7c2b6a30357807138ac0eb61a994"
+   },
+   {
+    "instrument": "SI 72 of 2026",
+    "title": "Customs and Excise (Printing and Packaging) (Suspension) (Amendment) Regulations, 2026 (No. 1)",
+    "gazetted": "2026-04-13",
+    "effective_from": "2026-01-01",
+    "effective_basis": "section 2",
+    "file": "customs-and-excise-suspension-amendment-regulations-2026-no-286.pdf",
+    "used_for": [
+     "printing and packaging suspension: codes added/removed (principal SI 31/2026 not supplied)"
+    ],
+    "sha256": "5a4854991e750404335f6500e974802fe74a7c2b6a30357807138ac0eb61a994"
+   },
+   {
+    "instrument": "SI 73 of 2026",
+    "title": "Customs and Excise (Furniture Manufacturer) (Amendment) Regulations, 2026 (No. 1)",
+    "gazetted": "2026-04-13",
+    "effective_from": "2026-04-13",
+    "effective_basis": "no commencement date printed; date of publication used",
+    "file": "customs-and-excise-suspension-amendment-regulations-2026-no-286.pdf",
+    "used_for": [
+     "furniture manufacturer suspension: codes added (principal SI 244/2025 not supplied)"
+    ],
+    "sha256": "5a4854991e750404335f6500e974802fe74a7c2b6a30357807138ac0eb61a994"
+   },
+   {
+    "instrument": "SI 161 of 2024",
+    "title": "Customs and Excise (Designation of Foreign Currency Dutiable Goods) (Amendment) Notice, 2024 (No. 6)",
+    "gazetted": "2024-09-27",
+    "effective_from": "2024-09-27",
+    "effective_basis": "no commencement date printed; date of publication used",
+    "file": "zw-government-gazette-dated-2024-09-27-no-77.pdf",
+    "used_for": [
+     "duty payable in foreign currency: 2710.12.13 (principal SI 252A/2018 not supplied)"
+    ],
+    "sha256": "f82e3ba619529578b8948bcab88ad78faa1faeb37c64ce8712a02b7bfdca8409"
+   }
+  ],
+  "not_used": [
+   {
+    "file": "SI 2024-006 Control of Goods (Open General Import Licence) (Amendment) Notice, 2024 (No. 14).pdf",
+    "reason": "Repealed by SI 59 of 2026, Fourth Schedule item 10"
+   },
+   {
+    "file": "zim204965.pdf",
+    "reason": "SI 137 of 2007 (Agriculture) only empowers the Minister to make orders for listed goods; no orders were supplied, so no licence requirement can be attached to a line"
+   },
+   {
+    "file": "SI 2025-024 Customs and Excise (General) (Amendment) Regulations, 2025 (No. 124).pdf",
+    "reason": "Interest on late duty (10% for foreign-currency amounts; Bank Policy Rate + 5% for local currency). Not a line-level control; recorded under other_rules"
+   },
+   {
+    "file": "zw-act-si-2026-130-publication-document.pdf",
+    "reason": "SI 130 of 2026 amends clearing-agent licensing requirements; not a goods control"
+   },
+   {
+    "file": "zim241776.pdf",
+    "reason": "SI 154 of 2001 Customs and Excise (General) Regulations (consolidated to 2009); procedural, no goods list used"
+   },
+   {
+    "file": "zm-act-si-2018-66-publication-document.pdf",
+    "reason": "Zambian instrument (Customs and Excise (General) (Amendment) Regulations, 2018 of Zambia); not Zimbabwe law"
+   }
+  ],
+  "completeness_notice": "Controls are limited to the instruments listed. Principal instruments that were amended but not supplied (Commerce Regulations 1974 sections 4-5, SI 257/2003 Suspension Regulations, SI 112/2012 Surtax Tariff, SI 31/2026, SI 244/2025, SI 252A/2018) and any later amendments are not reflected. Permits from other authorities (e.g. Medicines Control Authority, Agriculture, Environment) are not covered by this file."
+ },
+ "import_licence": {
+  "instrument": "SI 59 of 2026",
+  "schedule": "First Schedule, Part I",
+  "effective_from": "2026-03-25",
+  "authority": "Ministry of Industry and Commerce",
+  "replaces": "the whole First Schedule of the Commerce Regulations (RGN 766/1974), so earlier licence lists no longer apply from this date",
+  "entries": [
+   {
+    "printed": "01.05",
+    "match": "0105",
+    "page": 4,
+    "lines": 7,
+    "status": "ok"
+   },
+   {
+    "printed": "02.07",
+    "match": "0207",
+    "page": 4,
+    "lines": 20,
+    "status": "ok"
+   },
+   {
+    "printed": "04.01",
+    "match": "0401",
+    "page": 4,
+    "lines": 4,
+    "status": "ok"
+   },
+   {
+    "printed": "0402.91.10",
+    "match": "04029110",
+    "page": 4,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "0402.91.90",
+    "match": "04029190",
+    "page": 4,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "0402.99.10",
+    "match": "04029910",
+    "page": 4,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "0402.99.90",
+    "match": "04029990",
+    "page": 4,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "0403.90.10",
+    "match": "04039010",
+    "page": 4,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "0703.10.00",
+    "match": "07031000",
+    "page": 4,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "0710.10.00",
+    "match": "07101000",
+    "page": 4,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "1902",
+    "match": "1902",
+    "page": 4,
+    "lines": 5,
+    "status": "ok"
+   },
+   {
+    "printed": "2523.10.00",
+    "match": "25231000",
+    "page": 4,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "2523.21.00",
+    "match": "25232100",
+    "page": 4,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "2523.29.00",
+    "match": "25232900",
+    "page": 5,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "2710.19.22",
+    "match": "27101922",
+    "page": 5,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "2710.12.12",
+    "match": "27101212",
+    "page": 5,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "2710.12.13",
+    "match": "27101213",
+    "page": 5,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "2710.19.11",
+    "match": "27101911",
+    "page": 5,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "2710.19.12",
+    "match": "27101912",
+    "page": 5,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "2710.1913",
+    "match": "27101913",
+    "page": 5,
+    "lines": 1,
+    "status": "printed_irregularly",
+    "note": "Printed as \"2710.1913\" in the SI; read as 2710.19.13"
+   },
+   {
+    "printed": "2710.1916",
+    "match": "27101916",
+    "page": 5,
+    "lines": 1,
+    "status": "printed_irregularly",
+    "note": "Printed as \"2710.1916\" in the SI; read as 2710.19.16"
+   },
+   {
+    "printed": "2710.1919",
+    "match": "27101919",
+    "page": 5,
+    "lines": 1,
+    "status": "printed_irregularly",
+    "note": "Printed as \"2710.1919\" in the SI; read as 2710.19.19"
+   },
+   {
+    "printed": "2710.12.11",
+    "match": "27101211",
+    "page": 5,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "2833.22.00",
+    "match": "28332200",
+    "page": 5,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "28.44",
+    "match": "2844",
+    "page": 5,
+    "lines": 8,
+    "status": "ok"
+   },
+   {
+    "printed": "28.45",
+    "match": "2845",
+    "page": 5,
+    "lines": 5,
+    "status": "ok"
+   },
+   {
+    "printed": "3004.40.90",
+    "match": "300440",
+    "page": 5,
+    "lines": 0,
+    "status": "medicine_by_name",
+    "note": "Medicine row: the SI lists named products (e.g. paracetamol, amoxicillin) against 3004.40.90, a code not in SI 203/2022 as supplied. Applied only to lines under 3004.40 whose description names a listed medicine"
+   },
+   {
+    "printed": "3917.21.10",
+    "match": "39172110",
+    "page": 5,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "3917.21.90",
+    "match": "39172190",
+    "page": 5,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "3917.23.10",
+    "match": "39172310",
+    "page": 6,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "3917.23.20",
+    "match": "39172320",
+    "page": 6,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "3917.23.90",
+    "match": "39172390",
+    "page": 6,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "3920",
+    "match": "3920",
+    "page": 6,
+    "lines": 21,
+    "status": "ok"
+   },
+   {
+    "printed": "3921",
+    "match": "3921",
+    "page": 6,
+    "lines": 14,
+    "status": "ok"
+   },
+   {
+    "printed": "3923",
+    "match": "3923",
+    "page": 6,
+    "lines": 10,
+    "status": "ok"
+   },
+   {
+    "printed": "4010.11.00",
+    "match": "40101100",
+    "page": 6,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "4010.12.00",
+    "match": "40101200",
+    "page": 6,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "4010.19.00",
+    "match": "40101900",
+    "page": 6,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "40.12",
+    "match": "4012",
+    "page": 6,
+    "lines": 12,
+    "status": "ok"
+   },
+   {
+    "printed": "4418.21.00",
+    "match": "44182100",
+    "page": 6,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "4418.29.00",
+    "match": "44182900",
+    "page": 6,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "4810.29.90",
+    "match": "48102990",
+    "page": 6,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "4811.41.10",
+    "match": "48114110",
+    "page": 6,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "4817",
+    "match": "4817",
+    "page": 6,
+    "lines": 3,
+    "status": "ok"
+   },
+   {
+    "printed": "4818.10.00",
+    "match": "48181000",
+    "page": 6,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "4819.10.00",
+    "match": "48191000",
+    "page": 6,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "4819.20.00",
+    "match": "48192000",
+    "page": 6,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "4819.30.00",
+    "match": "48193000",
+    "page": 6,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "4819.40.00",
+    "match": "48194000",
+    "page": 6,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "4819.50.00",
+    "match": "48195000",
+    "page": 6,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "4820.10.00",
+    "match": "48201000",
+    "page": 7,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "4820.20.00",
+    "match": "48202000",
+    "page": 7,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "4820.90.00",
+    "match": "48209000",
+    "page": 7,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "4821.10.00",
+    "match": "48211000",
+    "page": 7,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "4823.90.70",
+    "match": "48239070",
+    "page": 7,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "4901.10.00",
+    "match": "49011000",
+    "page": 7,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "4901.91.00",
+    "match": "49019100",
+    "page": 7,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "4901.99.10",
+    "match": "49019910",
+    "page": 7,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "4902.10.00",
+    "match": "49021000",
+    "page": 7,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "4903.00.00",
+    "match": "49030000",
+    "page": 7,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "4904.00.00",
+    "match": "49040000",
+    "page": 7,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "4907",
+    "match": "4907",
+    "page": 7,
+    "lines": 2,
+    "status": "ok"
+   },
+   {
+    "printed": "4909.00.00",
+    "match": "49090000",
+    "page": 7,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "4910.00.00",
+    "match": "49100000",
+    "page": 8,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "4911.10.00",
+    "match": "49111000",
+    "page": 8,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "4911.91.00",
+    "match": "49119100",
+    "page": 8,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "4911.99.10",
+    "match": "49119910",
+    "page": 8,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "4911.99.20",
+    "match": "49119920",
+    "page": 8,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "6001.10.00",
+    "match": "60011000",
+    "page": 8,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "6001.21.00",
+    "match": "60012100",
+    "page": 8,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "6001.22.00",
+    "match": "60012200",
+    "page": 8,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "6001.29.00",
+    "match": "60012900",
+    "page": 8,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "6301.20.00",
+    "match": "63012000",
+    "page": 8,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "6301.30.00",
+    "match": "63013000",
+    "page": 8,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "6301.40.00",
+    "match": "63014000",
+    "page": 8,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "6301.90.00",
+    "match": "63019000",
+    "page": 8,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "6305.32.00",
+    "match": "63053200",
+    "page": 8,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "6305.33.00",
+    "match": "63053300",
+    "page": 8,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "6305.90.00",
+    "match": "63059000",
+    "page": 8,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "6401",
+    "match": "6401",
+    "page": 8,
+    "lines": 3,
+    "status": "ok"
+   },
+   {
+    "printed": "6402",
+    "match": "6402",
+    "page": 8,
+    "lines": 5,
+    "status": "ok"
+   },
+   {
+    "printed": "6403",
+    "match": "6403",
+    "page": 9,
+    "lines": 8,
+    "status": "ok"
+   },
+   {
+    "printed": "6404",
+    "match": "6404",
+    "page": 9,
+    "lines": 3,
+    "status": "ok"
+   },
+   {
+    "printed": "6405",
+    "match": "6405",
+    "page": 9,
+    "lines": 3,
+    "status": "ok"
+   },
+   {
+    "printed": "6406",
+    "match": "6406",
+    "page": 9,
+    "lines": 3,
+    "status": "ok"
+   },
+   {
+    "printed": "6907.40.00",
+    "match": "69074000",
+    "page": 9,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "7211.19.00",
+    "match": "72111900",
+    "page": 9,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "7214.20.00",
+    "match": "72142000",
+    "page": 9,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "7214.30.00",
+    "match": "72143000",
+    "page": 9,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "7214.99.00",
+    "match": "72149900",
+    "page": 9,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "7216.10.00",
+    "match": "72161000",
+    "page": 9,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "7216.21.00",
+    "match": "72162100",
+    "page": 9,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "7216.22.00",
+    "match": "72162200",
+    "page": 9,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "7308.10.00",
+    "match": "73081000",
+    "page": 9,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "7308.20.00",
+    "match": "73082000",
+    "page": 9,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "7308.30.10",
+    "match": "73083010",
+    "page": 9,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "7308.30.90",
+    "match": "73083090",
+    "page": 9,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "7308.90.20",
+    "match": "73089020",
+    "page": 9,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "7308.90.90",
+    "match": "73089090",
+    "page": 9,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "7310.21.00",
+    "match": "731021",
+    "page": 9,
+    "lines": 2,
+    "status": "subheading_split_in_tariff",
+    "note": "7310.21.00 is split in SI 203/2022 into 73102110, 73102190; applied to the whole subheading"
+   },
+   {
+    "printed": "7310.29.00",
+    "match": "73102900",
+    "page": 10,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "7313.00.00",
+    "match": "73130000",
+    "page": 10,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "7314.31.00",
+    "match": "73143100",
+    "page": 10,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "7316.00.00",
+    "match": "73160000",
+    "page": 10,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "7317.00.00",
+    "match": "73170000",
+    "page": 10,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "7318.15.00",
+    "match": "73181500",
+    "page": 10,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "7318.19.00",
+    "match": "73181900",
+    "page": 10,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "7612.9010",
+    "match": "76129010",
+    "page": 10,
+    "lines": 1,
+    "status": "printed_irregularly",
+    "note": "Printed as \"7612.9010\" in the SI; read as 7612.90.10"
+   },
+   {
+    "printed": "8309.10.00",
+    "match": "83091000",
+    "page": 10,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "8401.10.00",
+    "match": "84011000",
+    "page": 10,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "8401.30.00",
+    "match": "84013000",
+    "page": 10,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "8401.40.00",
+    "match": "84014000",
+    "page": 10,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "8418.99.10",
+    "match": "84189910",
+    "page": 10,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "8428.39.00",
+    "match": "84283900",
+    "page": 10,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "8432.10.10",
+    "match": "84321010",
+    "page": 10,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "8432.31.00",
+    "match": "84323100",
+    "page": 10,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "8432.39.00",
+    "match": "84323900",
+    "page": 10,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "8432.21.10",
+    "match": "84322110",
+    "page": 10,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "8432.21.90",
+    "match": "84322190",
+    "page": 10,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "8432.29.20",
+    "match": "84322920",
+    "page": 10,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "8432.90.10",
+    "match": "84329010",
+    "page": 10,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "8432.90.90",
+    "match": "84329090",
+    "page": 10,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "8437.10.00",
+    "match": "84371000",
+    "page": 10,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "8483.50.00",
+    "match": "84835000",
+    "page": 10,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "8609.00.10",
+    "match": "86090010",
+    "page": 10,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "9401.61.00",
+    "match": "94016100",
+    "page": 11,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "9401.69.00",
+    "match": "94016900",
+    "page": 11,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "9403.10.00",
+    "match": "94031000",
+    "page": 11,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "94.03 (excluding 9403.40.00)",
+    "match": "9403",
+    "page": 11,
+    "exclude": [
+     "94034000"
+    ],
+    "lines": 12,
+    "status": "ok"
+   },
+   {
+    "printed": "9406.20.00",
+    "match": "94062000",
+    "page": 11,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "9406.90.20",
+    "match": "94069020",
+    "page": 11,
+    "lines": 1,
+    "status": "ok"
+   },
+   {
+    "printed": "3004.90.32",
+    "match": "300490",
+    "page": 11,
+    "lines": 3,
+    "status": "medicine_by_name",
+    "note": "Medicine row: the SI lists named products (e.g. paracetamol, amoxicillin) against 3004.90.32, a code not in SI 203/2022 as supplied. Applied only to lines under 3004.90 whose description names a listed medicine"
+   },
+   {
+    "printed": "9902.12.11",
+    "match": "99021211",
+    "page": 11,
+    "lines": 0,
+    "status": "not_in_tariff",
+    "note": "Printed code does not exist in SI 203/2022 as supplied; not applied to any line"
+   },
+   {
+    "printed": "2918.22",
+    "match": "291822",
+    "page": 11,
+    "lines": 1,
+    "status": "medicine_by_name",
+    "note": "Medicine row: the SI lists named products (e.g. paracetamol, amoxicillin) against 2918.22. Applied only to lines under 2918.22 whose description names a listed medicine"
+   },
+   {
+    "printed": "3004.20.20",
+    "match": "300420",
+    "page": 11,
+    "lines": 1,
+    "status": "medicine_by_name",
+    "note": "Medicine row: the SI lists named products (e.g. paracetamol, amoxicillin) against 3004.20.20, a code not in SI 203/2022 as supplied. Applied only to lines under 3004.20 whose description names a listed medicine"
+   },
+   {
+    "printed": "3004.20.10",
+    "match": "300420",
+    "page": 11,
+    "lines": 1,
+    "status": "medicine_by_name",
+    "note": "Medicine row: the SI lists named products (e.g. paracetamol, amoxicillin) against 3004.20.10, a code not in SI 203/2022 as supplied. Applied only to lines under 3004.20 whose description names a listed medicine"
+   },
+   {
+    "printed": "3004.20.30",
+    "match": "300420",
+    "page": 11,
+    "lines": 1,
+    "status": "medicine_by_name",
+    "note": "Medicine row: the SI lists named products (e.g. paracetamol, amoxicillin) against 3004.20.30, a code not in SI 203/2022 as supplied. Applied only to lines under 3004.20 whose description names a listed medicine"
+   },
+   {
+    "printed": "3004.90.90",
+    "match": "300490",
+    "page": 12,
+    "lines": 3,
+    "status": "medicine_by_name",
+    "note": "Medicine row: the SI lists named products (e.g. paracetamol, amoxicillin) against 3004.90.90. Applied only to lines under 3004.90 whose description names a listed medicine"
+   },
+   {
+    "printed": "3004.90.99",
+    "match": "300490",
+    "page": 12,
+    "lines": 3,
+    "status": "medicine_by_name",
+    "note": "Medicine row: the SI lists named products (e.g. paracetamol, amoxicillin) against 3004.90.99, a code not in SI 203/2022 as supplied. Applied only to lines under 3004.90 whose description names a listed medicine"
+   },
+   {
+    "printed": "3004.20.40",
+    "match": "300420",
+    "page": 12,
+    "lines": 1,
+    "status": "medicine_by_name",
+    "note": "Medicine row: the SI lists named products (e.g. paracetamol, amoxicillin) against 3004.20.40, a code not in SI 203/2022 as supplied. Applied only to lines under 3004.20 whose description names a listed medicine"
+   },
+   {
+    "printed": "3004.90.10",
+    "match": "300490",
+    "page": 13,
+    "lines": 3,
+    "status": "medicine_by_name",
+    "note": "Medicine row: the SI lists named products (e.g. paracetamol, amoxicillin) against 3004.90.10. Applied only to lines under 3004.90 whose description names a listed medicine"
+   }
+  ],
+  "described_items": [
+   {
+    "item": "Goods referred to in the proviso to section 4 or section 5 of the principal regulations",
+    "line_mapped": false,
+    "note": "Principal regulations not supplied"
+   },
+   {
+    "item": "School uniforms, including socks",
+    "line_mapped": false,
+    "keywords": [
+     "school uniform",
+     "school socks",
+     "school shirt",
+     "school tunic",
+     "school blazer"
+    ]
+   },
+   {
+    "item": "Furniture and steel kitchen units",
+    "line_mapped": false,
+    "keywords": [
+     "furniture",
+     "kitchen unit",
+     "kitchen cabinet"
+    ]
+   }
+  ],
+  "listed_medicines": {
+   "note": "Products named in the SI 59/2026 table (pages 5, 11-13). Matched on the goods description for lines under the 2918/3004 subheadings printed against them.",
+   "keywords": [
+    "antacid",
+    "aspirin",
+    "caffeine",
+    "cotrimoxazole",
+    "co-trimoxazole",
+    "sulfamethoxazole",
+    "sulphamethoxazole",
+    "trimethoprim",
+    "erythromycin",
+    "frusemide",
+    "furosemide",
+    "ibuprofen",
+    "metformin",
+    "metronidazole",
+    "paracetamol",
+    "codeine",
+    "amoxicillin",
+    "amoxycillin",
+    "cloxacillin",
+    "dextrose",
+    "darrow",
+    "maintelyte",
+    "ringer",
+    "normal saline",
+    "sodium chloride infusion",
+    "sodium chloride iv"
+   ],
+   "exclusions_printed": [
+    "aspirin 100mg tablets and sustained release",
+    "metformin sustained release",
+    "antacids with alginic acid or sustained release"
+   ]
+  },
+  "fees": [
+   {
+    "import_usd": 100,
+    "export_usd": 50,
+    "from": "2026-03-25",
+    "instrument": "SI 59 of 2026 s5B"
+   },
+   {
+    "import_usd": 50,
+    "export_usd": 20,
+    "from": "2026-11-27",
+    "instrument": "SI 192 of 2026"
+   }
+  ],
+  "exemptions": {
+   "instrument": "SI 59 of 2026, Third Schedule Part II",
+   "personal_monthly": [
+    "cooking oil 4 L",
+    "sugar 4 kg",
+    "cereals 2 kg",
+    "jam 2 kg",
+    "peanut butter 2 kg",
+    "margarine 2 kg",
+    "laundry bar soap 1 box of 24",
+    "washing powder 4 kg",
+    "1 blanket",
+    "4 pieces of cotton woven fabric",
+    "body creams or petroleum jellies 1 case of 6"
+   ],
+   "personal_goods_of": [
+    "deceased estates",
+    "diplomats based abroad",
+    "returning residents with immigrant status",
+    "returning residents abroad continuously for at least six months"
+   ]
+  }
+ },
+ "export_licence": {
+  "instrument": "SI 59 of 2026",
+  "schedule": "First Schedule, Part II",
+  "effective_from": "2026-03-25",
+  "items": [
+   {
+    "item": "Fertiliser",
+    "match_prefixes": [
+     "31"
+    ]
+   },
+   {
+    "item": "Raw and refined sugar",
+    "match_prefixes": [
+     "1701"
+    ]
+   },
+   {
+    "item": "Second hand industrial equipment",
+    "line_mapped": false
+   }
+  ]
+ },
+ "prohibitions": [
+  {
+   "id": "used_vehicle_age",
+   "instrument": "SI 59 of 2026",
+   "section": "7A",
+   "schedule": "Second Schedule",
+   "effective_from": "2026-03-25",
+   "codes": [
+    {
+     "printed": "8702",
+     "match": "8702",
+     "page": 14,
+     "lines": 11
+    },
+    {
+     "printed": "8703",
+     "match": "8703",
+     "page": 14,
+     "lines": 36
+    },
+    {
+     "printed": "8704.21.20",
+     "match": "87042120",
+     "page": 14,
+     "lines": 1
+    },
+    {
+     "printed": "8704.21.30",
+     "match": "87042130",
+     "page": 14,
+     "lines": 1
+    },
+    {
+     "printed": "8704.21.40",
+     "match": "87042140",
+     "page": 14,
+     "lines": 1
+    },
+    {
+     "printed": "8704:2190",
+     "match": "87042190",
+     "page": 14,
+     "lines": 1,
+     "note": "Printed as \"8704:2190\""
+    },
+    {
+     "printed": "8704:3120",
+     "match": "87043120",
+     "page": 14,
+     "lines": 1,
+     "note": "Printed as \"8704:3120\""
+    },
+    {
+     "printed": "8704:3130",
+     "match": "87043130",
+     "page": 14,
+     "lines": 1,
+     "note": "Printed as \"8704:3130\""
+    },
+    {
+     "printed": "8704:3140",
+     "match": "87043140",
+     "page": 14,
+     "lines": 1,
+     "note": "Printed as \"8704:3140\""
+    },
+    {
+     "printed": "8704:3190",
+     "match": "87043190",
+     "page": 14,
+     "lines": 1,
+     "note": "Printed as \"8704:3190\""
+    }
+   ],
+   "max_age_years": 10,
+   "rule": "Second-hand vehicles aged ten years and above from the date of manufacture shall not be imported; no import licence may be issued.",
+   "consequence": "Must be re-exported at the owner's expense; if not re-exported within 60 days the vehicle is deemed forfeited to the State.",
+   "exceptions": [
+    "deceased estates (inherited vehicles)",
+    "immigrants (SI 257/2003 s9 / SI 154/2001 s105(1))",
+    "diplomats returning from postings",
+    "vintage vehicles (Vehicle Registration and Licensing Act)"
+   ]
+  },
+  {
+   "id": "second_hand_clothing",
+   "instrument": "SI 59 of 2026",
+   "section": "7B(1)",
+   "effective_from": "2026-03-25",
+   "match_prefixes": [
+    "6309"
+   ],
+   "keywords": [
+    "second hand cloth",
+    "second-hand cloth",
+    "used cloth",
+    "worn cloth",
+    "mabhero",
+    "bales of clothes"
+   ],
+   "rule": "Importation of second-hand clothing is prohibited, except under a valid permit for charitable purposes only."
+  },
+  {
+   "id": "second_hand_undergarments",
+   "instrument": "SI 59 of 2026",
+   "section": "7B(2)",
+   "effective_from": "2026-03-25",
+   "absolute": true,
+   "keywords": [
+    "underwear",
+    "undergarment",
+    "underpant",
+    "panties",
+    "brassiere",
+    "bra ",
+    "boxer"
+   ],
+   "requires_second_hand": true,
+   "rule": "Importation of second-hand undergarments is prohibited under all circumstances."
+  }
+ ],
+ "suspensions": [
+  {
+   "id": "9HH",
+   "instrument": "SI 74 of 2026 (replacing SI 237 of 2025 s4)",
+   "effective_from": "2026-01-01",
+   "title": "Public service buses imported by approved importers",
+   "rates": {
+    "87021011": 10,
+    "87029011": 10,
+    "87024000": 0
+   },
+   "condition": "New buses imported by a bus operator registered under Part III of the Road Motor Transportation Act, recommended by the Secretary for Transport, with written authority naming make/model/engine/chassis, tax clearance and income-tax compliance; signed declaration on the bill of entry; no disposal within 5 years."
+  },
+  {
+   "id": "9RR",
+   "instrument": "SI 237 of 2025",
+   "effective_from": "2026-01-01",
+   "title": "SKD passenger motor vehicle kits imported by approved operators",
+   "rates": {
+    "87021011": 0,
+    "87021020": 0,
+    "87022000": 0,
+    "87023000": 0,
+    "87024000": 0,
+    "87034000": 0,
+    "87035000": 0,
+    "87036000": 0
+   },
+   "condition": "Only semi-knocked-down kits for assembly by an operator registered with ZIMRA (Form MVAS 1, bond Form 150); not built-up bodies."
+  },
+  {
+   "id": "9UU",
+   "instrument": "SI 237 of 2025",
+   "effective_from": "2026-01-01",
+   "line_mapped": false,
+   "title": "Parts and accessories of public transport passenger vehicles (heading 87.02)",
+   "condition": "ZIMRA certificate that the parts are for repairing or refurbishing a public transport vehicle of 10+ seats."
+  },
+  {
+   "id": "9SS",
+   "instrument": "SI 237 of 2025",
+   "effective_from": "2026-01-01",
+   "line_mapped": false,
+   "title": "Goods for the mining industry",
+   "condition": "Flotation oils, and chemicals (other than spirits, fuel oils, lubricants, lead nitrate) for ore concentration/refining or assay, imported by a person in the mining industry; declaration and stock book."
+  },
+  {
+   "id": "9TT",
+   "instrument": "SI 237 of 2025",
+   "effective_from": "2026-01-01",
+   "line_mapped": false,
+   "title": "Materials for preparing and packaging fresh produce for export",
+   "condition": "Materials approved by the Commissioner, imported by an approved person or organisation."
+  },
+  {
+   "id": "9K",
+   "instrument": "SI 237 of 2025",
+   "effective_from": "2026-01-01",
+   "effective_to": "2027-12-31",
+   "line_mapped": false,
+   "title": "Specified motor vehicles imported by safari operators",
+   "condition": "Conditions in SI 257/2003 s9K (not supplied)."
+  },
+  {
+   "id": "9JJ",
+   "instrument": "SI 237 of 2025",
+   "effective_from": "2026-01-01",
+   "effective_to": "2027-12-31",
+   "line_mapped": false,
+   "title": "Specified buses imported by tour operators",
+   "condition": "Conditions in SI 257/2003 s9JJ (not supplied)."
+  },
+  {
+   "id": "printing_packaging",
+   "instrument": "SI 72 of 2026 (amending SI 31 of 2026)",
+   "effective_from": "2026-01-01",
+   "title": "Printing and packaging industry suspension",
+   "codes_added": [
+    "39199010"
+   ],
+   "codes_removed": [
+    "48091920"
+   ],
+   "condition": "Principal SI 31/2026 not supplied: only the codes added or removed by SI 72/2026 are known."
+  },
+  {
+   "id": "furniture_manufacturer",
+   "instrument": "SI 73 of 2026 (amending SI 244 of 2025)",
+   "effective_from": "2026-04-13",
+   "title": "Furniture manufacturer suspension",
+   "codes_added": [
+    "94019100",
+    "94019900"
+   ],
+   "condition": "Approved furniture manufacturers listed in the Third Schedule of SI 244/2025 (not supplied)."
+  }
+ ],
+ "surtax_deletions": {
+  "instrument": "SI 84 of 2026",
+  "effective_from": "2026-05-11",
+  "schedule": "Second Schedule of SI 112 of 2012",
+  "codes": [
+   "72111900",
+   "72142000",
+   "72143000",
+   "72149900",
+   "72161000",
+   "72162100",
+   "72162200"
+  ]
+ },
+ "foreign_currency_duty": [
+  {
+   "code": "27101213",
+   "instrument": "SI 161 of 2024",
+   "effective_from": "2024-09-27",
+   "note": "Duty on this code is payable in foreign currency"
+  }
+ ],
+ "other_rules": [
+  {
+   "instrument": "SI 24 of 2025",
+   "effective_from": "2025-03-19",
+   "rule": "Interest on late duty (ss125, 202 of the Act): 10% per annum on foreign-currency amounts; Bank Policy Rate + 5% on local-currency amounts."
+  }
+ ]
+}

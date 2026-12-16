@@ -1,0 +1,1345 @@
+{
+ "meta": {
+  "built": "2026-12-14",
+  "sources": [
+   {
+    "instrument": "SI 112 of 2012",
+    "title": "Customs and Excise (Surtax Tariff) Notice, 2012",
+    "gazetted": "2012-06-22"
+   },
+   {
+    "instrument": "SI 50A of 2025",
+    "title": "Customs and Excise (Surtax Tariff) (Amendment) Notice, 2025 (No. 6)",
+    "gazetted": "2025-05-15"
+   },
+   {
+    "instrument": "SI 84 of 2026",
+    "note": "Second Schedule deletions",
+    "effective_from": "2026-05-11"
+   }
+  ],
+  "basis": "Surtax is charged ad valorem on the value for duty purposes (VDP / CIF)",
+  "excluded_origins": {
+   "codes": [
+    "MW",
+    "NA",
+    "BW"
+   ],
+   "basis": "SI 112 of 2012 s3",
+   "rule": "Section 2 does not apply to goods entered in terms of the Customs and Trade Agreements with Malawi, Namibia and Botswana"
+  },
+  "issues": []
+ },
+ "vehicles": {
+  "heading": "8703",
+  "condition": "second-hand light passenger motor vehicles more than five years old from the date of original manufacture",
+  "min_age_years_exclusive": 5,
+  "statutory": {
+   "rate_pct": 25,
+   "instrument": "SI 112 of 2012",
+   "page": 715
+  },
+  "training_material": {
+   "rate_pct": 35,
+   "source": "ZITA 2026 Customs & Excise Lesson 2, slide 32 (\"35% for vehicles over 5 years\")"
+  },
+  "applied_rate_pct": 35,
+  "applied_note": "Applied at 35% per ZITA 2026 (later than SI 112/2012, which prints 25%); the amending instrument was not supplied — confirm"
+ },
+ "lines": {
+  "16010000": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 714,
+    "printed_code": "1601.0000",
+    "printed_description": "Sausages and similar products; food preparations based on these products",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "17011300": [
+   {
+    "schedule": "Second",
+    "rate_pct": 30,
+    "instrument": "SI 50A of 2025",
+    "section": "s3 (Second Schedule)",
+    "page": 547,
+    "printed_code": "1701.13.00",
+    "printed_description": "Cane sugar specified in subheading note 2 to Chapter 17",
+    "effective_from": "2025-05-15",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "17011400": [
+   {
+    "schedule": "Second",
+    "rate_pct": 30,
+    "instrument": "SI 50A of 2025",
+    "section": "s3 (Second Schedule)",
+    "page": 547,
+    "printed_code": "1701.14.00",
+    "printed_description": "Other cane sugar",
+    "effective_from": "2025-05-15",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "17019900": [
+   {
+    "schedule": "Second",
+    "rate_pct": 30,
+    "instrument": "SI 50A of 2025",
+    "section": "s3 (Second Schedule)",
+    "page": 547,
+    "printed_code": "1701.99.00",
+    "printed_description": "Other (sugar)",
+    "effective_from": "2025-05-15",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "19019090": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 714,
+    "printed_code": "1901.9090",
+    "printed_description": "Other food preparations of flour nes",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "19043000": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 714,
+    "printed_code": "1904.3000",
+    "printed_description": "Bulgur wheat",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "19053100": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 714,
+    "printed_code": "1905.3100",
+    "printed_description": "Sweet biscuits",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "19059090": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 714,
+    "printed_code": "1905.9090",
+    "printed_description": "Other bread, cakes, biscuits, etc, nes",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "20052000": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 714,
+    "printed_code": "2005.2000",
+    "printed_description": "Potatoes, preserved other than by vinegar or acetic acid, not frozen",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "20054000": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 714,
+    "printed_code": "2005.4000",
+    "printed_description": "Peas, preserved other than by vinegar or acetic acid, not frozen",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "20055100": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 714,
+    "printed_code": "2005.5100",
+    "printed_description": "Shelled beans, preserved other than by vinegar, etc, not frozen",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "20055900": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 714,
+    "printed_code": "2005.5900",
+    "printed_description": "Beans, unshelled, preserved other than by vinegar, etc, not frozen",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "20071000": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 714,
+    "printed_code": "2007.1000",
+    "printed_description": "Jams, fruit jellies, marmalades, etc, homogenised",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "20079100": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 714,
+    "printed_code": "2007.9100",
+    "printed_description": "Jams, fruit jellies, marmalades, etc, of citrus fruit",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "20079900": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 714,
+    "printed_code": "2007.9900",
+    "printed_description": "Other jams, fruit jellies, marmalades, etc, being cooked preparations",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "21032000": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 714,
+    "printed_code": "2103.2000",
+    "printed_description": "Tomato ketchup and other tomato sauces",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "21041000": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 714,
+    "printed_code": "2104.1000",
+    "printed_description": "Soups and broths and preparations therefore",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "21042000": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 714,
+    "printed_code": "2104.2000",
+    "printed_description": "Homogenised composite food preparations",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "21050000": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 714,
+    "printed_code": "2105.0000",
+    "printed_description": "Ice cream and other edible ice whether or not containing cocoa",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "22029100": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 714,
+    "printed_code": "2202.9000",
+    "printed_description": "Other non-alcoholic beverages, n.e.s.",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": true,
+    "review_reason": "HS 2012 2202.90 was split into 2202.91 (non-alcoholic beer) and 2202.99 (other) — confirm which goods the Schedule still covers"
+   }
+  ],
+  "22029910": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 714,
+    "printed_code": "2202.9000",
+    "printed_description": "Other non-alcoholic beverages, n.e.s.",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": true,
+    "review_reason": "HS 2012 2202.90 was split into 2202.91 (non-alcoholic beer) and 2202.99 (other) — confirm which goods the Schedule still covers"
+   }
+  ],
+  "22029990": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 714,
+    "printed_code": "2202.9000",
+    "printed_description": "Other non-alcoholic beverages, n.e.s.",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": true,
+    "review_reason": "HS 2012 2202.90 was split into 2202.91 (non-alcoholic beer) and 2202.99 (other) — confirm which goods the Schedule still covers"
+   }
+  ],
+  "22030019": [
+   {
+    "schedule": "Second",
+    "rate_pct": 30,
+    "instrument": "SI 50A of 2025",
+    "section": "s3 (Second Schedule)",
+    "page": 547,
+    "printed_code": "2203.00.19",
+    "printed_description": "Other (printed \"2203.0019\")",
+    "effective_from": "2025-05-15",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "22030091": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 714,
+    "printed_code": "2203.0091",
+    "printed_description": "Beer made from malt (excluding opaque beer)",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "22030099": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 714,
+    "printed_code": "2203.0099",
+    "printed_description": "Other clear beer made from malt nes",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "24011010": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 714,
+    "printed_code": "2401.1010",
+    "printed_description": "Flue-cured tobacco, of the virginia type, not stemmed/stripped",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "24012010": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 714,
+    "printed_code": "2401.2010",
+    "printed_description": "Flue-cured tobacco of the virginia type, partly or wholly stemmed/stripped",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "24012020": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 714,
+    "printed_code": "2401.2020",
+    "printed_description": "Burley tobacco, partly or wholly stemmed/stripped",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "24012090": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 715,
+    "printed_code": "2401.2090",
+    "printed_description": "Other tobacco, partly or wholly stemmed/stripped",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "25232100": [
+   {
+    "schedule": "Second",
+    "rate_pct": 30,
+    "instrument": "SI 50A of 2025",
+    "section": "s3 (Second Schedule)",
+    "page": 548,
+    "printed_code": "2523.21.00",
+    "printed_description": "White cement, whether or not artificially coloured",
+    "effective_from": "2025-05-15",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "25232900": [
+   {
+    "schedule": "Second",
+    "rate_pct": 30,
+    "instrument": "SI 50A of 2025",
+    "section": "s3 (Second Schedule)",
+    "page": 548,
+    "printed_code": "2523.29.00",
+    "printed_description": "Other (portland cement)",
+    "effective_from": "2025-05-15",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "34011900": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 715,
+    "printed_code": "3401.1900",
+    "printed_description": "Soap and organic surface-active products in bars, etc, n.e.s.",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "34054000": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 715,
+    "printed_code": "3405.4000",
+    "printed_description": "Scouring pastes and powders and other scouring preparations",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "34059000": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 715,
+    "printed_code": "3405.9000",
+    "printed_description": "Other polishes, creams and similar preparations, n.e.s.",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "34060000": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 715,
+    "printed_code": "3406.0000",
+    "printed_description": "Candles, tapers and the like",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "63053200": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 715,
+    "printed_code": "6305.3200",
+    "printed_description": "Flexible intermediate bulk containers, of man-made textile materials",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "64019200": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 715,
+    "printed_code": "6401.9200",
+    "printed_description": "Footwear covering the ankle but not covering the knee",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "69072100": [
+   {
+    "schedule": "Second",
+    "rate_pct": 30,
+    "instrument": "SI 50A of 2025",
+    "section": "s3 (Second Schedule)",
+    "page": 548,
+    "printed_code": "6907.21.00",
+    "printed_description": "Tiles, water absorption ≤ 0.5%",
+    "effective_from": "2025-05-15",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "69072200": [
+   {
+    "schedule": "Second",
+    "rate_pct": 30,
+    "instrument": "SI 50A of 2025",
+    "section": "s3 (Second Schedule)",
+    "page": 548,
+    "printed_code": "6907.22.00",
+    "printed_description": "Tiles, water absorption > 0.5% but ≤ 10%",
+    "effective_from": "2025-05-15",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "69072300": [
+   {
+    "schedule": "Second",
+    "rate_pct": 30,
+    "instrument": "SI 50A of 2025",
+    "section": "s3 (Second Schedule)",
+    "page": 548,
+    "printed_code": "6907.23.00",
+    "printed_description": "Tiles, water absorption > 10%",
+    "effective_from": "2025-05-15",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "72111900": [
+   {
+    "schedule": "Second",
+    "rate_pct": 30,
+    "instrument": "SI 50A of 2025",
+    "section": "s3 (Second Schedule)",
+    "page": 548,
+    "printed_code": "7211.19.00",
+    "printed_description": "Other (flat-rolled iron/steel)",
+    "effective_from": "2025-05-15",
+    "effective_to": "2026-05-11",
+    "deleted_by": "SI 84 of 2026",
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "72142000": [
+   {
+    "schedule": "Second",
+    "rate_pct": 30,
+    "instrument": "SI 50A of 2025",
+    "section": "s3 (Second Schedule)",
+    "page": 548,
+    "printed_code": "7214.20.00",
+    "printed_description": "Bars and rods with indentations, ribs, grooves",
+    "effective_from": "2025-05-15",
+    "effective_to": "2026-05-11",
+    "deleted_by": "SI 84 of 2026",
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "72143000": [
+   {
+    "schedule": "Second",
+    "rate_pct": 30,
+    "instrument": "SI 50A of 2025",
+    "section": "s3 (Second Schedule)",
+    "page": 548,
+    "printed_code": "7214.30.00",
+    "printed_description": "Other, of free-cutting steel",
+    "effective_from": "2025-05-15",
+    "effective_to": "2026-05-11",
+    "deleted_by": "SI 84 of 2026",
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "72149900": [
+   {
+    "schedule": "Second",
+    "rate_pct": 30,
+    "instrument": "SI 50A of 2025",
+    "section": "s3 (Second Schedule)",
+    "page": 548,
+    "printed_code": "7214.99.00",
+    "printed_description": "Other (bars and rods)",
+    "effective_from": "2025-05-15",
+    "effective_to": "2026-05-11",
+    "deleted_by": "SI 84 of 2026",
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "72161000": [
+   {
+    "schedule": "Second",
+    "rate_pct": 30,
+    "instrument": "SI 50A of 2025",
+    "section": "s3 (Second Schedule)",
+    "page": 548,
+    "printed_code": "7216.10.00",
+    "printed_description": "U, I or H sections, height < 80mm",
+    "effective_from": "2025-05-15",
+    "effective_to": "2026-05-11",
+    "deleted_by": "SI 84 of 2026",
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "72162100": [
+   {
+    "schedule": "Second",
+    "rate_pct": 30,
+    "instrument": "SI 50A of 2025",
+    "section": "s3 (Second Schedule)",
+    "page": 548,
+    "printed_code": "7216.21.00",
+    "printed_description": "L sections",
+    "effective_from": "2025-05-15",
+    "effective_to": "2026-05-11",
+    "deleted_by": "SI 84 of 2026",
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "72162200": [
+   {
+    "schedule": "Second",
+    "rate_pct": 30,
+    "instrument": "SI 50A of 2025",
+    "section": "s3 (Second Schedule)",
+    "page": 548,
+    "printed_code": "7216.22.00",
+    "printed_description": "T sections",
+    "effective_from": "2025-05-15",
+    "effective_to": "2026-05-11",
+    "deleted_by": "SI 84 of 2026",
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "84181000": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 715,
+    "printed_code": "8418.1000",
+    "printed_description": "Combined refrigerators-freezers, with separate external doors",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "84182100": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 715,
+    "printed_code": "8418.2100",
+    "printed_description": "Compression-type household refrigerators",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "84182900": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 715,
+    "printed_code": "8418.2900",
+    "printed_description": "Household refrigerators, n.e.s.",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "84183000": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 715,
+    "printed_code": "8418.3000",
+    "printed_description": "Freezers of the chest type, capacity =< 800 litres",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "84184000": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 715,
+    "printed_code": "8418.4000",
+    "printed_description": "Freezers of the upright type, capacity =< 900 litres",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "84185000": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 715,
+    "printed_code": "8418.5000",
+    "printed_description": "Other refrigerating/freezing chests, cabinets and similar refrigeration furniture n.e.s.",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "85166000": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 715,
+    "printed_code": "8516.6000",
+    "printed_description": "Other ovens, cookers, cooking plates, boiling rings, grillers and roasters n.e.s.",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "02071100": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 713,
+    "printed_code": "0207.1100",
+    "printed_description": "Fresh or chilled whole chickens",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "02071200": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 713,
+    "printed_code": "0207.1200",
+    "printed_description": "Frozen whole chickens",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "02071300": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 713,
+    "printed_code": "0207.1300",
+    "printed_description": "Fresh or chilled cuts and offal of chickens",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "02071490": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 713,
+    "printed_code": "0207.1490",
+    "printed_description": "Frozen cuts and offal",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "04032000": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 713,
+    "printed_code": "0403.1000",
+    "printed_description": "Yoghurt",
+    "effective_from": "2012-06-22",
+    "effective_to": "2025-05-15",
+    "deleted_by": "SI 50A of 2025",
+    "needs_review": true,
+    "review_reason": "HS 2012 0403.10 (yoghurt) is 0403.20 in HS 2022; SI 50A/2025 itself deletes 0403.20.00 from this Schedule"
+   },
+   {
+    "schedule": "Second",
+    "rate_pct": 30,
+    "instrument": "SI 50A of 2025",
+    "section": "s3 (Second Schedule)",
+    "page": 547,
+    "printed_code": "0403.20.00",
+    "printed_description": "Yoghurt",
+    "effective_from": "2025-05-15",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "04063000": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 713,
+    "printed_code": "0406.3000",
+    "printed_description": "Processed cheese, not grated or powdered",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "04069000": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 713,
+    "printed_code": "0406.9000",
+    "printed_description": "Cheese, n.e.s.",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "04072100": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 713,
+    "printed_code": "0407.2100",
+    "printed_description": "Of fowls of the species Gallus domesticus",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "04072900": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 713,
+    "printed_code": "0407.2900",
+    "printed_description": "Other birds' eggs, in shell, fresh, preserved or cooked",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "04079000": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 713,
+    "printed_code": "0407.9000",
+    "printed_description": "Other bird's eggs, in shell, preserved or cooked",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "07019000": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 713,
+    "printed_code": "0701.9000",
+    "printed_description": "Other potatoes, fresh or chilled",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "07020000": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 713,
+    "printed_code": "0702.0000",
+    "printed_description": "Tomatoes fresh or chilled",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "07031000": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 713,
+    "printed_code": "0703.1000",
+    "printed_description": "Onions and shallots, fresh or chilled",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "07061000": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 713,
+    "printed_code": "0706.1000",
+    "printed_description": "Carrots and turnips, fresh or chilled",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "07109000": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 714,
+    "printed_code": "0710.9000",
+    "printed_description": "Mixtures of vegetables, frozen",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "07119000": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 714,
+    "printed_code": "0711.9000",
+    "printed_description": "Other vegetables; mixtures of vegetables but not fit for immediate consumption",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "07122000": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 714,
+    "printed_code": "0712.2000",
+    "printed_description": "Dried onions, but not further prepared",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "07131090": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 714,
+    "printed_code": "0713.1090",
+    "printed_description": "Other peas excluding garden and marple peas, shelled",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "07132090": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 714,
+    "printed_code": "0713.2090",
+    "printed_description": "Other dried chickpeas, shelled or split",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "07133190": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 714,
+    "printed_code": "0713.3190",
+    "printed_description": "Other beans, dried, shelled",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "07135090": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 714,
+    "printed_code": "0713.5090",
+    "printed_description": "Other broad beans, horse beans n.e.s.",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "08031000": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 714,
+    "printed_code": "0803.1000",
+    "printed_description": "Plantains fresh or chilled",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "08039000": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 714,
+    "printed_code": "0803.9000",
+    "printed_description": "Bananas fresh or chilled",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "08081000": [
+   {
+    "schedule": "First",
+    "rate_pct": 25,
+    "instrument": "SI 112 of 2012",
+    "section": "s2",
+    "page": 714,
+    "printed_code": "0808.1000",
+    "printed_description": "Apples, fresh",
+    "effective_from": "2012-06-22",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "04011000": [
+   {
+    "schedule": "Second",
+    "rate_pct": 30,
+    "instrument": "SI 50A of 2025",
+    "section": "s3 (Second Schedule)",
+    "page": 547,
+    "printed_code": "0401.10.00",
+    "printed_description": "Milk/cream, fat content not exceeding 1%",
+    "effective_from": "2025-05-15",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ],
+  "04012000": [
+   {
+    "schedule": "Second",
+    "rate_pct": 30,
+    "instrument": "SI 50A of 2025",
+    "section": "s3 (Second Schedule)",
+    "page": 547,
+    "printed_code": "0401.20.00",
+    "printed_description": "Milk/cream, fat content exceeding 1% but not exceeding 6%",
+    "effective_from": "2025-05-15",
+    "effective_to": null,
+    "deleted_by": null,
+    "needs_review": false,
+    "review_reason": null
+   }
+  ]
+ }
+}

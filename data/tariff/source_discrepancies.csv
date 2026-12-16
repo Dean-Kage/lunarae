@@ -1,0 +1,859 @@
+source,hs_code,source_rate_pct,book_rate,finding,source_note
+knowledge_base,02061000,40.0,40% or US$1.50/kg,book_adds_specific_or_alternative,40 OR
+knowledge_base,02062100,40.0,40% or US$1.50/kg,book_adds_specific_or_alternative,40 OR
+knowledge_base,02062200,40.0,40% or US$1.50/kg,book_adds_specific_or_alternative,40 OR
+knowledge_base,02062900,40.0,40% or US$1.50/kg,book_adds_specific_or_alternative,40 OR
+knowledge_base,02063000,40.0,40% or US$1.50/kg,book_adds_specific_or_alternative,40 OR
+knowledge_base,02064100,40.0,40% or US$1.50/kg,book_adds_specific_or_alternative,40 OR
+knowledge_base,02064900,40.0,40% or US$1.50/kg,book_adds_specific_or_alternative,40 OR
+knowledge_base,02068000,40.0,40% or US$1.50/kg,book_adds_specific_or_alternative,40 OR
+knowledge_base,02069000,40.0,40% or US$1.50/kg,book_adds_specific_or_alternative,40 OR
+knowledge_base,02071100,40.0,40% or US$1.50/kg,book_adds_specific_or_alternative,40 OR
+knowledge_base,02071200,40.0,40% or US$1.50/kg,book_adds_specific_or_alternative,40 OR
+knowledge_base,02071300,40.0,40% or US$1.50/kg,book_adds_specific_or_alternative,40 OR
+knowledge_base,02071490,40.0,40% or US$1.50/kg,book_adds_specific_or_alternative,40 OR
+knowledge_base,02072400,40.0,40% or US$1.50/kg,book_adds_specific_or_alternative,40 OR
+knowledge_base,02072500,40.0,40% or US$1.50/kg,book_adds_specific_or_alternative,40 OR
+knowledge_base,02072600,40.0,40% or US$1.50/kg,book_adds_specific_or_alternative,40 OR
+knowledge_base,02072700,40.0,40% or US$1.50/kg,book_adds_specific_or_alternative,40 OR
+knowledge_base,02074100,40.0,40% or US$1.50/kg,book_adds_specific_or_alternative,40 OR
+knowledge_base,02074200,40.0,40% or US$1.50/kg,book_adds_specific_or_alternative,40 OR
+knowledge_base,02074300,40.0,40% or US$1.50/kg,book_adds_specific_or_alternative,40 OR
+knowledge_base,02074400,40.0,40% or US$1.50/kg,book_adds_specific_or_alternative,40 OR
+knowledge_base,02074500,40.0,40% or US$1.50/kg,book_adds_specific_or_alternative,40 OR
+knowledge_base,02075100,40.0,40% or US$1.50/kg,book_adds_specific_or_alternative,40 OR
+knowledge_base,02075200,40.0,"40% or US$1,50/kg",book_adds_specific_or_alternative,40 OR
+knowledge_base,02075300,40.0,40% or US$1.50/kg,book_adds_specific_or_alternative,40 OR
+knowledge_base,02075400,40.0,40% or US$1.50/kg,book_adds_specific_or_alternative,40 OR
+knowledge_base,02075500,40.0,40% or US$1.50/kg,book_adds_specific_or_alternative,40 OR
+knowledge_base,02076000,40.0,40% or US$1.50/kg,book_adds_specific_or_alternative,40 OR
+knowledge_base,03027100,40.0,40% or US$1.50/Kg,book_adds_specific_or_alternative,40 OR
+knowledge_base,03032300,40.0,40% or US$1.50/Kg,book_adds_specific_or_alternative,40 OR
+knowledge_base,03035500,40.0,40% or US$1.50/kg,book_adds_specific_or_alternative,40 OR
+knowledge_base,03043100,40.0,40% or US$1.50/kg,book_adds_specific_or_alternative,40 OR
+knowledge_base,03055910,40.0,40% or US$1.50/kg,book_adds_specific_or_alternative,40 OR
+knowledge_base,04012000,,US$0.50/L,book_specific_only,US$0.50/L
+knowledge_base,04015000,,US$0.50/L,book_specific_only,US$0.50/L
+knowledge_base,04021091,0.0,US$5.00/Kg,book_specific_only,Free
+knowledge_base,04021099,0.0,US$2.50/Kg,book_specific_only,Free
+knowledge_base,04022191,0.0,US$5.00/Kg,book_specific_only,Free
+knowledge_base,04022199,0.0,US$2.50/Kg,book_specific_only,Free
+knowledge_base,04032000,40.0,40% + US$0.50/L,book_adds_specific_or_alternative,40 +
+knowledge_base,04039010,40.0,40% + US$0.25/L,book_adds_specific_or_alternative,40 +
+knowledge_base,04051000,40.0,40% + US$0.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,04069000,40.0,40% + US$0.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,15079010,40.0,40% or US$0.50/L,book_adds_specific_or_alternative,40 OR
+knowledge_base,15089010,40.0,40% or US$0.50/L,book_adds_specific_or_alternative,40 OR
+knowledge_base,15099010,40.0,40% or US$0.50/L,book_adds_specific_or_alternative,40 OR
+knowledge_base,15109010,40.0,40% or US$0.50/L,book_adds_specific_or_alternative,40 OR
+knowledge_base,15119010,40.0,40% or US$0.50/L,book_adds_specific_or_alternative,40 OR
+knowledge_base,15121910,40.0,40% or US$0.50/L,book_adds_specific_or_alternative,40 OR
+knowledge_base,15122910,40.0,40% or US$0.50/L,book_adds_specific_or_alternative,40 OR
+knowledge_base,15131910,40.0,40% or US$0.50/L,book_adds_specific_or_alternative,40 OR
+knowledge_base,15132910,40.0,40% or US$0.50/L,book_adds_specific_or_alternative,40 OR
+knowledge_base,15152910,40.0,40% or US$0.50/L,book_adds_specific_or_alternative,40 OR
+knowledge_base,15155010,40.0,40% or US$0.50/L,book_adds_specific_or_alternative,40 OR
+knowledge_base,15159020,40.0,40% or US$0.50/L,book_adds_specific_or_alternative,40 OR
+knowledge_base,17011300,10.0,10% + US$100/t,book_adds_specific_or_alternative,10 +
+knowledge_base,17011400,10.0,10% + US$100/t,book_adds_specific_or_alternative,10 +
+knowledge_base,17019100,10.0,10% + US$100/t,book_adds_specific_or_alternative,10 +
+knowledge_base,17019900,10.0,10% + US$100/t,book_adds_specific_or_alternative,10 +
+knowledge_base,17041000,40.0,40% or US$1.00/kg,book_adds_specific_or_alternative,40 OR
+knowledge_base,17049000,40.0,40% or US$1.00/kg,book_adds_specific_or_alternative,40 OR
+knowledge_base,19012000,40.0,40% or US$1.00/kg,book_adds_specific_or_alternative,40 OR
+knowledge_base,19022000,40.0,40% or US$1.00/kg,book_adds_specific_or_alternative,40 OR
+knowledge_base,19041010,40.0,40% or US$1.00/kg,book_adds_specific_or_alternative,40 OR
+knowledge_base,19051000,40.0,40% or US$1.00/kg,book_adds_specific_or_alternative,40 OR
+knowledge_base,19052000,40.0,40% or US$1.00/kg,book_adds_specific_or_alternative,40 OR
+knowledge_base,19053100,40.0,40% or US$1.00/kg,book_adds_specific_or_alternative,40 OR
+knowledge_base,19053200,40.0,40% or US$1.00/kg,book_adds_specific_or_alternative,40 OR
+knowledge_base,19054000,40.0,40% or US$1.00/kg,book_adds_specific_or_alternative,40 OR
+knowledge_base,19059010,40.0,40% or US$1.00/kg,book_adds_specific_or_alternative,40 OR
+knowledge_base,19059020,40.0,40% or US$1.00/kg,book_adds_specific_or_alternative,40 OR
+knowledge_base,19059090,40.0,40% or US$1.00/kg,book_adds_specific_or_alternative,40 OR
+knowledge_base,20055900,40.0,40% or US$0.50/kg,book_adds_specific_or_alternative,40 OR
+knowledge_base,20097900,,,book_rate_unresolved,4 0 KG
+knowledge_base,22021011,,,book_rate_unresolved,US$0.50/L
+knowledge_base,22021019,,,book_rate_unresolved,+ US$0.50/L
+knowledge_base,22021090,,US$0.50/L,book_specific_only,US$0.50/L
+knowledge_base,22030091,,,book_rate_unresolved,EXCISE
+knowledge_base,22041091,,,book_rate_unresolved,EXCISE
+knowledge_base,22042111,,,book_rate_unresolved,EXCISE
+knowledge_base,22042113,,,book_rate_unresolved,EXCISE
+knowledge_base,22042191,,,book_rate_unresolved,EXCISE
+knowledge_base,22042193,,,book_rate_unresolved,EXCISE
+knowledge_base,22042211,,,book_rate_unresolved,EXCISE
+knowledge_base,22042213,,,book_rate_unresolved,EXCISE
+knowledge_base,22042291,,,book_rate_unresolved,EXCISE
+knowledge_base,22042293,,,book_rate_unresolved,EXCISE
+knowledge_base,22042911,,,book_rate_unresolved,EXCISE
+knowledge_base,22042913,,,book_rate_unresolved,EXCISE
+knowledge_base,22042991,,,book_rate_unresolved,EXCISE
+knowledge_base,22042993,,,book_rate_unresolved,EXCISE
+knowledge_base,22051091,,,book_rate_unresolved,EXCISE
+knowledge_base,22059011,,,book_rate_unresolved,EXCISE
+knowledge_base,22059091,,,book_rate_unresolved,EXCISE
+knowledge_base,22060041,,,book_rate_unresolved,EXCISE
+knowledge_base,22060051,,,book_rate_unresolved,EXCISE
+knowledge_base,22060053,,,book_rate_unresolved,EXCISE
+knowledge_base,22060071,,,book_rate_unresolved,EXCISE
+knowledge_base,22060073,,,book_rate_unresolved,EXCISE
+knowledge_base,22072011,0.0,,book_rate_unresolved,Free
+knowledge_base,22072019,,,book_rate_unresolved,US$1.00/
+knowledge_base,22072020,,US$0.05/L Excise,book_specific_only,US$1.00/
+knowledge_base,22072091,,,book_rate_unresolved,+
+knowledge_base,22072099,,US$1.00/L + Excise,book_specific_only,EXCISE
+knowledge_base,22082019,,US$5.00/L or Excise Excise,book_specific_only,US$5.00/L
+knowledge_base,22082090,,US$5.00/L or Excise Excise Excise,book_specific_only,US$5.00/L
+knowledge_base,22083010,,,book_rate_unresolved,EXCISE
+knowledge_base,22083090,,US$5.00/L or Excise Excise Excise,book_specific_only,US$5.00/L
+knowledge_base,22084011,,,book_rate_unresolved,EXCISE
+knowledge_base,22084019,,US$5.00/L or Excise Excise,book_specific_only,US$5.00/L
+knowledge_base,22084090,,US$5.00/L or Excise Excise Excise,book_specific_only,US$5.00/L
+knowledge_base,22085011,,,book_rate_unresolved,EXCISE
+knowledge_base,22085019,,US$5.00/L or Excise Excise,book_specific_only,US$5.00/L
+knowledge_base,22085090,,US$5.00/L or Excise Excise Excise,book_specific_only,US$5.00/L
+knowledge_base,22086010,,,book_rate_unresolved,EXCISE
+knowledge_base,22086090,,US$5.00/L or Excise Excise Excise,book_specific_only,US$5.00/L
+knowledge_base,22087010,,,book_rate_unresolved,EXCISE
+knowledge_base,22087090,,US$5.00/L or Excise Excise Excise,book_specific_only,US$5.00/L
+knowledge_base,22089021,,,book_rate_unresolved,EXCISE
+knowledge_base,22089029,,US$5.00/L or Excise Excise Excise,book_specific_only,US$5.00/L
+knowledge_base,22089091,,,book_rate_unresolved,EXCISE
+knowledge_base,22089099,,US$5.00/L or Excise Excise,book_specific_only,US$5.00/L
+knowledge_base,24021000,40.0,40% + US$5.00/ 1000 + Excise,book_adds_specific_or_alternative,40 +
+knowledge_base,24022010,40.0,40% + US$5.00/ 1000 + Excise,book_adds_specific_or_alternative,40 +
+knowledge_base,24022030,40.0,40% + US$5.00/ 1000 + Excise,book_adds_specific_or_alternative,40 +
+knowledge_base,24022040,40.0,40% + US$5.00/ 1000 + Excise,book_adds_specific_or_alternative,40 +
+knowledge_base,24022090,4.0,40% + US$5.00/ 1000 + Excise,disagree (book p.208),4 0 +
+knowledge_base,24029010,40.0,40% + US$5.00/ 1000 + Excise,book_adds_specific_or_alternative,40 +
+knowledge_base,24029020,40.0,40% + US$5.00/ 1000 + Excise,book_adds_specific_or_alternative,40 +
+knowledge_base,25232100,0.0,US$100.00/t,book_specific_only,Free
+knowledge_base,25232900,0.0,US$100.00/t,book_specific_only,Free
+knowledge_base,27101912,5.0,,book_rate_unresolved,5 +
+knowledge_base,29222910,,,book_rate_unresolved,/ KG
+knowledge_base,29241900,5.0,,book_rate_unresolved,5.0%
+knowledge_base,29242110,,,book_rate_unresolved,KG
+knowledge_base,29242300,5.0,,book_rate_unresolved,5.0%
+knowledge_base,29291000,10.0,,book_rate_unresolved,10.0%
+knowledge_base,29299010,,,book_rate_unresolved,KG
+knowledge_base,29299090,5.0,,book_rate_unresolved,5.0%
+knowledge_base,32151100,10.0,10% + US$1.00/kg,book_adds_specific_or_alternative,10 +
+knowledge_base,32151900,10.0,10% + US$1.00/kg,book_adds_specific_or_alternative,10 +
+knowledge_base,32159000,10.0,10% + US$1.00/kg,book_adds_specific_or_alternative,10 +
+knowledge_base,34011100,40.0,40% or US$0.50/Kg,book_adds_specific_or_alternative,40 OR
+knowledge_base,34011900,40.0,40% or US$0.50/Kg,book_adds_specific_or_alternative,40 OR
+knowledge_base,36050000,0.0,US$0.02/Kg,book_specific_only,Free
+knowledge_base,38249910,0.0,US$0.02/Kg,book_specific_only,Free
+knowledge_base,40112090,0.0,15% + US$5.00/Kg,disagree (book p.437),Free
+knowledge_base,40121190,0.0,US$2.50/Kg,book_specific_only,Free
+knowledge_base,40121290,0.0,US$2.50/Kg,book_specific_only,Free
+knowledge_base,40121999,0.0,US$2.50/Kg,book_specific_only,Free
+knowledge_base,40122090,0.0,US$2.50/Kg,book_specific_only,Free
+knowledge_base,42021100,40.0,40% + US$2.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,42021200,40.0,40% + US$2.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,42022100,40.0,40% + US$2.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,42022200,40.0,40% + US$2.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,42022900,40.0,40% + US$2.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,42023100,40.0,40% + US$2.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,42023200,40.0,40% + US$2.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,42023910,40.0,40% + US$2.50/Kg,book_adds_specific_or_alternative,40+
+knowledge_base,42023990,40.0,40% + US$2.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,42029100,40.0,40% + US$2.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,42029200,40.0,40% + US$2.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,42029900,40.0,40% + US$2.50/Kg,book_adds_specific_or_alternative,40+
+knowledge_base,46029000,40.0,,book_rate_unresolved,40.0%
+knowledge_base,48191000,40.0,40% + US$1.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,48192000,40.0,40% + US$1.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,48193000,40.0,40% + US$1.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,48194000,40.0,40% + US$1.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,48201000,40.0,40% + US$1.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,48202000,40.0,40% + US$1.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,48209000,40.0,40% + US$1.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,48211000,40.0,40% + US$1.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,49019990,40.0,40% + US$1.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,49029090,0.0,US$0.50/Kg,book_specific_only,Free
+knowledge_base,49070090,40.0,40% + US$1.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,49090000,40.0,40% + US$1.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,49100000,40.0,40% + US$1.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,49111000,40.0,40% + US$1.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,49119100,40.0,40% + US$1.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,49119910,40.0,40% + US$1.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,49119920,40.0,40% + US$1.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,49119930,40.0,40% + US$1.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,49119990,40.0,40% + US$1.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,52081100,30.0,30% + US$2.50/Kg,book_adds_specific_or_alternative,30 +
+knowledge_base,52081200,30.0,30% + US$2.50/Kg,book_adds_specific_or_alternative,30 +
+knowledge_base,52081300,30.0,30% + US$2.50/Kg,book_adds_specific_or_alternative,30 +
+knowledge_base,52081900,40.0,40% + US$2.50/kg,book_adds_specific_or_alternative,40 +
+knowledge_base,52082100,30.0,30% + US$2.50/Kg,book_adds_specific_or_alternative,30 +
+knowledge_base,52082200,30.0,30% + US$2.50/Kg,book_adds_specific_or_alternative,30 +
+knowledge_base,52082300,30.0,30% + US$2.50/Kg,book_adds_specific_or_alternative,30 +
+knowledge_base,52082900,40.0,40% + US$2.50/kg,book_adds_specific_or_alternative,40 +
+knowledge_base,52083100,30.0,30% + US$2.50/Kg,book_adds_specific_or_alternative,30 +
+knowledge_base,52083200,30.0,30% + US$2.50/Kg,book_adds_specific_or_alternative,30 +
+knowledge_base,52083300,30.0,30% + US$2.50/Kg,book_adds_specific_or_alternative,30 +
+knowledge_base,52083900,40.0,40% + US$2.50/kg,book_adds_specific_or_alternative,40 +
+knowledge_base,52084100,30.0,30% + US$2.50/Kg,book_adds_specific_or_alternative,30 +
+knowledge_base,52084200,30.0,30% + US$2.50/Kg,book_adds_specific_or_alternative,30 +
+knowledge_base,52084300,30.0,30% + US$2.50/Kg,book_adds_specific_or_alternative,30 +
+knowledge_base,52084900,40.0,40% + US$2.50/kg,book_adds_specific_or_alternative,40 +
+knowledge_base,52085100,30.0,30% + US$2.50/Kg,book_adds_specific_or_alternative,30 +
+knowledge_base,52085200,30.0,30% + US$2.50/Kg,book_adds_specific_or_alternative,30 +
+knowledge_base,52085900,40.0,40% + US$2.50/kg,book_adds_specific_or_alternative,40 +
+knowledge_base,52091110,30.0,30% + US$2.50/Kg,book_adds_specific_or_alternative,30 +
+knowledge_base,52091190,30.0,30% + US$2.50/Kg,book_adds_specific_or_alternative,30 +
+knowledge_base,52091200,30.0,30% + US$2.50/Kg,book_adds_specific_or_alternative,30 +
+knowledge_base,52091900,40.0,40% + US$2.50/kg,book_adds_specific_or_alternative,40 +
+knowledge_base,52092100,30.0,30% + US$2.50/Kg,book_adds_specific_or_alternative,30 +
+knowledge_base,52092200,30.0,30% + US$2.50/Kg,book_adds_specific_or_alternative,30 +
+knowledge_base,52092900,40.0,40% + US$2.50/kg,book_adds_specific_or_alternative,40 +
+knowledge_base,52093100,30.0,30% + US$2.50/Kg,book_adds_specific_or_alternative,30 +
+knowledge_base,52093200,30.0,30% + US$2.50/Kg,book_adds_specific_or_alternative,30 +
+knowledge_base,52093900,30.0,30% + US$2.50/Kg,book_adds_specific_or_alternative,30 +
+knowledge_base,52094100,30.0,30% + US$2.50/Kg,book_adds_specific_or_alternative,30 +
+knowledge_base,52094200,30.0,30% + US$2.50/Kg,book_adds_specific_or_alternative,30 +
+knowledge_base,52094300,30.0,30% + US$2.50/Kg,book_adds_specific_or_alternative,30 +
+knowledge_base,52095100,30.0,30% + US$2.50/Kg,book_adds_specific_or_alternative,30 +
+knowledge_base,52095200,30.0,30% + US$2.50/Kg,book_adds_specific_or_alternative,30 +
+knowledge_base,52095900,40.0,40% + US$2.50/kg,book_adds_specific_or_alternative,40 +
+knowledge_base,52101100,30.0,30% + US$2.50/Kg,book_adds_specific_or_alternative,30 +
+knowledge_base,52101900,40.0,40% + US$2.50/kg,book_adds_specific_or_alternative,40 +
+knowledge_base,52102100,30.0,30% + US$2.50/Kg,book_adds_specific_or_alternative,30 +
+knowledge_base,52102900,40.0,40% + US$2.50/kg,book_adds_specific_or_alternative,40 +
+knowledge_base,52103100,30.0,30% + US$2.50/Kg,book_adds_specific_or_alternative,30 +
+knowledge_base,52103200,30.0,30% + US$2.50/Kg,book_adds_specific_or_alternative,30 +
+knowledge_base,52103900,40.0,40% + US$2.50/kg,book_adds_specific_or_alternative,40 +
+knowledge_base,52104100,30.0,30% + US$2.50/Kg,book_adds_specific_or_alternative,30 +
+knowledge_base,52104900,30.0,30% + US$2.50/Kg,book_adds_specific_or_alternative,30 +
+knowledge_base,52105100,30.0,30% + US$2.50/Kg,book_adds_specific_or_alternative,30 +
+knowledge_base,52105900,40.0,40% + US$2.50/kg,book_adds_specific_or_alternative,40 +
+knowledge_base,52111100,30.0,30% + US$2.50/Kg,book_adds_specific_or_alternative,30 +
+knowledge_base,52111200,30.0,30% + US$2.50/Kg,book_adds_specific_or_alternative,30 +
+knowledge_base,52111900,40.0,40% + US$2.50/kg,book_adds_specific_or_alternative,40 +
+knowledge_base,52112000,30.0,30% + US$2.50/Kg,book_adds_specific_or_alternative,30 +
+knowledge_base,52113100,30.0,30% + US$2.50/Kg,book_adds_specific_or_alternative,30 +
+knowledge_base,52113200,30.0,30% + US$2.50/Kg,book_adds_specific_or_alternative,30 +
+knowledge_base,52113900,40.0,40% + US$2.50/kg,book_adds_specific_or_alternative,40 +
+knowledge_base,52114100,30.0,30% + US$2.50/Kg,book_adds_specific_or_alternative,30 +
+knowledge_base,52114200,30.0,30% + US$2.50/Kg,book_adds_specific_or_alternative,30 +
+knowledge_base,52114300,30.0,30% + US$2.50/Kg,book_adds_specific_or_alternative,30 +
+knowledge_base,52114900,30.0,30% + US$2.50/Kg,book_adds_specific_or_alternative,30 +
+knowledge_base,52115100,30.0,30% + US$2.50/Kg,book_adds_specific_or_alternative,30 +
+knowledge_base,52115200,30.0,30% + US$2.50/Kg,book_adds_specific_or_alternative,30 +
+knowledge_base,52115900,40.0,40% + US$2.50/kg,book_adds_specific_or_alternative,40 +
+knowledge_base,52121100,30.0,30% + US$2.50/Kg,book_adds_specific_or_alternative,30 +
+knowledge_base,52121200,30.0,30% + US$2.50/Kg,book_adds_specific_or_alternative,30 +
+knowledge_base,52121300,30.0,30% + US$2.50/Kg,book_adds_specific_or_alternative,30 +
+knowledge_base,52121400,30.0,30% + US$2.50/Kg,book_adds_specific_or_alternative,30 +
+knowledge_base,52121500,30.0,30% + US$2.50/Kg,book_adds_specific_or_alternative,30 +
+knowledge_base,52122100,30.0,30% + US$2.50/Kg,book_adds_specific_or_alternative,30 +
+knowledge_base,52122200,30.0,30% + US$2.50/Kg,book_adds_specific_or_alternative,30 +
+knowledge_base,52122300,30.0,30% + US$2.50/Kg,book_adds_specific_or_alternative,30 +
+knowledge_base,52122400,30.0,30% + US$2.50/Kg,book_adds_specific_or_alternative,30 +
+knowledge_base,52122500,30.0,30% + US$2.50/Kg,book_adds_specific_or_alternative,30 +
+knowledge_base,54075290,40.0,40% + US$2.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,54076190,40.0,40% + US$2.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,54077290,40.0,40% + US$2.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,54079290,40.0,40% + US$2.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,56031200,5.0,,not_in_book,5.0%
+knowledge_base,56031300,40.0,40% + US$2.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,58012300,40.0,40% + $2.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,58012700,40.0,40% + $2.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,58013100,40.0,40% + $2.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,58013300,40.0,40% + $2.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,58013700,40.0,40% + $2.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,58019000,40.0,40% + $2.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,58030000,40.0,40% + $2.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,60011000,40.0,40% + US$2.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,60012100,40.0,40% + US$2.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,60012200,40.0,40% + US$2.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,60012900,40.0,40% + US$2.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,60019100,40.0,40% + US$2.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,60019200,40.0,40% + US$2.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,60019900,40.0,40% + US$2.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,60053900,40.0,40% + US$2.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,60054400,40.0,40% + US$2.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,60062200,40.0,40% + US$2.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,60062400,40.0,40% + US$2.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,60063200,40.0,40% + US$2.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,60063400,40.0,40% + US$2.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,60064100,40.0,40% + US$2.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,60064200,40.0,40% + US$2.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,60064300,40.0,40% + US$2.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,60064400,40.0,40% + US$2.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,60069000,40.0,40% + US$2.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61012000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40+
+knowledge_base,61013000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40+
+knowledge_base,61019000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40+
+knowledge_base,61021000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61022000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61023000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61029000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61031000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61032200,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61032300,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61032900,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61033100,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61033200,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61033310,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61033390,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61033900,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61034100,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61034200,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61034300,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61034900,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61041300,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61041900,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61042200,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61042300,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61042900,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61043100,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61043200,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61043310,10.0,10% + US$5/Kg,book_adds_specific_or_alternative,10+
+knowledge_base,61043390,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61043900,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61044100,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61044300,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61044400,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61044900,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61045100,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61045200,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61045300,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61045900,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61046100,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61046200,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61046300,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61046900,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61051000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61052000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61059000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61061000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61062000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61069000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61071100,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61071200,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61071900,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61072100,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61072200,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61072900,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61079100,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61079900,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61081100,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61081900,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61082100,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61082200,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61082900,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61083100,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61083200,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61083900,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61089100,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61089200,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61089900,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61091000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61099010,10.0,10% + US$5.00/Kg,book_adds_specific_or_alternative,10 +
+knowledge_base,61099090,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61101100,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61101200,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61101900,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61102000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61103000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61109000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61112000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61113000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61119000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61121100,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61121200,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61121900,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61122000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61123100,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61123900,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61124100,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61124900,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61130000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61142000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61143000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61149000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61151000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61159900,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61161000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61169100,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61169200,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61169300,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61169900,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61171000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61178000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,61179000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62012010,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62012090,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62013010,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62013090,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62014010,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62014090,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62019010,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62019090,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62022010,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62022090,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62023010,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62023090,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62024010,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62024090,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62029010,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62029090,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62031100,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62031200,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62031900,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62032200,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62032300,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62032900,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62033100,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62033200,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62033310,10.0,10% + US$5.00/Kg,book_adds_specific_or_alternative,10 +
+knowledge_base,62033390,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62033900,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62034100,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62034200,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62034300,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62034900,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62041100,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62041200,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62041300,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62041900,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62042100,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62042200,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62042300,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62042900,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62043100,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62043200,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62043300,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62043900,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62044100,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62044200,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62044300,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62044400,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62044900,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62045100,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62045200,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62045300,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62045900,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62046100,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62046200,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62046300,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62046900,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62052000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62053000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62059000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62061000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62062000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62063000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62064000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62069000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62071100,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62071900,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62072100,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62072200,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62072900,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62079100,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62079910,10.0,10% + US$5.00/Kg,book_adds_specific_or_alternative,10+
+knowledge_base,62079990,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62081100,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62081900,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62082100,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62082200,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62082900,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62089100,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62089200,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62089900,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62092000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62093000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62099000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62101000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62102000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62103000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62104000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62105000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62111100,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62111200,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62112000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62113200,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62113300,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62113900,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62114200,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62114300,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62114900,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62121000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62122000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62123000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62129000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62132000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62139000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62141000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62142000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62143000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62144000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62149000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62151000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62152000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62159000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62160000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,62171000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,63011000,40.0,40% + US$1.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,63012000,40.0,40% + US$2.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,63013000,40.0,40% + US$1.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,63014000,40.0,40% + US$1.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,63019000,40.0,40% + US$1.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,63021000,40.0,40% + US$1.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,63022100,40.0,40% + US$1.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,63022200,40.0,40% + US$1.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,63022900,40.0,40% + US$1.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,63023100,40.0,40% + US$1.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,63023200,40.0,40% + US$1.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,63023900,40.0,40% + US$1.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,63024000,40.0,40% + US$1.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,63025100,40.0,40% + US$1.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,63025300,40.0,40% + US$1.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,63025900,40.0,40% + US$1.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,63026000,40.0,40% + US$1.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,63029100,40.0,40% + US$1.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,63029300,40.0,40% + US$1.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,63029900,40.0,40% + US$1.50/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,63031200,40.0,40% + US$5.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,63031900,40.0,40% + US$5.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,63039100,40.0,40% + US$5.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,63039200,40.0,40% + US$5.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,63039900,40.0,40% + US$5.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,63041100,40.0,40% + US$5.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,63041900,40.0,40% + US$5.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,63042000,40.0,40% + US$5.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,63049100,40.0,40% + US$5.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,63049200,40.0,40% + US$5.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,63049300,40.0,40% + US$5.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,63049900,40.0,40% + US$5.00/Kg,book_adds_specific_or_alternative,40 +
+knowledge_base,63090000,,US$5.00/Kg,book_specific_only,US$5.00/KG
+knowledge_base,64011000,40.0,40% + US$1.00/pr,book_adds_specific_or_alternative,40 +
+knowledge_base,64019200,40.0,40% + US$1.00/pr,book_adds_specific_or_alternative,40 +
+knowledge_base,64019900,40.0,40% + US$1.00/pr,book_adds_specific_or_alternative,40 +
+knowledge_base,64021200,40.0,40% + US$1.00/pr,book_adds_specific_or_alternative,40 +
+knowledge_base,64021900,40.0,40% + US$1.00/pr,book_adds_specific_or_alternative,40 +
+knowledge_base,64022000,40.0,40% + US$1.00/pr,book_adds_specific_or_alternative,40 +
+knowledge_base,64029100,40.0,40% + US$1.00/pr,book_adds_specific_or_alternative,40 +
+knowledge_base,64029900,40.0,40% + US$1.00/pr,book_adds_specific_or_alternative,40 +
+knowledge_base,64031200,40.0,40% + US$1.00/pr,book_adds_specific_or_alternative,40 +
+knowledge_base,64031900,40.0,40% + US$1.00/pr,book_adds_specific_or_alternative,40 +
+knowledge_base,64032000,40.0,40% + US$1.00/pr,book_adds_specific_or_alternative,40 +
+knowledge_base,64034000,40.0,40% + US$1.00/pr,book_adds_specific_or_alternative,40 +
+knowledge_base,64035100,40.0,40% + US$1.00/pr,book_adds_specific_or_alternative,40 +
+knowledge_base,64035900,40.0,40% + US$1.00/pr,book_adds_specific_or_alternative,40 +
+knowledge_base,64039100,40.0,40% + US$1.00/pr,book_adds_specific_or_alternative,40 +
+knowledge_base,64039900,40.0,40% + US$1.00/pr,book_adds_specific_or_alternative,40 +
+knowledge_base,64041100,40.0,40% + US$1.00/pr,book_adds_specific_or_alternative,40 +
+knowledge_base,64041900,40.0,40% + US$1.00/pr,book_adds_specific_or_alternative,40 +
+knowledge_base,64042000,40.0,40% + US$1.00/pr,book_adds_specific_or_alternative,40 +
+knowledge_base,64051000,40.0,40% + US$1.00/pr,book_adds_specific_or_alternative,40 +
+knowledge_base,64052000,40.0,40% + US$1.00/pr,book_adds_specific_or_alternative,40 +
+knowledge_base,64059000,40.0,40% + US$1.00/pr,book_adds_specific_or_alternative,40 +
+knowledge_base,73144100,0.0,US$0.25/Kg,book_specific_only,Free
+knowledge_base,78060000,40.0,,book_rate_unresolved,40.0%
+knowledge_base,84329010,0.0,US$5.00/Kg,book_specific_only,Free
+knowledge_base,90211000,5.0,,not_in_book,5.0%
+knowledge_base,96089900,15.0,,not_in_book,15.0%
+knowledge_base,98010000,,US$2.50/L,book_specific_only,US$2.50/L
+knowledge_base,98020000,,US$2.50/L,book_specific_only,US$2.50/L
+knowledge_base,98090010,4.0,40% + US$3.00/Kg,disagree (book p.1129),4 0 +
+knowledge_base,98090020,40.0,40% + US$1.00/pr,book_adds_specific_or_alternative,40 +
+knowledge_base,21069010,0.0,Excise 5%,disagree (book p.182),Free
+knowledge_base,22011011,25.0,Excise Excise,disagree (book p.184),25.0%
+knowledge_base,22021019,,,book_rate_unresolved,US$0.05/L
+knowledge_base,22030091,,,book_rate_unresolved,1 5
+knowledge_base,22041091,,,book_rate_unresolved,U S $ 0 .25/L
+knowledge_base,22042111,,,book_rate_unresolved,U S $ 0 .25/L
+knowledge_base,22042113,,,book_rate_unresolved,U S $ 0 .25/L
+knowledge_base,22042191,,,book_rate_unresolved,U S $ 0 .25/L
+knowledge_base,22042193,,,book_rate_unresolved,U S $ 0 .25/L
+knowledge_base,22042211,,,book_rate_unresolved,U S $ 0 .25/L
+knowledge_base,22042213,,,book_rate_unresolved,U S $ 0 .25/L
+knowledge_base,22042291,,,book_rate_unresolved,U S $ 0 .25/L
+knowledge_base,22042293,,,book_rate_unresolved,U S $ 0 .25/L
+knowledge_base,22042911,,,book_rate_unresolved,U S $ 0 .25/L
+knowledge_base,22042913,,,book_rate_unresolved,U S $ 0 .25/L
+knowledge_base,22042991,,,book_rate_unresolved,U S $ 0 .25/L
+knowledge_base,22042993,,,book_rate_unresolved,U S $ 0 .25/L
+knowledge_base,22051091,,,book_rate_unresolved,U S $ 0 .25/L
+knowledge_base,22059011,,,book_rate_unresolved,U S $ 0 .25/L
+knowledge_base,22059091,,,book_rate_unresolved,U S $ 0 .25/L
+knowledge_base,22060041,,,book_rate_unresolved,1 0
+knowledge_base,22060051,,,book_rate_unresolved,U S $ 0 .25/L
+knowledge_base,22060053,,,book_rate_unresolved,U S $ 0 .25/L
+knowledge_base,22060071,,,book_rate_unresolved,U S $ 0 .25/L
+knowledge_base,22060073,,,book_rate_unresolved,U S $ 0 .25/L
+knowledge_base,22071090,15.0,Excise,disagree (book p.195),15.0%
+knowledge_base,22072091,15.0,,book_rate_unresolved,15.0%
+knowledge_base,22072099,15.0,US$1.00/L + Excise,book_specific_only,15.0%
+knowledge_base,22082011,30.0,Excise,disagree (book p.196),30 +
+knowledge_base,22082019,30.0,US$5.00/L or Excise Excise,book_specific_only,30 +
+knowledge_base,22082090,40.0,US$5.00/L or Excise Excise Excise,book_specific_only,40.0%
+knowledge_base,22083010,30.0,,book_rate_unresolved,30 +
+knowledge_base,22083090,30.0,US$5.00/L or Excise Excise Excise,book_specific_only,30 +
+knowledge_base,22084011,30.0,,book_rate_unresolved,30 +
+knowledge_base,22084019,30.0,US$5.00/L or Excise Excise,book_specific_only,30 +
+knowledge_base,22084090,,US$5.00/L or Excise Excise Excise,book_specific_only,S $ 5.00/LAA
+knowledge_base,22085011,30.0,,book_rate_unresolved,30 +
+knowledge_base,22085019,30.0,US$5.00/L or Excise Excise,book_specific_only,30 +
+knowledge_base,22085090,,US$5.00/L or Excise Excise Excise,book_specific_only,S $ 5.00/LAA
+knowledge_base,22086010,30.0,,book_rate_unresolved,30 +
+knowledge_base,22086090,30.0,US$5.00/L or Excise Excise Excise,book_specific_only,30 +
+knowledge_base,22087010,30.0,,book_rate_unresolved,30 +
+knowledge_base,22087090,30.0,US$5.00/L or Excise Excise Excise,book_specific_only,30 +
+knowledge_base,22089021,30.0,,book_rate_unresolved,30 +
+knowledge_base,22089029,30.0,US$5.00/L or Excise Excise Excise,book_specific_only,30 +
+knowledge_base,22089091,30.0,,book_rate_unresolved,30 +
+knowledge_base,22089099,30.0,US$5.00/L or Excise Excise,book_specific_only,30 +
+knowledge_base,24013010,60.0,100% + Excise,disagree (book p.206),60.0%
+knowledge_base,24021000,20.0,40% + US$5.00/ 1000 + Excise,disagree (book p.207),20 +
+knowledge_base,24022010,20.0,40% + US$5.00/ 1000 + Excise,disagree (book p.207),20 +
+knowledge_base,24022020,20.0,,not_in_book,20 +
+knowledge_base,24022030,20.0,40% + US$5.00/ 1000 + Excise,disagree (book p.207),20 +
+knowledge_base,24022090,2.0,40% + US$5.00/ 1000 + Excise,disagree (book p.208),2 0 +
+knowledge_base,24031110,60.0,80% + Excise,disagree (book p.209),60.0%
+knowledge_base,24031120,60.0,80% + Excise,disagree (book p.209),60.0%
+knowledge_base,24031190,60.0,80% + Excise,disagree (book p.209),60.0%
+knowledge_base,24031910,60.0,80% + Excise,disagree (book p.209),60.0%
+knowledge_base,24031920,60.0,80% + Excise,disagree (book p.209),60.0%
+knowledge_base,24031990,60.0,80% + Excise,disagree (book p.210),60.0%
+knowledge_base,27101912,5.0,,book_rate_unresolved,5.0%
+boe_page_table,18069010,40.0,,not_in_book,
+boe_page_table,30051000,25.0,10%,disagree (book p.338),
+boe_page_table,32091010,40.0,,not_in_book,
+boe_page_table,33011900,25.0,5%,disagree (book p.358),
+boe_page_table,33019090,25.0,5%,disagree (book p.359),
+boe_page_table,33049900,40.0,,not_in_book,
+boe_page_table,34022000,40.0,,not_in_book,
+boe_page_table,34040000,25.0,,not_in_book,
+boe_page_table,34059000,40.0,20%,disagree (book p.367),
+boe_page_table,38029000,25.0,5%,disagree (book p.384),
+boe_page_table,38089190,40.0,10%,disagree (book p.387),
+boe_page_table,38229000,25.0,5%,disagree (book p.393),
+boe_page_table,39173290,25.0,5%,disagree (book p.417),
+boe_page_table,39199090,40.0,10%,disagree (book p.419),
+boe_page_table,39206200,40.0,10%,disagree (book p.420),
+boe_page_table,39269090,40.0,0%,disagree (book p.426),
+boe_page_table,40169900,40.0,,not_in_book,
+boe_page_table,42021990,40.0,10%,disagree (book p.455),
+boe_page_table,42022900,40.0,40% + US$2.50/Kg,book_adds_specific_or_alternative,
+boe_page_table,42050000,40.0,60%,disagree (book p.457),
+boe_page_table,44209091,40.0,,not_in_book,
+boe_page_table,44219090,40.0,,not_in_book,
+boe_page_table,48114000,25.0,,not_in_book,
+boe_page_table,48114100,25.0,,not_in_book,
+boe_page_table,48114900,25.0,10%,disagree (book p.513),
+boe_page_table,48191000,25.0,40% + US$1.00/Kg,disagree (book p.517),
+boe_page_table,48196000,25.0,40%,disagree (book p.517),
+boe_page_table,48201000,25.0,40% + US$1.00/Kg,disagree (book p.518),
+boe_page_table,54076900,40.0,,not_in_book,
+boe_page_table,58109900,40.0,10%,disagree (book p.618),
+boe_page_table,61049000,40.0,,not_in_book,
+boe_page_table,62049600,40.0,,not_in_book,
+boe_page_table,62113200,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,
+boe_page_table,62141000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,
+boe_page_table,62149000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,
+boe_page_table,62179010,40.0,10%,disagree (book p.670),
+boe_page_table,62179090,40.0,10%,disagree (book p.670),
+boe_page_table,63039900,40.0,40% + US$5.00/Kg,book_adds_specific_or_alternative,
+boe_page_table,63049990,40.0,,not_in_book,
+boe_page_table,63079000,40.0,5%,disagree (book p.677),
+boe_page_table,63079090,40.0,,not_in_book,
+boe_page_table,64039900,40.0,40% + US$1.00/pr,book_adds_specific_or_alternative,
+boe_page_table,64069000,40.0,25%,disagree (book p.684),
+boe_page_table,64069090,40.0,,not_in_book,
+boe_page_table,65070000,40.0,10%,disagree (book p.687),
+boe_page_table,68042100,25.0,10%,disagree (book p.696),
+boe_page_table,69111000,40.0,60%,disagree (book p.709),
+boe_page_table,69119000,40.0,60%,disagree (book p.709),
+boe_page_table,69120000,40.0,60%,disagree (book p.709),
+boe_page_table,69139000,40.0,60%,disagree (book p.709),
+boe_page_table,70109000,40.0,25%,disagree (book p.717),
+boe_page_table,70181000,40.0,,not_in_book,
+boe_page_table,71132090,25.0,40%,disagree (book p.735),
+boe_page_table,71179090,25.0,40%,disagree (book p.737),
+boe_page_table,73042900,25.0,15%,disagree (book p.777),
+boe_page_table,73072200,25.0,0%,disagree (book p.781),
+boe_page_table,73144100,25.0,US$0.25/Kg,book_specific_only,
+boe_page_table,73170000,25.0,20%,disagree (book p.787),
+boe_page_table,73211190,40.0,65%,disagree (book p.789),
+boe_page_table,73262090,25.0,40%,disagree (book p.793),
+boe_page_table,73269099,25.0,40%,disagree (book p.794),
+boe_page_table,76071910,25.0,5%,disagree (book p.814),
+boe_page_table,76121000,25.0,,not_in_book,
+boe_page_table,76169999,25.0,20%,disagree (book p.818),
+boe_page_table,82055100,40.0,,not_in_book,
+boe_page_table,82055190,40.0,10%,disagree (book p.836),
+boe_page_table,82059090,40.0,5%,disagree (book p.836),
+boe_page_table,82060010,25.0,40%,disagree (book p.837),
+boe_page_table,82072000,25.0,10%,disagree (book p.837),
+boe_page_table,82130000,40.0,20%,disagree (book p.841),
+boe_page_table,83024110,40.0,,not_in_book,
+boe_page_table,83024900,40.0,,not_in_book,
+boe_page_table,83025000,40.0,20%,disagree (book p.848),
+boe_page_table,83030000,40.0,20%,disagree (book p.848),
+boe_page_table,83063000,40.0,20%,disagree (book p.849),
+boe_page_table,83081000,25.0,10%,disagree (book p.850),
+boe_page_table,83089000,25.0,10%,disagree (book p.850),
+boe_page_table,84137000,25.0,0%,disagree (book p.869),
+boe_page_table,84138100,25.0,0%,disagree (book p.869),
+boe_page_table,84139000,25.0,,not_in_book,
+boe_page_table,84142000,25.0,5%,disagree (book p.869),
+boe_page_table,84145990,25.0,20%,disagree (book p.870),
+boe_page_table,84186190,25.0,60%,disagree (book p.874),
+boe_page_table,84198900,25.0,0%,disagree (book p.876),
+boe_page_table,84223000,25.0,0%,disagree (book p.880),
+boe_page_table,84231010,25.0,5%,disagree (book p.880),
+boe_page_table,84231090,25.0,30%,disagree (book p.881),
+boe_page_table,84238190,25.0,0%,disagree (book p.881),
+boe_page_table,84242000,25.0,5%,disagree (book p.882),
+boe_page_table,84243000,25.0,0%,disagree (book p.882),
+boe_page_table,84314900,25.0,5%,disagree (book p.889),
+boe_page_table,84381000,25.0,0%,disagree (book p.895),
+boe_page_table,84385000,25.0,0%,disagree (book p.896),
+boe_page_table,84388000,25.0,0%,disagree (book p.896),
+boe_page_table,84401000,25.0,0%,disagree (book p.897),
+boe_page_table,84482000,25.0,5%,disagree (book p.903),
+boe_page_table,84501900,25.0,30%,disagree (book p.905),
+boe_page_table,84513000,25.0,,not_in_book,
+boe_page_table,84521000,25.0,5%,disagree (book p.908),
+boe_page_table,84603900,25.0,0%,disagree (book p.914),
+boe_page_table,84659300,25.0,0%,disagree (book p.920),
+boe_page_table,84716000,25.0,,not_in_book,
+boe_page_table,84735000,25.0,5%,disagree (book p.927),
+boe_page_table,84798900,25.0,,not_in_book,
+boe_page_table,84798990,25.0,0%,disagree (book p.933),
+boe_page_table,84818000,25.0,,not_in_book,
+boe_page_table,85044000,25.0,0%,disagree (book p.955),
+boe_page_table,85068000,25.0,20%,disagree (book p.957),
+boe_page_table,85079010,25.0,40%,disagree (book p.958),
+boe_page_table,85081100,25.0,30%,disagree (book p.958),
+boe_page_table,85086000,25.0,30%,disagree (book p.958),
+boe_page_table,85094000,25.0,30%,disagree (book p.958),
+boe_page_table,85098000,25.0,40%,disagree (book p.959),
+boe_page_table,85099000,25.0,5%,disagree (book p.959),
+boe_page_table,85101000,25.0,20%,disagree (book p.959),
+boe_page_table,85102000,25.0,,not_in_book,
+boe_page_table,85102090,25.0,20%,disagree (book p.959),
+boe_page_table,85103000,25.0,20%,disagree (book p.959),
+boe_page_table,85104000,25.0,,not_in_book,
+boe_page_table,85109000,25.0,5%,disagree (book p.959),
+boe_page_table,85122000,25.0,10%,disagree (book p.961),
+boe_page_table,85163100,25.0,40%,disagree (book p.965),
+boe_page_table,85163200,25.0,40%,disagree (book p.965),
+boe_page_table,85164000,25.0,40%,disagree (book p.965),
+boe_page_table,85165000,25.0,40%,disagree (book p.965),
+boe_page_table,85166000,25.0,40%,disagree (book p.965),
+boe_page_table,85167100,25.0,30%,disagree (book p.965),
+boe_page_table,85167900,25.0,40%,disagree (book p.965),
+boe_page_table,85168000,25.0,,not_in_book,
+boe_page_table,85169000,25.0,5%,disagree (book p.966),
+boe_page_table,85181000,25.0,40%,disagree (book p.968),
+boe_page_table,85182100,25.0,40%,disagree (book p.968),
+boe_page_table,85183000,25.0,40%,disagree (book p.968),
+boe_page_table,85198900,25.0,40%,disagree (book p.969),
+boe_page_table,85256000,25.0,,not_in_book,
+boe_page_table,85269290,25.0,5%,disagree (book p.975),
+boe_page_table,85369000,25.0,0%,disagree (book p.984),
+boe_page_table,85414200,25.0,0%,disagree (book p.990),
+boe_page_table,85423900,25.0,10%,disagree (book p.991),
+boe_page_table,85437000,25.0,0%,disagree (book p.991),
+boe_page_table,85438900,25.0,,not_in_book,
+boe_page_table,85444200,25.0,20%,disagree (book p.993),
+boe_page_table,85469000,25.0,5%,disagree (book p.995),
+boe_page_table,87089990,25.0,10%,disagree (book p.1025),
+boe_page_table,87120000,40.0,20%,disagree (book p.1027),
+boe_page_table,87149600,40.0,10%,disagree (book p.1028),
+boe_page_table,90022000,25.0,5%,disagree (book p.1048),
+boe_page_table,90069900,25.0,10%,disagree (book p.1052),
+boe_page_table,90106000,25.0,40%,disagree (book p.1054),
+boe_page_table,90181000,15.0,,not_in_book,
+boe_page_table,90183900,15.0,5%,disagree (book p.1059),
+boe_page_table,90184900,15.0,0%,disagree (book p.1059),
+boe_page_table,90189000,15.0,0%,disagree (book p.1059),
+boe_page_table,90191000,25.0,,not_in_book,
+boe_page_table,90191010,25.0,40%,disagree (book p.1060),
+boe_page_table,90211000,15.0,,not_in_book,
+boe_page_table,90213100,15.0,5%,disagree (book p.1061),
+boe_page_table,90213900,15.0,5%,disagree (book p.1061),
+boe_page_table,90219000,15.0,5%,disagree (book p.1062),
+boe_page_table,90229000,15.0,0%,disagree (book p.1063),
+boe_page_table,90248000,25.0,0%,disagree (book p.1063),
+boe_page_table,91019900,40.0,5%,disagree (book p.1073),
+boe_page_table,91144000,40.0,5%,disagree (book p.1080),
+boe_page_table,92059000,40.0,20%,disagree (book p.1082),
+boe_page_table,94019000,40.0,,not_in_book,
+boe_page_table,94052190,40.0,0%,disagree (book p.1096),
+boe_page_table,95032000,40.0,,not_in_book,
+boe_page_table,95066200,40.0,25%,disagree (book p.1107),
+boe_page_table,95069100,40.0,25%,disagree (book p.1107),
+boe_page_table,95069900,40.0,25%,disagree (book p.1108),
+boe_page_table,96032100,40.0,10%,disagree (book p.1114),
+boe_page_table,96081000,40.0,20%,disagree (book p.1116),
+boe_page_table,96086000,40.0,20%,disagree (book p.1117),
+boe_page_table,96100000,40.0,20%,disagree (book p.1118),
+boe_page_table,97019100,10.0,40%,disagree (book p.1123),
+engine_a_codes,02071200,40.0,40% or US$1.50/kg,book_adds_specific_or_alternative,
+engine_a_codes,04021011,40.0,,not_in_book,
+engine_a_codes,07019010,40.0,,not_in_book,
+engine_a_codes,10019900,5.0,,not_in_book,
+engine_a_codes,10059000,5.0,0%,disagree (book p.117),
+engine_a_codes,12099100,0.0,5%,disagree (book p.129),
+engine_a_codes,15071000,40.0,5%,disagree (book p.139),
+engine_a_codes,17011400,40.0,10% + US$100/t,disagree (book p.160),
+engine_a_codes,22030000,60.0,,not_in_book,
+engine_a_codes,22082000,60.0,,not_in_book,
+engine_a_codes,24022000,100.0,,not_in_book,
+engine_a_codes,27090000,0.0,10%,disagree (book p.237),
+engine_a_codes,27101219,10.0,45% + Excise,disagree (book p.239),
+engine_a_codes,27101941,10.0,,not_in_book,
+engine_a_codes,29221500,10.0,0%,disagree (book p.306),
+engine_a_codes,30049000,25.0,,not_in_book,
+engine_a_codes,30051000,15.0,10%,disagree (book p.338),
+engine_a_codes,31021000,0.0,25%,disagree (book p.342),
+engine_a_codes,31053000,0.0,5%,disagree (book p.344),
+engine_a_codes,34011900,40.0,40% or US$0.50/Kg,book_adds_specific_or_alternative,
+engine_a_codes,34022090,40.0,,not_in_book,
+engine_a_codes,39021000,10.0,5%,disagree (book p.407),
+engine_a_codes,39269090,40.0,0%,disagree (book p.426),
+engine_a_codes,52081200,40.0,30% + US$2.50/Kg,disagree (book p.554),
+engine_a_codes,61011000,40.0,,not_in_book,
+engine_a_codes,61091000,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,
+engine_a_codes,62031200,40.0,40% + US$3.00/Kg,book_adds_specific_or_alternative,
+engine_a_codes,63092000,40.0,,not_in_book,
+engine_a_codes,64021200,40.0,40% + US$1.00/pr,book_adds_specific_or_alternative,
+engine_a_codes,64039110,40.0,,not_in_book,
+engine_a_codes,71081200,0.0,5%,disagree (book p.732),
+engine_a_codes,71101100,0.0,5%,disagree (book p.732),
+engine_a_codes,72041000,0.0,5%,disagree (book p.754),
+engine_a_codes,84073200,25.0,5%,disagree (book p.864),
+engine_a_codes,84433200,25.0,0%,disagree (book p.900),
+engine_a_codes,84713000,25.0,0%,disagree (book p.924),
+engine_a_codes,84715000,25.0,0%,disagree (book p.925),
+engine_a_codes,84716000,25.0,,not_in_book,
+engine_a_codes,84798990,15.0,0%,disagree (book p.933),
+engine_a_codes,85044090,25.0,,not_in_book,
+engine_a_codes,85176200,25.0,0%,disagree (book p.967),
+engine_a_codes,85252010,40.0,,not_in_book,
+engine_a_codes,85285200,25.0,5%,disagree (book p.977),
+engine_a_codes,85361010,25.0,,not_in_book,
+engine_a_codes,85414090,0.0,,not_in_book,
+engine_a_codes,87032490,75.0,40%,disagree (book p.1013),
+engine_a_codes,87038000,25.0,40%,disagree (book p.1016),
+engine_a_codes,87041000,20.0,0%,disagree (book p.1016),
+engine_a_codes,87042200,25.0,,not_in_book,
+engine_a_codes,93012000,0.0,15%,disagree (book p.1086),
+engine_a_codes,93063000,0.0,,not_in_book,
+engine_a_codes,97060000,0.0,,not_in_book,
+engine_a_codes,26011200,0.0,5%,disagree (book p.228),
+engine_a_codes,26030000,0.0,5%,disagree (book p.228),
+engine_a_codes,36010000,10.0,5%,disagree (book p.373),
+engine_a_codes,38085210,20.0,,not_in_book,
+engine_a_codes,29031500,10.0,5%,disagree (book p.278),
+engine_a_codes,29051100,10.0,5%,disagree (book p.284),
+engine_a_codes,85414010,0.0,,not_in_book,
+engine_a_codes,89012000,10.0,5%,disagree (book p.1038),
+engine_a_codes,99000000,0.0,,not_in_book,

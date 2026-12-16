@@ -1,5 +1,8 @@
 -- ─────────────────────────────────────────────────────────────────────────────
 -- Lunarae — Stage 5A Subscription Schema Migration
+-- SUPERSEDED (2026-11-21): DO NOT RUN. Use server/migrations (0004 creates these tables).
+-- Prices and limits are defined ONLY in server/config/plans.js; payments price from it, not
+-- from subscription_plans. The seed values below were corrected to match it (they said 150/500).
 -- Run once against lunarae_db before deploying Stage 5A.
 -- Safe to re-run: uses CREATE TABLE IF NOT EXISTS + ADD COLUMN IF NOT EXISTS.
 -- Requires MySQL 8.0.12+
@@ -27,7 +30,7 @@ INSERT INTO subscription_plans
   (name, monthly_price, annual_price, max_users, max_boes_per_month, max_storage_mb, features_json, trial_days, active)
 VALUES
   (
-    'FREE_TRIAL', 0, 0, 1, 10, 100,
+    'FREE_TRIAL', 0, 0, 5, 5, 100,
     JSON_OBJECT(
       'export_xml',       true,
       'history',          false,
@@ -40,7 +43,7 @@ VALUES
     14, 1
   ),
   (
-    'PROFESSIONAL', 150, 1500, 5, NULL, 5000,
+    'PROFESSIONAL', 149, 0, 25, NULL, 5000,
     JSON_OBJECT(
       'export_xml',       true,
       'history',          true,
@@ -53,7 +56,7 @@ VALUES
     NULL, 1
   ),
   (
-    'ENTERPRISE', 500, 5000, NULL, NULL, NULL,
+    'ENTERPRISE', 499, 0, NULL, NULL, NULL,
     JSON_OBJECT(
       'export_xml',       true,
       'history',          true,

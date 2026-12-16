@@ -1,0 +1,1586 @@
+{
+ "meta": {
+  "generated": "2026-12-14",
+  "instruments": [
+   "SI 252A of 2018",
+   "SI 72A of 2022",
+   "SI 161 of 2024"
+  ],
+  "government_vehicle_rule": "SI 72A of 2022 s3(2) proviso: designated motor vehicles imported by Government Ministries and Departments — duty in local currency at the official weekly average rate",
+  "not_supplied": "Amendment Notices No. 1, 2, 3 and 5 — codes they added or removed are not reflected",
+  "issues": [
+   {
+    "code": "42021900",
+    "problem": "not in SI 203/2022 tariff book",
+    "mapped_to": [
+     "42021910",
+     "42021990"
+    ]
+   }
+  ]
+ },
+ "codes": {
+  "12024200": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "1202.42.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "15171000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "1517.10.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "16023200": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "1602.32.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "16023900": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "1602.39.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "16024100": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "1602.41.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "16024900": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "1602.49.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "16025000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "1602.50.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "16029000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "1602.90.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "16041110": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "1604.11.10",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "16041190": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "1604.11.90",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "16041310": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "1604.13.10",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "16041390": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "1604.13.90",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "16041600": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "1604.16.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "16041910": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "1604.19.10",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "16041990": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "1604.19.90",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "16042021": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "1604.20.21",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "16042029": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "1604.20.29",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "16043100": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "1604.31.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "16043200": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "1604.32.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "16051010": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "1605.10.10",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "16051091": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "1605.10.91",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "16052110": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "1605.21.10",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "16052191": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "1605.21.91",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "16052199": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "1605.21.99",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "16055191": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "1605.51.91",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "16055210": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "1605.52.10",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "16055299": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "1605.52.99",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "16055391": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "1605.53.91",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "16055399": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "1605.53.99",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "16055410": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "1605.54.10",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "16055499": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "1605.54.99",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "16055691": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "1605.56.91",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "16055699": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "1605.56.99",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "16055899": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "1605.58.99",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "17041000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "1704.10.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "17049000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "1704.90.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "18062000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "1806.20.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "18063100": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "1806.31.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "18063200": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "1806.32.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "18069000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "1806.90.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "19012000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "1901.20.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "19019090": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "1901.90.90",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "19021100": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "1902.11.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "19021900": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "1902.19.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "19022000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "1902.20.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "19023000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "1902.30.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "19041010": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "1904.10.10",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "19041090": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "1904.10.90",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "19042000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "1904.20.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "19049000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "1904.90.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "19051000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "1905.10.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "19052000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "1905.20.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "19053100": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "1905.31.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "19053200": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "1905.32.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "19054000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "1905.40.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "19059020": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "1905.90.20",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "20011000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2001.10.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "20019000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2001.90.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "20021000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2002.10.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "20029000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2002.90.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "20031000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2003.10.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "20039000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2003.90.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "20041000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2004.10.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "20049000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2004.90.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "20051000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2005.10.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "20052000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2005.20.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "20054000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2005.40.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "20055100": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2005.51.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "20055900": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2005.59.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "20056000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2005.60.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "20057000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2005.70.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "20058000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2005.80.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "20059900": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2005.99.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "20060000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2006.00.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "20071000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2007.10.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "20079900": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2007.99.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "20081100": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2008.11.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "20082000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2008.20.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "20083000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2008.30.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "20084000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2008.40.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "20085000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2008.50.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "20086000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2008.60.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "20087000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2008.70.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "20088000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2008.80.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "20089100": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2008.91.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "20089700": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2008.97.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "20089900": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2008.99.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "20091200": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2009.12.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "20091900": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2009.19.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "20092900": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2009.29.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "20093100": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2009.31.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "20093900": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2009.39.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "20094100": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2009.41.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "20094900": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2009.49.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "20095000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2009.50.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "20096100": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2009.61.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "20096900": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2009.69.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "20097100": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2009.71.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "20097900": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2009.79.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "20098900": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2009.89.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "20099000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2009.90.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "22030099": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2203.00.99",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "22041019": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2204.10.19",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "22041099": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2204.10.99",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "22042112": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2204.21.12",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "22042119": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2204.21.19",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "22042192": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2204.21.92",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "22042199": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2204.21.99",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "22042912": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2204.29.12",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "22042919": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2204.29.19",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "22042992": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2204.29.92",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "22042999": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2204.29.99",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "22043000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2204.30.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "22051019": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2205.10.19",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "22051099": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2205.10.99",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "22059019": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2205.90.19",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "22060010": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2206.00.10",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "22060052": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2206.00.52",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "22060059": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2206.00.59",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "22060072": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2206.00.72",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "22060079": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2206.00.79",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "22060090": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2206.00.90",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "22082011": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2208.20.11",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "22082019": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2208.20.19",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "22082090": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2208.20.90",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "22083010": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2208.30.10",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "22083090": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2208.30.90",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "22084011": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2208.40.11",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "22084019": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2208.40.19",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "22084090": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2208.40.90",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "22085019": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2208.50.19",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "22085090": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2208.50.90",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "22086090": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2208.60.90",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "22087010": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2208.70.10",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "22087090": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2208.70.90",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "22089029": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2208.90.29",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "22089099": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2208.90.99",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "24021000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2402.10.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "24022010": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2402.20.10",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "24022020": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2402.20.20",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "24022040": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2402.20.40",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "24022090": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2402.20.90",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "24031120": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2403.11.20",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "24031910": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2403.19.10",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "24031990": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2403.19.90",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "24039190": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2403.91.90",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "24039910": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2403.99.10",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "24039930": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2403.99.30",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "24039990": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "2403.99.90",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "27101213": {
+   "instrument": "SI 161 of 2024",
+   "effective_from": "2024-09-27",
+   "printed_as": "2710.12.13",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "33030000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "3303.00.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "33041000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "3304.10.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "33042000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "3304.20.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "33043000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "3304.30.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "33049100": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "3304.91.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "33051000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "3305.10.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "33052000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "3305.20.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "33053000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "3305.30.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "33059000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "3305.90.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "33071000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "3307.10.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "33073000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "3307.30.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "33074900": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "3307.49.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "33079090": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "3307.90.90",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "42010000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "4201.00.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "42021100": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "4202.11.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "42021200": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "4202.12.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "42021910": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "4202.19.00",
+   "forex_pct": 100,
+   "local_pct": 0,
+   "mapped_from": "42021900",
+   "review_required": true,
+   "note": "SI 252A lists 4202.19.00; the current book splits it — confirm this sub-code is designated"
+  },
+  "42021990": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "4202.19.00",
+   "forex_pct": 100,
+   "local_pct": 0,
+   "mapped_from": "42021900",
+   "review_required": true,
+   "note": "SI 252A lists 4202.19.00; the current book splits it — confirm this sub-code is designated"
+  },
+  "42022100": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "4202.21.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "42022200": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "4202.22.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "42022900": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "4202.29.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "42023100": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "4202.31.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "42023200": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "4202.32.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "42023990": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "4202.39.90",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "42031000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "4203.10.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "42032100": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "4203.21.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "42032900": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "4203.29.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "42033000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "4203.30.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "42034000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "4203.40.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "42050000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "4205.00.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "48182000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "4818.20.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "48183000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "4818.30.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "48185000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "4818.50.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "63011000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "6301.10.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "63024000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "6302.40.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "63025100": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "6302.51.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "63025300": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "6302.53.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "63025900": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "6302.59.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "63026000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "6302.60.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "63029100": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "6302.91.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "63029300": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "6302.93.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "63029900": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "6302.99.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "87031000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "8703.10.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "87032110": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "8703.21.10",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "87032190": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "8703.21.90",
+   "forex_pct": 50,
+   "local_pct": 50,
+   "split_basis": "SI 72A of 2022 s3(2A)"
+  },
+  "87032210": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "8703.22.10",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "87032290": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "8703.22.90",
+   "forex_pct": 50,
+   "local_pct": 50,
+   "split_basis": "SI 72A of 2022 s3(2A)"
+  },
+  "87032311": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "8703.23.11",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "87032319": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "8703.23.19",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "87032391": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "8703.23.91",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "87032399": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "8703.23.99",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "87032410": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "8703.24.10",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "87032490": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "8703.24.90",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "87033190": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "8703.31.90",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "87033211": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "8703.32.11",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "87033219": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "8703.32.19",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "87033291": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "8703.32.91",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "87033299": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "8703.32.99",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "87033310": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "8703.33.10",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "87033390": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "8703.33.90",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "87039010": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "8703.90.10",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "87039090": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "8703.90.90",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "87042120": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "8704.21.20",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "87043120": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "8704.31.20",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "95042000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "9504.20.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "95043000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "9504.30.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "04061000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "0406.10.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "04062000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "0406.20.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "04063000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "0406.30.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "04064000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "0406.40.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "04069000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "0406.90.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  },
+  "08061000": {
+   "instrument": "SI 252A of 2018",
+   "effective_from": "2018-11-23",
+   "printed_as": "0806.10.00",
+   "forex_pct": 100,
+   "local_pct": 0
+  }
+ }
+}

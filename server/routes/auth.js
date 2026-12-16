@@ -1,3 +1,4 @@
+const { withType, setCompanyType } = require('../utils/companyType')
 const router   = require('express').Router()
 const bcrypt   = require('bcryptjs')
 const crypto   = require('crypto')
@@ -7,10 +8,9 @@ const verify   = require('../middleware/auth')
 const log      = require('../utils/logger')
 const audit    = require('../middleware/audit')
 const { sendPasswordReset } = require('../utils/mailer')
-const { authLimiter, resetLimiter } = require('../middleware/rateLimiter')
+const { authLimiter, resetLimiter, resetAttemptLimiter } = require('../middleware/rateLimiter')
 
-const JWT_SECRET  = process.env.JWT_SECRET  || 'lunarae-dev-only'
-const JWT_EXPIRES = process.env.JWT_EXPIRES || '7d'
+const { getJwtSecret, JWT_EXPIRES } = require('../config/jwtConfig')
 const SALT_ROUNDS = 10
 
 const IS_PROD = process.env.NODE_ENV === 'production'
@@ -30,6 +30,7 @@ function setAuthCookie(res, token) {
 
 /* ── GET /api/auth/test ──────────────────────────────────── */
 router.get('/test', (req, res) => {
+  if (!['development', 'test'].includes(process.env.NODE_ENV)) return res.status(404).json({ error: 'Not found' })
   res.json({ status: 'ok', auth: 'working', timestamp: new Date().toISOString() })
 })
 
@@ -37,8 +38,8 @@ function makeToken(user) {
   return jwt.sign(
     { id: user.id, email: user.email, role: user.role,
       company_id: user.company_id, full_name: user.full_name },
-    JWT_SECRET,
-    { expiresIn: JWT_EXPIRES }
+    getJwtSecret(),
+    { expiresIn: JWT_EXPIRES() }
   )
 }
 
@@ -88,6 +89,8 @@ router.post('/register', authLimiter, audit('REGISTER', 'user'), async (req, res
       'INSERT INTO companies (company_name) VALUES (?)', [company_name.trim()]
     )
     const company_id = compRes.insertId
+    // Optional account type chosen at sign-up (clearing agent / transporter / both). Never blocks sign-up.
+    if (req.body.account_type && req.body.account_type !== 'clearing_agent') await setCompanyType(company_id, String(req.body.account_type))
 
     const password_hash = await bcrypt.hash(password, SALT_ROUNDS)
     const [userRes] = await db.query(
@@ -107,7 +110,9 @@ router.post('/register', authLimiter, audit('REGISTER', 'user'), async (req, res
     console.log(`[AUTH] Register 201 — new user id=${user.id} email=${user.email} company=${company_name}`)
     log('info', 'user_register', { entity: 'user', entityId: user.id, actorId: user.id, actorName: user.full_name, details: `${user.email} registered company "${company_name}"` })
     setAuthCookie(res, token)
-    return res.status(201).json({ token, user: safeUser(user) })
+    // Welcome gift (30 days Starter) + welcome email — background, never blocks sign-up
+    require('../welcome/welcomeService').onUserRegistered(db, user, { ensureBase: require('./subscription').ensureSubscription })
+    return res.status(201).json({ token, user: await withType(safeUser(user)) })
 
   } catch (err) {
     console.error('[AUTH] Register 500 —', err.message, err.code || '')
@@ -157,7 +162,7 @@ router.post('/login', authLimiter, audit('LOGIN', 'user'), async (req, res) => {
     console.log(`[AUTH] Login 200 — user id=${user.id} email=${user.email}`)
     log('info', 'user_login', { entity: 'user', entityId: user.id, actorId: user.id, actorName: user.full_name, details: user.email })
     setAuthCookie(res, token)
-    return res.json({ token, user: safeUser(user) })
+    return res.json({ token, user: await withType(safeUser(user)) })
 
   } catch (err) {
     console.error('[AUTH] Login 500 —', err.message, err.code || '')
@@ -181,7 +186,7 @@ router.get('/me', verify, async (req, res) => {
       [req.user.id]
     )
     if (!rows.length) return res.status(404).json({ error: 'User not found' })
-    return res.json({ user: safeUser(rows[0]) })
+    return res.json({ user: await withType(safeUser(rows[0])) })
   } catch (err) {
     return res.status(500).json({ error: 'Could not fetch user' })
   }
@@ -232,7 +237,7 @@ router.post('/forgot-password', resetLimiter, async (req, res) => {
 })
 
 /* ── POST /api/auth/reset-password ──────────────────────── */
-router.post('/reset-password', async (req, res) => {
+router.post('/reset-password', resetAttemptLimiter, async (req, res) => {
   const { email, code, password, confirm_password } = req.body
 
   if (!email || !code || !password)
@@ -297,7 +302,7 @@ router.put('/profile', verify, async (req, res) => {
     const user  = rows[0]
     const token = makeToken(user)
     setAuthCookie(res, token)
-    return res.json({ token, user: safeUser(user) })
+    return res.json({ token, user: await withType(safeUser(user)) })
 
   } catch (err) {
     return res.status(500).json({ error: 'Could not update profile' })

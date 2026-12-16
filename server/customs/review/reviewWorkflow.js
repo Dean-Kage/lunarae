@@ -109,7 +109,7 @@ function _applyLearning(predictions, learned) {
  * @param {number}  opts.confidence  - top-1 confidence in [0,1] scale
  * @returns {string[]}
  */
-function _buildReasons({ description, predictions, learned, tier, confidence }) {
+function _buildReasons({ description, predictions, learned, precedent, tier, confidence }) {
   const reasons = [];
   const top  = predictions[0] || {};
   const top2 = predictions[1] || {};
@@ -135,6 +135,13 @@ function _buildReasons({ description, predictions, learned, tier, confidence }) 
     if (top.learnedBoost) {
       reasons.push(`Confidence was boosted because HS ${top.hsCode} matches a prior approved correction`);
     }
+  }
+
+  if (precedent) {
+    const p = precedent.precedent;
+    reasons.push(
+      `Past declarations: HS ${precedent.hsCode} was declared for similar goods ${p.support} time(s) — closest: "${(p.neighbours[0] || {}).description || ''}" (${Math.round(p.bestSimilarity * 100)}% similar, ${Math.round(p.agreement * 100)}% of similar lines agree)`
+    );
   }
 
   if (top2.hsCode) {
@@ -173,7 +180,11 @@ async function reviewClassification(description, { aiHsCode, companyId } = {}) {
   // Only patterns with MIN_LEARNING_APPROVALS independent approvals enter _cache.
   if (Date.now() - _cacheTs > CACHE_TTL) await _refreshCache();
   const learned     = _findLearned(description);
-  const predictions = _applyLearning(raw, learned);
+  // Learning engine: precedents imported from past BOEs (learning/). Used only when no approved
+  // review pattern matched; at most boosts/injects like an approved pattern (injected ≤ 0.90, so a
+  // precedent alone never auto-approves). Empty engine or LEARNING_PRECEDENTS=off → no change.
+  const precedent   = learned ? null : await require('../../learning').precedentFor(description);
+  const predictions = _applyLearning(raw, learned || precedent);
 
   const top        = predictions[0] || {};
   const suggestedHs = top.hsCode   || null;
@@ -193,7 +204,7 @@ async function reviewClassification(description, { aiHsCode, companyId } = {}) {
     tier   = 'review_required';
   }
 
-  const reasons = _buildReasons({ description, predictions, learned, tier, confidence });
+  const reasons = _buildReasons({ description, predictions, learned, precedent, tier, confidence });
 
   let id = null;
   try {

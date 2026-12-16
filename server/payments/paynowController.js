@@ -21,6 +21,7 @@ const crypto  = require('crypto');
 const db      = require('../db');
 const paynow  = require('./providers/paynowProvider');
 const logger  = require('./paymentLogger');
+const { amountsMatch } = require('./paynowProtocol');
 
 /* ── Reference generator ─────────────────────────────────── */
 
@@ -223,20 +224,27 @@ async function checkStatus(reference) {
 
       await logger.info('status_polled', { id: txn.id, reference, poll_status: poll.status });
 
-      if (poll.status === 'paid') {
-        await db.query(
+      if (poll.status === 'paid'
+          && (poll.reference !== txn.reference || !amountsMatch(poll.amount, txn.amount))) {
+        await logger.warn('status_poll_mismatch', {
+          id: txn.id, reference, poll_reference: poll.reference, poll_amount: poll.amount,
+        });
+      } else if (poll.status === 'paid') {
+        const [upd] = await db.query(
           `UPDATE paynow_transactions
            SET status = 'completed',
                gateway_reference = COALESCE(?, gateway_reference),
                updated_at = NOW()
-           WHERE id = ?`,
+           WHERE id = ? AND status = 'processing'`,
           [poll.paynowReference || null, txn.id]
         );
+        if (upd.affectedRows) await logger.info('payment_completed', { id: txn.id, reference, via: 'poll' });
         txn.status = 'completed';
         txn.gateway_reference = poll.paynowReference || txn.gateway_reference;
       } else if (poll.status === 'failed') {
         await db.query(
-          `UPDATE paynow_transactions SET status = 'failed', updated_at = NOW() WHERE id = ?`,
+          `UPDATE paynow_transactions SET status = 'failed', updated_at = NOW()
+           WHERE id = ? AND status = 'processing'`,
           [txn.id]
         );
         txn.status = 'failed';

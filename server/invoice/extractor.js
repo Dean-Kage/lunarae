@@ -169,15 +169,16 @@ async function extractImage(filePath) {
   }
 
   try {
-    const { data } = await Tesseract.recognize(filePath, 'eng')
-    const text = data.text || ''
+    // Local language data only (data/ocr) — see invoice/ocr.js
+    const r = await require('./ocr').recognizeImages([filePath])
     return {
-      text,
-      method: 'ocr_tesseract',
-      confidence: Math.round(data.confidence || 70),
-      pages: 1,
-      tables: inferTables(text, 'OCR table'),
-      warnings: [],
+      text: r.text,
+      method: r.method,
+      confidence: r.confidence,
+      pages: r.pages,
+      tables: r.text ? inferTables(r.text, 'OCR table') : [],
+      warnings: r.warnings,
+      ocr_languages: r.langs,
     }
   } catch (err) {
     return {
@@ -313,7 +314,7 @@ async function extractFromFile(filePath, mimetype, originalname) {
         confidence: 0,
         pages: 0,
         tables: [],
-        warnings: ['Convert HEIC to JPG before uploading'],
+        warnings: ['HEIC photos cannot be read — on iPhone choose "Most Compatible" (Settings → Camera → Formats) or share the photo as JPG, then upload again'],
       }
     }
 

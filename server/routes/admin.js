@@ -6,7 +6,10 @@ const requireRole = require('../middleware/requireRole')
 const log         = require('../utils/logger')
 const auditSvc    = require('../audit/auditService')
 
-const PLAN_PRICE = { trial: 0, basic: 49, pro: 149, enterprise: 499 }
+// Derived from config/plans.js (single source), plus legacy companies.subscription_plan aliases.
+const { PLANS: _PLANS } = require('../config/plans')
+const PLAN_PRICE = { ...Object.fromEntries(Object.entries(_PLANS).map(([k, p]) => [k, p.price])),
+  trial: _PLANS.free.price, basic: _PLANS.starter.price, pro: _PLANS.professional.price }
 
 const guard = [verify, requireRole('super_admin')]
 

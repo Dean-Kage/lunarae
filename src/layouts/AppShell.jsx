@@ -8,7 +8,7 @@ import {
   ShieldCheck, Users, LogOut, Plus, Bell, Menu, X,
   ChevronLeft, ChevronRight, Activity, Layers,
   Sparkles, ClipboardCheck, BarChart2, FileBarChart,
-  Settings, Search, ChevronDown, FileSpreadsheet,
+  Settings, Search, ChevronDown, FileSpreadsheet, MessageCircle, Truck, Briefcase, Route, Container, Receipt,
 } from 'lucide-react'
 
 /* ── Page titles ────────────────────────────────────────── */
@@ -27,6 +27,12 @@ const PAGE_TITLES = {
   activity:  'Activity',
   analytics: 'Analytics',
   worksheet: 'Worksheets',
+  communications: 'Communications',
+  shipments: 'Shipments',
+  clients:   'Clients',
+  trips:     'Trips',
+  invoices:  'Invoices',
+  fleet:     'Fleet',
   admin:     'Administration',
 }
 
@@ -44,6 +50,14 @@ const WORKSPACE_NAV = [
   { id: 'viewer',    label: 'SAD Viewer',  Icon: FileSearch      },
   { id: 'history',   label: 'History',     Icon: Clock           },
   { id: 'worksheet', label: 'Worksheets',  Icon: FileSpreadsheet },
+  { id: 'shipments', label: 'Shipments',   Icon: Truck           },
+  { id: 'clients',   label: 'Clients',     Icon: Briefcase       },
+  { id: 'invoices',  label: 'Invoices',    Icon: Receipt         },
+  { id: 'communications', label: 'Communications', Icon: MessageCircle },
+]
+const TRANSPORT_NAV = [
+  { id: 'trips',     label: 'Trips',       Icon: Route           },
+  { id: 'fleet',     label: 'Fleet',       Icon: Container       },
 ]
 const INTELLIGENCE_NAV = [
   { id: 'analytics', label: 'Invoice Intelligence', Icon: Layers       },
@@ -90,6 +104,12 @@ const PATH_TO_PAGE = {
   '/simulator': 'simulator',
   '/activity':   'activity',
   '/worksheet':  'worksheet',
+  '/communications': 'communications',
+  '/shipments': 'shipments',
+  '/clients':   'clients',
+  '/trips':     'trips',
+  '/invoices':  'invoices',
+  '/fleet':     'fleet',
   '/company':    'company',
   '/users':     'users',
   '/payments':  'payments',
@@ -137,6 +157,7 @@ export default function AppShell({ children, onNavigate, page: pageProp }) {
   }
 
   const isOwner = user?.role === 'company_owner' || user?.role === 'super_admin'
+  const isTransporterOnly = user?.company_type === 'transporter'
   const isAdmin = user?.role === 'super_admin'
 
   const go = useCallback((id) => {
@@ -169,6 +190,7 @@ export default function AppShell({ children, onNavigate, page: pageProp }) {
           <button
             key={id}
             onClick={() => go(id)}
+            data-tour={`nav-${id}`}
             title={!showLabel ? lbl : undefined}
             style={{
               display: 'flex', alignItems: 'center',
@@ -283,9 +305,14 @@ export default function AppShell({ children, onNavigate, page: pageProp }) {
 
         {/* Nav */}
         <nav style={{ flex: 1, overflowY: 'auto', overflowX: 'hidden', padding: '8px 8px' }}>
-          <NavSection label="Workspace"     items={WORKSPACE_NAV} />
+          {/* Transporter-only organisations see transport tools, not the customs workspace */}
+          {!isTransporterOnly && <NavSection label="Workspace"     items={WORKSPACE_NAV} />}
           <div style={{ height: 4 }} />
-          <NavSection label="Intelligence"  items={INTELLIGENCE_NAV} />
+          <NavSection label="Transport"     items={TRANSPORT_NAV} />
+          {!isTransporterOnly && <>
+            <div style={{ height: 4 }} />
+            <NavSection label="Intelligence"  items={INTELLIGENCE_NAV} />
+          </>}
           {isOwner && (
             <>
               <div style={{ height: 4 }} />
@@ -390,6 +417,7 @@ export default function AppShell({ children, onNavigate, page: pageProp }) {
           {isMobile && (
             <button
               onClick={() => setMobileOpen(s => !s)}
+              data-tour="menu-button"
               style={{ background: 'none', border: 'none', color: C.sub, padding: 4, borderRadius: 8, display: 'flex', flexShrink: 0 }}
             >
               <Menu size={20} />
@@ -408,6 +436,7 @@ export default function AppShell({ children, onNavigate, page: pageProp }) {
           {/* New BOE */}
           <button
             onClick={() => go('boe')}
+            data-tour="new-boe"
             style={{
               display: 'flex', alignItems: 'center', gap: 6,
               background: 'linear-gradient(135deg,#4F46E5,#7C3AED)',

@@ -16,6 +16,7 @@
  */
 
 const { ZW_VAT_RATE } = require('../constants');
+const { DEFAULT_TAX_CODES } = require('./asycudaTaxCodes');
 
 // ── Lookup tables ─────────────────────────────────────────────────────────────
 
@@ -153,7 +154,36 @@ function validateWorksheet(ws) {
  * @param {number} rbzRate      RBZ USD→ZWG exchange rate (must be > 0)
  * @returns {string}            UTF-8 XML string
  */
-function generateXml(ws, rbzRate) {
+/**
+ * Taxation lines for one item. Customs duty and VAT always (first, in that order); excise, surtax, vehicle surcharge and
+ * presumptive tax only when the amount is > 0 AND an ASYCUDA code is configured for it
+ * (export/asycudaTaxCodes.js). Amounts and bases in national currency.
+ */
+function taxationLines(item, rbz, codes = DEFAULT_TAX_CODES) {
+  const cif = nn(item.cif_value_usd), duty = nn(item.customs_duty_usd)
+  const lines = [], omitted = []
+  const push = (key, base, rate, amount) => {
+    if (!codes[key]) { if (amount > 0) omitted.push(key); return }
+    lines.push({ code: codes[key], base, rate, amount })
+  }
+  push('duty', cif * rbz, nn(item.duty_rate) * 100, duty * rbz)
+  push('vat', (nn(item.vat_base_usd) || (cif + duty)) * rbz, ZW_VAT_RATE, nn(item.vat_usd) * rbz)
+  if (nn(item.excise_usd) > 0) push('excise', cif * rbz, nn(item.excise_rate) * 100, nn(item.excise_usd) * rbz)
+  if (nn(item.surtax_usd) > 0) push('surtax', cif * rbz, nn(item.surtax_rate) * 100, nn(item.surtax_usd) * rbz)
+  if (nn(item.vehicle_surcharge_usd) > 0) push('vehicle_surcharge', cif * rbz, nn(item.vehicle_surcharge_rate) * 100, nn(item.vehicle_surcharge_usd) * rbz)
+  if (nn(item.presumptive_tax_usd) > 0) push('presumptive_tax', cif * rbz, 20, nn(item.presumptive_tax_usd) * rbz)
+  const xml = lines.map(l => `      <Taxation_line>
+        <Duty_tax_code>${xe(l.code)}</Duty_tax_code>
+        <Duty_tax_Base>${n(l.base)}</Duty_tax_Base>
+        <Duty_tax_rate>${n(l.rate, 1)}</Duty_tax_rate>
+        <Duty_tax_amount>${n(l.amount)}</Duty_tax_amount>
+        <Duty_tax_MP>1</Duty_tax_MP>
+      </Taxation_line>`).join('\n')
+  return { xml, total: lines.reduce((t, l) => t + l.amount, 0), omitted }
+}
+
+/** taxCodes: from export/asycudaTaxCodes.js (defaults 101 duty, 102 VAT, 103 surtax). */
+function generateXml(ws, rbzRate, taxCodes = DEFAULT_TAX_CODES) {
   const now     = new Date();
   const dateStr = now.toISOString().split('T')[0];
   const ref     = `LUN-${Date.now().toString().slice(-8)}`;
@@ -193,7 +223,8 @@ function generateXml(ws, rbzRate) {
     // VAT base from stored authoritative field (CIF + duty + excise).
     // Falls back to (CIF + duty) for line items created before vat_base_usd was added.
     const vatBaseUsd = nn(item.vat_base_usd) || (cif + dutyUsd);
-    const totalTax  = dutyAmt + vatAmt;
+    const tax       = taxationLines(item, rbz, taxCodes);
+    const totalTax  = tax.total;
     const hs        = normaliseHS(item.hs_code || item.approved_hs);
     const desc      = xe(String(item.description || item.desc || '').slice(0, 70));
     const qty       = item.quantity || item.qty || 0;
@@ -225,20 +256,7 @@ function generateXml(ws, rbzRate) {
     <Taxation>
       <Item_taxes_amount>${n(totalTax)}</Item_taxes_amount>
       <Item_taxes_mode_of_payment>1</Item_taxes_mode_of_payment>
-      <Taxation_line>
-        <Duty_tax_code>101</Duty_tax_code>
-        <Duty_tax_Base>${n(cifZwg)}</Duty_tax_Base>
-        <Duty_tax_rate>${n(dutyRate, 1)}</Duty_tax_rate>
-        <Duty_tax_amount>${n(dutyAmt)}</Duty_tax_amount>
-        <Duty_tax_MP>1</Duty_tax_MP>
-      </Taxation_line>
-      <Taxation_line>
-        <Duty_tax_code>102</Duty_tax_code>
-        <Duty_tax_Base>${n(vatBaseUsd * rbz)}</Duty_tax_Base>
-        <Duty_tax_rate>${ZW_VAT_RATE}</Duty_tax_rate>
-        <Duty_tax_amount>${n(vatAmt)}</Duty_tax_amount>
-        <Duty_tax_MP>1</Duty_tax_MP>
-      </Taxation_line>
+${tax.xml}
     </Taxation>
     <Valuation_item>
       <Weight_itm><Gross_weight_itm>1</Gross_weight_itm><Net_weight_itm>1</Net_weight_itm></Weight_itm>
@@ -363,4 +381,4 @@ function safeFilename(ws) {
   return `${base}.xml`;
 }
 
-module.exports = { validateWorksheet, generateXml, safeFilename };
+module.exports = { validateWorksheet, generateXml, taxationLines, safeFilename };

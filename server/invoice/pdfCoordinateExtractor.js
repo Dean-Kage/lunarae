@@ -242,7 +242,7 @@ async function extractPDFCoordinates(filePath, originalname) {
       normalizeWhitespace:     false,
       disableCombineTextItems: true,   // ← the key: no cross-column merging
     }).then(tc => {
-      let lastY, plainText = ''
+      let lastY, lastEndX = null, plainText = ''
 
       for (const item of tc.items) {
         const x = item.transform ? item.transform[4] : 0
@@ -253,10 +253,22 @@ async function extractPDFCoordinates(filePath, originalname) {
           allItems.push({ str: item.str, x, y, width: item.width || 0, page: pg })
         }
 
-        // Build plain text (same logic as pdf-parse default renderer)
-        if (lastY === y || !lastY) plainText += item.str
-        else plainText += '\n' + item.str
+        // Build plain text. With disableCombineTextItems every cell is a separate
+        // item, so items on the same line must be separated by their visual gap —
+        // otherwise "1", "Samsung A15", "40", "145.00" collapse into one token.
+        if (lastY === y || lastY === undefined) {
+          if (lastEndX !== null && item.str) {
+            const gap = x - lastEndX
+            const needsSep = !/\s$/.test(plainText) && !/^\s/.test(item.str)
+            if (needsSep && gap > 4) plainText += '  '      // column break
+            else if (needsSep && gap > 0.5) plainText += ' '
+          }
+          plainText += item.str
+        } else {
+          plainText += '\n' + item.str
+        }
         lastY = y
+        if (item.str) lastEndX = x + (item.width || 0)
       }
 
       return plainText
@@ -303,30 +315,38 @@ async function extractPDFCoordinates(filePath, originalname) {
     }
   }
 
-  // Scanned / low-density PDF → try OCR
+  // Scanned / low-density PDF.
+  // Tesseract only reads raster images, not PDF files (a PDF path passed to it crashed the
+  // worker in production — a 503). So the page images are pulled out of the PDF first
+  // (invoice/pdfImages.js) and only those JPEG/PNG buffers are OCR'd (invoice/ocr.js).
   if (density < 80) {
-    let Tesseract
-    try { Tesseract = require('tesseract.js') } catch (_) { Tesseract = null }
-    if (Tesseract) {
-      try {
-        const { data: ocrData } = await Tesseract.recognize(filePath, 'eng')
-        const ocrText = ocrData.text || ''
-        if (ocrText.length > plainText.length) {
+    try {
+      const { extractPdfImages } = require('./pdfImages')
+      const { images, warnings: imgWarnings } = extractPdfImages(dataBuffer)
+      if (images.length) {
+        const r = await require('./ocr').recognizeImages(images.map(i => i.buffer))
+        if (r.text && r.text.trim().length > plainText.trim().length) {
+          const { inferTables } = require('./extractor')
           return {
-            text: ocrText, tables: [], method: 'pdf_ocr',
-            confidence: Math.round(ocrData.confidence || 65), pages,
-            warnings: ['Low-density PDF: used OCR fallback'],
-            diagnostics: { ...diagnostics, ocrUsed: true },
+            text: r.text, tables: inferTables(r.text, 'OCR table'), method: 'pdf_ocr',
+            confidence: r.confidence, pages: r.pages,
+            warnings: [`Scanned PDF read by OCR (${r.pages} page image${r.pages === 1 ? '' : 's'}) — check every quantity and value`, ...imgWarnings, ...r.warnings],
+            ocr_languages: r.langs, diagnostics,
           }
         }
-      } catch (_) { /* OCR failed — fall through */ }
+        imgWarnings.push(...r.warnings)
+      }
+      if (imgWarnings.length) diagnostics.ocrWarnings = imgWarnings
+    } catch (e) {
+      diagnostics.ocrWarnings = [`OCR of the scanned PDF failed: ${e.message}`]
     }
   }
-
   return {
     text: plainText, tables: [], method: density < 80 ? 'pdf_low_density' : 'pdf_embedded',
     confidence: density < 80 ? 50 : 88, pages,
-    warnings: density < 80 ? ['PDF appears to be scanned — text quality may be low'] : [],
+    warnings: density < 80
+      ? ['This PDF looks scanned and its images could not be read by OCR. Upload a photo or image of the invoice (JPG/PNG), or paste the text.', ...(diagnostics.ocrWarnings || [])]
+      : [],
     diagnostics,
   }
 }

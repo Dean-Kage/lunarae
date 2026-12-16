@@ -6,22 +6,16 @@ const log         = require('../utils/logger')
 const audit       = require('../middleware/audit')
 const { resolveSubscription, getBoesUsed } = require('../middleware/subscription')
 
-const PLAN_LIMITS = {
-  free:         5,
-  starter:      50,
-  professional: null,  // unlimited
-  enterprise:   null,  // unlimited
-}
-
-const PLAN_META = {
-  free:         { label: 'Free',         boes_per_month: 5,    max_users: 5,    price: 0 },
-  starter:      { label: 'Starter',      boes_per_month: 50,   max_users: 10,   price: 49 },
-  professional: { label: 'Professional', boes_per_month: null, max_users: 25,   price: 149 },
-  enterprise:   { label: 'Enterprise',   boes_per_month: null, max_users: null, price: 499 },
-}
+// Derived from config/plans.js (single source of truth for prices and limits).
+const { PLANS } = require('../config/plans')
+const PLAN_LIMITS = Object.fromEntries(Object.entries(PLANS).map(([k, p]) => [k, p.boes_per_month]))
+const PLAN_META   = Object.fromEntries(Object.entries(PLANS).map(([k, p]) =>
+  [k, { label: p.label, boes_per_month: p.boes_per_month, max_users: p.max_users, price: p.price }]))
 
 /* ── Internal helpers ────────────────────────────────────── */
 async function ensureSubscription(company_id) {
+  // Expired welcome gift → back to the Free row (see welcome/welcomeService.js)
+  await require('../welcome/welcomeService').retireExpiredGifts(db, company_id)
   const [rows] = await db.query(
     `SELECT * FROM subscriptions
      WHERE company_id = ? AND status = 'active'

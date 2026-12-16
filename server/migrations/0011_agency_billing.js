@@ -1,0 +1,101 @@
+'use strict'
+/**
+ * 0011 — Agency billing: invoices from a clearing agent to its clients for agency
+ * fees and disbursements (duty/VAT paid on the client's behalf), and payments.
+ * Separate from the platform's own subscription `invoices` table.
+ *
+ * No tax rule is assumed: VAT on fees is a per-company rate the owner sets
+ * (NULL = no VAT added), and each line is marked taxable or not.
+ * Additive only.
+ */
+const { revertCreated } = require('./runner')
+
+const T = (name, body) => [name, `CREATE TABLE ${name} (\n${body}\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`]
+
+const TABLES = [
+  T('billing_settings', `  company_id INT NOT NULL PRIMARY KEY,
+  invoice_prefix VARCHAR(10) NOT NULL DEFAULT 'INV',
+  default_currency VARCHAR(3) NOT NULL DEFAULT 'USD',
+  tax_label VARCHAR(20) NOT NULL DEFAULT 'VAT',
+  tax_rate DECIMAL(5,2) NULL,
+  payment_terms_days INT NOT NULL DEFAULT 7,
+  business_name VARCHAR(255) NULL,
+  address VARCHAR(500) NULL,
+  phone VARCHAR(40) NULL,
+  email VARCHAR(255) NULL,
+  tin VARCHAR(32) NULL,
+  vat_number VARCHAR(32) NULL,
+  bank_details VARCHAR(1000) NULL,
+  footer_note VARCHAR(1000) NULL,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP`),
+  T('billing_fee_items', `  id INT AUTO_INCREMENT PRIMARY KEY,
+  company_id INT NOT NULL,
+  name VARCHAR(255) NOT NULL,
+  default_amount DECIMAL(14,2) NULL,
+  taxable TINYINT(1) NOT NULL DEFAULT 1,
+  active TINYINT(1) NOT NULL DEFAULT 1,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_bfi_company (company_id)`),
+  T('agency_invoice_counters', `  company_id INT NOT NULL PRIMARY KEY,
+  last_no INT NOT NULL`),
+  T('agency_invoices', `  id INT AUTO_INCREMENT PRIMARY KEY,
+  company_id INT NOT NULL,
+  number VARCHAR(30) NULL,
+  status VARCHAR(12) NOT NULL DEFAULT 'draft',
+  client_id INT NOT NULL,
+  shipment_id INT NULL,
+  currency VARCHAR(3) NOT NULL DEFAULT 'USD',
+  issue_date DATE NULL,
+  due_date DATE NULL,
+  tax_label VARCHAR(20) NOT NULL DEFAULT 'VAT',
+  tax_rate DECIMAL(5,2) NULL,
+  subtotal_fees DECIMAL(14,2) NOT NULL DEFAULT 0,
+  subtotal_disbursements DECIMAL(14,2) NOT NULL DEFAULT 0,
+  tax_amount DECIMAL(14,2) NOT NULL DEFAULT 0,
+  total DECIMAL(14,2) NOT NULL DEFAULT 0,
+  amount_paid DECIMAL(14,2) NOT NULL DEFAULT 0,
+  notes VARCHAR(2000) NULL,
+  void_reason VARCHAR(255) NULL,
+  created_by INT NULL,
+  issued_by INT NULL,
+  issued_at DATETIME NULL,
+  voided_at DATETIME NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uk_ai_number (company_id, number),
+  INDEX idx_ai_client (company_id, client_id),
+  INDEX idx_ai_shipment (company_id, shipment_id),
+  INDEX idx_ai_status (company_id, status)`),
+  T('agency_invoice_lines', `  id INT AUTO_INCREMENT PRIMARY KEY,
+  invoice_id INT NOT NULL,
+  company_id INT NOT NULL,
+  kind VARCHAR(12) NOT NULL,
+  description VARCHAR(500) NOT NULL,
+  quantity DECIMAL(12,3) NOT NULL DEFAULT 1,
+  unit_amount DECIMAL(14,2) NOT NULL DEFAULT 0,
+  taxable TINYINT(1) NOT NULL DEFAULT 0,
+  line_total DECIMAL(14,2) NOT NULL DEFAULT 0,
+  tax_amount DECIMAL(14,2) NOT NULL DEFAULT 0,
+  source VARCHAR(40) NULL,
+  sort INT NOT NULL DEFAULT 0,
+  INDEX idx_ail_invoice (invoice_id)`),
+  T('agency_payments', `  id INT AUTO_INCREMENT PRIMARY KEY,
+  invoice_id INT NOT NULL,
+  company_id INT NOT NULL,
+  amount DECIMAL(14,2) NOT NULL,
+  method VARCHAR(20) NOT NULL,
+  reference VARCHAR(100) NULL,
+  paid_on DATE NOT NULL,
+  recorded_by INT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_ap_invoice (invoice_id)`),
+]
+
+module.exports = {
+  id: '0011',
+  name: 'agency_billing',
+  TABLE_NAMES: TABLES.map(([n]) => n),
+  async up(ctx) { for (const [n, ddl] of TABLES) await ctx.createTable(n, ddl) },
+  async verify(ctx) { const p = []; for (const [n] of TABLES) if (!(await ctx.hasTable(n))) p.push(`${n} missing`); return p },
+  async down(ctx, created) { await revertCreated(ctx, created) },
+}

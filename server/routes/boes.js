@@ -32,8 +32,29 @@ router.post('/', verify, requireUsageLimit('boes'), audit('BOE_CREATED', 'boe'),
     )
     console.log(`[BOE] saved id=${r.insertId} importer="${importer}" user=${user_id}`)
     log('info', 'boe_saved', { entity: 'boe', entityId: r.insertId, actorId: user_id, actorName: req.user.full_name, details: `importer="${importer}" exporter="${exporter}"` })
+    if (req.usage && req.usage.unverified) {
+      // Saved while the usage check was unavailable (fail-open). Recorded so it can be investigated.
+      console.warn(`[USAGE_FAIL_OPEN] boe_saved_unchecked id=${r.insertId} company=${company_id} user=${user_id}`)
+      log('warn', 'boe_saved_usage_unverified', { entity: 'boe', entityId: r.insertId, actorId: user_id, actorName: req.user.full_name, details: 'Monthly usage could not be checked (database error); saved under the fail-open policy' })
+    }
 
-    res.status(201).json({ id: r.insertId })
+    // Optional: the BOE page's "Shipment file" picker. The BOE is already saved; a failed link
+    // is reported back but never undoes the save.
+    let shipment = null
+    const sid = req.body && req.body.shipment_id
+    if (sid != null && sid !== '') {
+      const boeLink = req.app.locals.platform && req.app.locals.platform.services.boeLink
+      try {
+        if (!boeLink) throw new Error('shipment linking is not available')
+        await boeLink.link(company_id, Number(sid), r.insertId, { userId: user_id })
+        shipment = { linked: true, shipment_id: Number(sid) }
+      } catch (e) {
+        console.warn(`[BOE] saved id=${r.insertId} but could not link to shipment ${sid}: ${e.message}`)
+        shipment = { linked: false, error: e.status && e.status < 500 ? e.message : 'Could not link to the shipment file' }
+      }
+    }
+
+    res.status(201).json({ id: r.insertId, ...(shipment ? { shipment } : {}) })
 
     // Post-save background tasks — fire-and-forget, never affect user output
     setImmediate(() => {

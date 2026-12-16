@@ -20,7 +20,7 @@ const inputStyle = {
   border: '1px solid #E8EAED', borderRadius: 10,
   padding: '9px 13px', fontSize: 13, color: '#0F172A',
   outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box',
-  colorScheme: 'light',
+  colorScheme: 'light', minWidth: 0,
 }
 
 const labelStyle = {
@@ -112,7 +112,9 @@ function FilterFields({ filters, onChange, isAdmin }) {
       </Field>
 
       {/* Date range */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+      {/* Stacked: the panel is 240px wide and native date pickers need ~150px each,
+          so side by side the "To date" field overflowed the card. */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 10 }}>
         <Field label="From date">
           <input
             type="date"

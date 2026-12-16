@@ -11,7 +11,7 @@ import {
 
 /* ─── Constants (UNCHANGED) ─────────────────────────────────── */
 const PLANS = {
-  starter:      { label: 'Starter',      price: 49,  boes: '50 BOEs/month',   users: '10 users',        color: '#3b82f6' },
+  starter:      { label: 'Starter',      price: 49.99, boes: '50 BOEs/month',   users: '10 users',        color: '#3b82f6' },
   professional: { label: 'Professional', price: 149, boes: 'Unlimited BOEs',  users: '25 users',        color: '#8b5cf6' },
   enterprise:   { label: 'Enterprise',   price: 499, boes: 'Unlimited BOEs',  users: 'Unlimited users', color: '#4F46E5' },
 }

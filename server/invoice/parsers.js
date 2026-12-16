@@ -59,9 +59,10 @@ function detectInvoiceTotal(text) {
 function parseInvoice(text, tables, layoutInfo, extractionMethod = '') {
   const safeText     = text || ''
   const currency     = detectCurrency(safeText)
-  const invoiceTotal = detectInvoiceTotal(safeText)
-
   const result = orchestrate(safeText, tables || [], layoutInfo, extractionMethod)
+  // Spreadsheet: the value column of the sheet's TOTAL row. Text: the first "total" figure.
+  const sheetTotal   = result.declaredTotal != null ? result.declaredTotal : null
+  const invoiceTotal = sheetTotal != null ? sheetTotal : detectInvoiceTotal(safeText)
 
   return {
     rows:            result.rows            || [],
@@ -74,6 +75,9 @@ function parseInvoice(text, tables, layoutInfo, extractionMethod = '') {
     coverage:        result.coverage        || 0,
     stats:           result.stats           || {},
     rejectedRows:    result.rejectedRows    || [],
+    invoiceTotalSource: sheetTotal != null ? 'sheet' : (invoiceTotal != null ? 'text' : null),
+    sheets:          result.sheets          || null,
+    sheetChoice:     result.sheetChoice     || null,
   }
 }
 

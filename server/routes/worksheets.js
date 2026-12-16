@@ -2,6 +2,7 @@
 
 const router   = require('express').Router()
 const db       = require('../db')
+const taxCodeSvc = require('../export/asycudaTaxCodes').createTaxCodeService({ db })
 const verify   = require('../middleware/auth')
 const log      = require('../utils/logger')
 const audit    = require('../middleware/audit')
@@ -175,7 +176,7 @@ router.post('/', verify, audit('WORKSHEET_CREATED', 'worksheet'), async (req, re
       ]
     )
     log('info', 'worksheet_created', { entity: 'worksheet', entityId: r.insertId, actorId: user_id, actorName: req.user.full_name, details: `"${title || 'Customs Worksheet'}"` })
-    const [rows] = await db.query('SELECT * FROM worksheets WHERE id = ?', [r.insertId])
+    const [rows] = await db.query('SELECT * FROM worksheets WHERE id = ? AND company_id = ?', [r.insertId, company_id])
     return res.status(201).json({ worksheet: parseItems(rows[0]) })
   } catch (err) {
     console.error('[WS] create error:', err.message)
@@ -259,7 +260,7 @@ router.put('/:id', verify, async (req, res) => {
       `UPDATE worksheets SET ${updates.join(', ')} WHERE id = ? AND company_id = ?`,
       [...vals, req.params.id, company_id]
     )
-    const [rows] = await db.query('SELECT * FROM worksheets WHERE id = ?', [req.params.id])
+    const [rows] = await db.query('SELECT * FROM worksheets WHERE id = ? AND company_id = ?', [req.params.id, company_id])
     return res.json({ worksheet: parseItems(rows[0]) })
   } catch (err) {
     console.error('[WS] update error:', err.message)
@@ -277,7 +278,7 @@ router.delete('/:id', verify, async (req, res) => {
     )
     if (!check.length) return res.status(404).json({ error: 'Worksheet not found' })
     if (check[0].status === 'approved') return res.status(400).json({ error: 'Cannot delete an approved worksheet' })
-    await db.query('DELETE FROM worksheets WHERE id = ?', [req.params.id])
+    await db.query('DELETE FROM worksheets WHERE id = ? AND company_id = ?', [req.params.id, company_id])
     return res.json({ deleted: true })
   } catch (err) {
     return res.status(500).json({ error: 'Could not delete worksheet' })
@@ -315,8 +316,8 @@ router.get('/:id/export', verify, async (req, res) => {
 
             await db.query(
               `UPDATE worksheets SET exchange_rate = ?, exchange_rate_source = 'rbz_auto',
-               exchange_rate_date = ?, total_payable_zwg = ? WHERE id = ?`,
-              [rate, effectiveDate, payableZwg || null, ws.id]
+               exchange_rate_date = ?, total_payable_zwg = ? WHERE id = ? AND company_id = ?`,
+              [rate, effectiveDate, payableZwg || null, ws.id, company_id]
             ).catch(() => {})
             // Update ws object for export
             ws.exchange_rate    = rate
@@ -332,8 +333,8 @@ router.get('/:id/export', verify, async (req, res) => {
     // Update status to 'exported' if it was draft/reviewed
     if (ws.status === 'draft' || ws.status === 'reviewed') {
       await db.query(
-        "UPDATE worksheets SET status = 'exported' WHERE id = ?",
-        [ws.id]
+        "UPDATE worksheets SET status = 'exported' WHERE id = ? AND company_id = ?",
+        [ws.id, company_id]
       ).catch(() => {})
     }
 
@@ -416,22 +417,22 @@ router.post('/:id/export/xml', verify, audit('WORKSHEET_XML_EXPORTED', 'workshee
     }
 
     // ── 5. Generate XML ──────────────────────────────────────────────────────
-    const xml      = generateXml(ws, rbzRate)
+    const xml      = generateXml(ws, rbzRate, (await taxCodeSvc.get()).codes)
     const filename = safeFilename(ws)
 
     // ── 6. Record XML generation audit ─────────────────────────────────────
     await db.query(
       `UPDATE worksheets
        SET xml_generated_at = NOW(), xml_generated_by = ?
-       WHERE id = ?`,
-      [user_id, wsId]
+       WHERE id = ? AND company_id = ?`,
+      [user_id, wsId, company_id]
     ).catch(() => {}) // non-fatal — audit failure must not prevent file delivery
 
     // Mark exported if currently reviewed
     if (ws.status === 'reviewed' || ws.status === 'approved') {
       await db.query(
-        "UPDATE worksheets SET status = 'exported' WHERE id = ? AND status != 'exported'",
-        [wsId]
+        "UPDATE worksheets SET status = 'exported' WHERE id = ? AND company_id = ? AND status != 'exported'",
+        [wsId, company_id]
       ).catch(() => {})
     }
 
@@ -560,9 +561,10 @@ router.post('/:id/apply-review', verify, audit('WORKSHEET_REVIEW_APPLIED', 'work
           const duty      = +(cif * newDutyRate).toFixed(2)
           // Excise base = CIF + duty (per exciseService.calculateExcise — matches buildLineItem)
           const excise    = +((cif + duty) * newExcRate).toFixed(2)
-          const vatBase   = cif + duty + excise
-          const vat       = +(vatBase * newVatRate).toFixed(2)
           const surtax    = +(cif * newSurRate).toFixed(2)
+          // VAT base = CIF + duty + excise, surtax excluded (owner decision 2026-12-14; customs/vatRule.js)
+          const vatBase   = require('../customs/vatRule').vatBase({ cif, duty, excise, surtax })
+          const vat       = +(vatBase * newVatRate).toFixed(2)
           const totalDuty = +(duty + excise + vat + surtax).toFixed(2)
 
           item.duty_rate          = newDutyRate
@@ -596,7 +598,7 @@ router.post('/:id/apply-review', verify, audit('WORKSHEET_REVIEW_APPLIED', 'work
       details: `review_id=${review_id}, line_index=${lineIdx}, old_hs=${oldHs}, new_hs=${newHs}, hs_changed=${hsChanged}`,
     })
 
-    const [rows] = await db.query('SELECT * FROM worksheets WHERE id = ?', [wsId])
+    const [rows] = await db.query('SELECT * FROM worksheets WHERE id = ? AND company_id = ?', [wsId, company_id])
     return res.json({
       worksheet:       parseItems(rows[0]),
       applied_review_id: parseInt(review_id),
@@ -775,7 +777,7 @@ router.post('/from-boe/:boeId', verify, audit('WORKSHEET_FROM_BOE', 'worksheet')
         JSON.stringify(lineItems),
       ]
     )
-    const [rows] = await db.query('SELECT * FROM worksheets WHERE id = ?', [r.insertId])
+    const [rows] = await db.query('SELECT * FROM worksheets WHERE id = ? AND company_id = ?', [r.insertId, company_id])
     log('info', 'worksheet_from_boe', { entity: 'worksheet', entityId: r.insertId, actorId: user_id, actorName: req.user.full_name, details: `from BOE #${boe.id}` })
     return res.status(201).json({ worksheet: parseItems(rows[0]) })
   } catch (err) {
