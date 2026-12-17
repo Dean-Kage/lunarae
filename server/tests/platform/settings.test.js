@@ -140,5 +140,5 @@ function makeDb({ missing = false } = {}) {
     } finally { await srv.close() }
   }
 
-  process.exit(H.summary('System settings') ? 1 : 0)
+  process.exitCode = H.summary('System settings') ? 1 : 0   // not process.exit(): on Windows it can abort while closed sockets are still shutting down
 })().catch(e => { console.error(e); process.exit(1) })
