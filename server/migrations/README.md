@@ -24,6 +24,11 @@ The production export of 2026-11-21 (MariaDB 10.11, 38 tables) showed that sever
 | 0007 | site_content | `site_content`: admin-managed public website content (SuperAdmin → Public Site) |
 | 0012 | hs_precedents | `hs_precedent_batches`, `hs_precedents`: past-declaration description → HS code pairs for the learning engine (SuperAdmin → Learning Engine). Stores description, code and origin only |
 | 0013 | welcome_outreach | `welcome_outreach`: one row per user — welcome email sent/failed, WhatsApp greeting marked as sent (sent by hand), and the welcome gift (a `subscriptions` row with `payment_reference = WELCOME_GIFT`, 30 days of Starter) |
+| 0014 | email_campaigns | `campaign_sends` (one row per campaign + person, so nobody gets an announcement twice) and `email_optouts` (people who pressed Unsubscribe; announcements only — welcome, reset and invite emails unaffected) |
+| 0015 | terms_acceptance | `terms_acceptances`: who agreed to which version of the Terms and Conditions, when and from where (IP, browser). Until applied, nobody is blocked from signing in |
+| 0016 | supplier_web_profiles | `supplier_web_profiles`: results of “Look up online” for a supplier (per company; each fact with its source page; suggested → confirmed/rejected by the user) |
+| 0017 | platform_settings | `platform_settings` + `platform_settings_history`: Admin → System Settings (announcement banner, sign-ups on/off, supplier lookup on/off + daily limit); every change kept with who/when. No secrets. |
+| 0018 | duty_tracker | `duty_assessments`, `duty_assessment_reminders`, `duty_tracker_prefs`: duty payment tracker for ZIMRA Public Notice 72 of 2026 (pay within 7 days of assessment); reminder emails opt-in per company, each stage once |
 
 ## Commands (run from the app root)
 ```bash

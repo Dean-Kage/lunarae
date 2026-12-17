@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, Fragment } from 'react'
 import { useAuth } from '../context/AuthContext.jsx'
 import { C, card, input, btn, chip, api, day, Notice, Field, grid2 } from '../components/shipments/ui.jsx'
+import SupplierWebProfile from '../components/suppliers/SupplierWebProfile.jsx'
 
 /* ── Clients (importers) and suppliers register ───────────────────────────── */
 
@@ -100,6 +101,7 @@ function Detail({ kind, id, isOwner, onEdit, onChanged, onNavigate, notify }) {
       </dl>
       {r.notes && <p style={{ fontSize: 14, color: C.sub, whiteSpace: 'pre-wrap', margin: '12px 0 0' }}>{r.notes}</p>}
     </div>
+    {kind === 'suppliers' && !r.archived_at && <SupplierWebProfile supplier={r} notify={notify} onUpdated={() => { load(); onChanged() }} />}
     {kind === 'clients' && <ClientAccount client={r} onNavigate={onNavigate} />}
     {kind === 'clients' && <div style={card}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 10, flexWrap: 'wrap' }}>

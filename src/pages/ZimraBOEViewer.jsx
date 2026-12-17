@@ -1084,6 +1084,11 @@ function ItemRow({ item, idx, upd }) {
               style={{ height:"auto", minHeight:34, fontSize:11 }} placeholder="Description of goods"/>
             <EF value={item.commDesc} onChange={v=>upd("commDesc",v)} multiline rows={2}
               style={{ height:"auto", minHeight:32, fontSize:11, fontWeight:700 }} placeholder="COMMERCIAL DESCRIPTION"/>
+            {/; \+\d+ more$/.test(item.commDesc || "") && (
+              <span style={{ fontSize:10, color: T.textMuted }} title="Lunarae combined several invoice lines with this same tariff code into this one item. Totals are unchanged.">
+                Combined item: several invoice lines share this tariff code
+              </span>
+            )}
           </div>
         </ResponsiveSection>
 

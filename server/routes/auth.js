@@ -1,4 +1,5 @@
 const { withType, setCompanyType } = require('../utils/companyType')
+const Terms = require('../terms/terms')
 const router   = require('express').Router()
 const bcrypt   = require('bcryptjs')
 const crypto   = require('crypto')
@@ -57,6 +58,11 @@ router.post('/register', authLimiter, audit('REGISTER', 'user'), async (req, res
   console.log(`[AUTH] POST /register — body keys: ${Object.keys(req.body || {}).join(', ')}`)
   const { full_name, email, company_name, phone, password, confirm_password } = req.body
 
+  // Admin → System Settings can pause new sign-ups (fail-open: on if settings can't be read)
+  if ((await require('../settings/settingsService').settingOr('signups.enabled', true)) === false) {
+    return res.status(403).json({ error: 'New sign-ups are paused for now. Please try again later.', code: 'SIGNUPS_PAUSED' })
+  }
+
   if (!full_name || !email || !company_name || !password) {
     console.log('[AUTH] Register 400 — missing required fields')
     return res.status(400).json({ error: 'Full name, email, company name, and password are required' })
@@ -70,6 +76,11 @@ router.post('/register', authLimiter, audit('REGISTER', 'user'), async (req, res
   if (password !== confirm_password) {
     console.log('[AUTH] Register 400 — passwords do not match')
     return res.status(400).json({ error: 'Passwords do not match' })
+  }
+
+  if (!Terms.isAgreed(req.body.accept_terms)) {
+    console.log('[AUTH] Register 400 — terms not accepted')
+    return res.status(400).json({ error: 'Please agree to the Terms and Conditions to create an account', code: 'TERMS_REQUIRED' })
   }
 
   const emailRx = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -106,13 +117,14 @@ router.post('/register', authLimiter, audit('REGISTER', 'user'), async (req, res
     )
 
     const user  = rows[0]
+    await Terms.recordAcceptance(db, user.id, req)
     const token = makeToken(user)
     console.log(`[AUTH] Register 201 — new user id=${user.id} email=${user.email} company=${company_name}`)
     log('info', 'user_register', { entity: 'user', entityId: user.id, actorId: user.id, actorName: user.full_name, details: `${user.email} registered company "${company_name}"` })
     setAuthCookie(res, token)
     // Welcome gift (30 days Starter) + welcome email — background, never blocks sign-up
     require('../welcome/welcomeService').onUserRegistered(db, user, { ensureBase: require('./subscription').ensureSubscription })
-    return res.status(201).json({ token, user: await withType(safeUser(user)) })
+    return res.status(201).json({ token, user: await Terms.withTerms(db, await withType(safeUser(user))) })
 
   } catch (err) {
     console.error('[AUTH] Register 500 —', err.message, err.code || '')
@@ -162,7 +174,7 @@ router.post('/login', authLimiter, audit('LOGIN', 'user'), async (req, res) => {
     console.log(`[AUTH] Login 200 — user id=${user.id} email=${user.email}`)
     log('info', 'user_login', { entity: 'user', entityId: user.id, actorId: user.id, actorName: user.full_name, details: user.email })
     setAuthCookie(res, token)
-    return res.json({ token, user: await withType(safeUser(user)) })
+    return res.json({ token, user: await Terms.withTerms(db, await withType(safeUser(user))) })
 
   } catch (err) {
     console.error('[AUTH] Login 500 —', err.message, err.code || '')
@@ -186,10 +198,21 @@ router.get('/me', verify, async (req, res) => {
       [req.user.id]
     )
     if (!rows.length) return res.status(404).json({ error: 'User not found' })
-    return res.json({ user: await withType(safeUser(rows[0])) })
+    return res.json({ user: await Terms.withTerms(db, await withType(safeUser(rows[0]))) })
   } catch (err) {
     return res.status(500).json({ error: 'Could not fetch user' })
   }
+})
+
+/* ── POST /api/auth/accept-terms ─────────────────────────── */
+// The signed-in user agrees to the current Terms and Conditions (src/pages/Terms.jsx).
+router.post('/accept-terms', verify, async (req, res) => {
+  if (!Terms.isAgreed(req.body?.accept_terms) || req.body?.version !== Terms.TERMS_VERSION) {
+    return res.status(400).json({ error: 'Please tick the box to agree to the current Terms and Conditions', version: Terms.TERMS_VERSION })
+  }
+  const stored = await Terms.recordAcceptance(db, req.user.id, req)
+  log('info', 'terms_accepted', { entity: 'user', entityId: req.user.id, actorId: req.user.id, actorName: req.user.full_name, details: `Terms ${Terms.TERMS_VERSION}${stored ? '' : ' (not stored — migration 0015?)'}` })
+  return res.json({ ok: true, terms_accepted: true, terms_version: Terms.TERMS_VERSION })
 })
 
 /* ── POST /api/auth/forgot-password ─────────────────────── */
@@ -302,7 +325,7 @@ router.put('/profile', verify, async (req, res) => {
     const user  = rows[0]
     const token = makeToken(user)
     setAuthCookie(res, token)
-    return res.json({ token, user: await withType(safeUser(user)) })
+    return res.json({ token, user: await Terms.withTerms(db, await withType(safeUser(user))) })
 
   } catch (err) {
     return res.status(500).json({ error: 'Could not update profile' })

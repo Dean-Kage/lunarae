@@ -8,7 +8,7 @@ import {
   ShieldCheck, Users, LogOut, Plus, Bell, Menu, X,
   ChevronLeft, ChevronRight, Activity, Layers,
   Sparkles, ClipboardCheck, BarChart2, FileBarChart,
-  Settings, Search, ChevronDown, FileSpreadsheet, MessageCircle, Truck, Briefcase, Route, Container, Receipt,
+  Settings, Search, ChevronDown, FileSpreadsheet, MessageCircle, Truck, Briefcase, Route, Container, Receipt, CalendarClock,
 } from 'lucide-react'
 
 /* ── Page titles ────────────────────────────────────────── */
@@ -27,6 +27,7 @@ const PAGE_TITLES = {
   activity:  'Activity',
   analytics: 'Analytics',
   worksheet: 'Worksheets',
+  duties:    'Duty Tracker',
   communications: 'Communications',
   shipments: 'Shipments',
   clients:   'Clients',
@@ -50,6 +51,7 @@ const WORKSPACE_NAV = [
   { id: 'viewer',    label: 'SAD Viewer',  Icon: FileSearch      },
   { id: 'history',   label: 'History',     Icon: Clock           },
   { id: 'worksheet', label: 'Worksheets',  Icon: FileSpreadsheet },
+  { id: 'duties',    label: 'Duty Tracker', Icon: CalendarClock  },
   { id: 'shipments', label: 'Shipments',   Icon: Truck           },
   { id: 'clients',   label: 'Clients',     Icon: Briefcase       },
   { id: 'invoices',  label: 'Invoices',    Icon: Receipt         },
@@ -104,6 +106,7 @@ const PATH_TO_PAGE = {
   '/simulator': 'simulator',
   '/activity':   'activity',
   '/worksheet':  'worksheet',
+  '/duties':     'duties',
   '/communications': 'communications',
   '/shipments': 'shipments',
   '/clients':   'clients',

@@ -9,7 +9,7 @@
  *   3. Set REVIEWED = true below to remove the draft notice.
  */
 const REVIEWED = false
-const LAST_UPDATED = '25 November 2026'
+const LAST_UPDATED = '17 December 2026'
 
 const C = { text: '#0F172A', sub: '#475569', muted: '#64748B', line: '#E2E8F0', accent: '#4F46E5', bg: '#F7F8FA' }
 
@@ -98,6 +98,11 @@ export default function Privacy({ onNavigate }) {
             <strong>AI processing (OpenRouter and the AI model providers it routes to).</strong> To read invoices and suggest
             HS codes, the text of documents you upload and product descriptions are sent to an AI service. Do not upload
             information you are not permitted to share for this purpose.
+          </>,
+          <>
+            <strong>Web search (through OpenRouter and its search provider).</strong> When you press “Look up online” on a
+            supplier, the supplier’s name, country and address are sent to a web search service to find public information
+            about that business. Nothing else from your account is included.
           </>,
           <><strong>Meta (WhatsApp Business Platform)</strong>: customer phone numbers and message content, to deliver WhatsApp messages.</>,
           <><strong>Google</strong>: when you choose “Sign in with Google”.</>,

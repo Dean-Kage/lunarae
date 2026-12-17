@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useAuth } from '../context/AuthContext.jsx'
 import { API } from '../config/api.js'
+import { consolidatePreference, setConsolidatePreference } from '../features/boe/consolidate.js'
 import {
   FileSpreadsheet, Plus, Download, Eye, Trash2, CheckCircle,
   Clock, AlertTriangle, Search, RefreshCw, ChevronRight,
@@ -75,6 +76,8 @@ function WorksheetDetail({ wsId, onBack, onExport }) {
   const [xmlExporting, setXmlExporting] = useState(false)
   const [xmlError,     setXmlError]     = useState('')
   const [xmlFields,    setXmlFields]    = useState([])
+  const [combineLines, setCombineLines] = useState(consolidatePreference)
+  const [xmlSummary,   setXmlSummary]   = useState('')
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -116,9 +119,9 @@ function WorksheetDetail({ wsId, onBack, onExport }) {
   }
 
   const exportXml = async () => {
-    setXmlExporting(true); setXmlError(''); setXmlFields([])
+    setXmlExporting(true); setXmlError(''); setXmlFields([]); setXmlSummary('')
     try {
-      const res = await fetch(`${API}/api/worksheets/${wsId}/export/xml`, {
+      const res = await fetch(`${API}/api/worksheets/${wsId}/export/xml${combineLines ? '' : '?consolidate=0'}`, {
         method: 'POST', credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
       })
@@ -132,6 +135,9 @@ function WorksheetDetail({ wsId, onBack, onExport }) {
         }
         return
       }
+      const nItems = res.headers.get('X-Asycuda-Items'), nLines = res.headers.get('X-Invoice-Lines')
+      if (nItems && nLines) setXmlSummary(`${nLines} invoice line${nLines === '1' ? '' : 's'} → ${nItems} ASYCUDA item${nItems === '1' ? '' : 's'}`
+        + (Number(nItems) > 99 ? ' — over 99 items: consider splitting the declaration' : ''))
       const blob     = await res.blob()
       const url      = URL.createObjectURL(blob)
       const a        = document.createElement('a')
@@ -180,6 +186,16 @@ function WorksheetDetail({ wsId, onBack, onExport }) {
         >
           <FileText size={14}/> {xmlExporting ? 'Generating…' : 'ASYCUDA XML'}
         </button>
+      </div>
+
+      <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 14, flexWrap: 'wrap', marginTop: -14, marginBottom: 18, fontSize: 12, color: '#475569' }}>
+        <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}
+          title="Lines with the same tariff code, origin, rates and permits become one ASYCUDA item. Amounts are added up, never recalculated, so the taxes stay the same.">
+          <input type="checkbox" checked={combineLines}
+            onChange={e => { setCombineLines(e.target.checked); setConsolidatePreference(e.target.checked) }}/>
+          Combine lines with the same tariff code
+        </label>
+        {xmlSummary && <span style={{ fontWeight: 600, color: '#0369A1' }}>Last XML: {xmlSummary}</span>}
       </div>
 
       {error && <ErrBox>{error}</ErrBox>}

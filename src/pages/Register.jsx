@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useAuth } from '../context/AuthContext.jsx'
 
 export default function Register({ onNavigate }) {
@@ -7,9 +7,16 @@ export default function Register({ onNavigate }) {
     full_name: '', email: '', company_name: '',
     phone: '', password: '', confirm_password: '', account_type: 'clearing_agent',
   })
+  const [agreed, setAgreed] = useState(false)
   const [error,    setError]    = useState('')
   const [loading,  setLoading]  = useState(false)
   const [showPass, setShowPass] = useState(false)
+  const [paused,   setPaused]   = useState(false)   // Admin → System Settings → Sign-ups (the server enforces it too)
+
+  useEffect(() => {
+    fetch('/api/settings/public', { credentials: 'include' }).then(r => (r.ok ? r.json() : null))
+      .then(d => { if (d && d.signups_enabled === false) setPaused(true) }).catch(() => {})
+  }, [])
 
   const set = (k) => (e) => setForm(f => ({ ...f, [k]: e.target.value }))
 
@@ -20,9 +27,13 @@ export default function Register({ onNavigate }) {
       setError('Passwords do not match')
       return
     }
+    if (!agreed) {
+      setError('Please agree to the Terms and Conditions to create your account')
+      return
+    }
     setLoading(true)
     try {
-      await register(form)
+      await register({ ...form, accept_terms: true })
     } catch (err) {
       setError(err.message)
     } finally {
@@ -85,6 +96,13 @@ export default function Register({ onNavigate }) {
           boxShadow: '0 8px 32px rgba(15,23,42,0.08)',
         }}>
 
+          {paused && (
+            <div role="status" style={{
+              background: '#FFFBEB', border: '1px solid #FDE68A',
+              borderRadius: 10, padding: '10px 14px', marginBottom: 20, fontSize: 13, color: '#92400E',
+            }}>New sign-ups are paused for now. Please try again later. If you already have an account, sign in instead.</div>
+          )}
+
           {error && (
             <div style={{
               background: 'rgba(239,68,68,0.07)', border: '1px solid rgba(239,68,68,0.2)',
@@ -145,6 +163,18 @@ export default function Register({ onNavigate }) {
               <span style={{ fontSize: 12, color: '#64748B' }}>Show passwords</span>
             </label>
 
+            {/* Terms and Conditions — required (recorded on the server with the account) */}
+            <label style={{ display: 'flex', alignItems: 'flex-start', gap: 9, marginBottom: 20, cursor: 'pointer', padding: '11px 12px', borderRadius: 10, border: `1px solid ${agreed ? '#C7D2FE' : '#E2E8F0'}`, background: agreed ? '#F5F7FF' : '#FAFBFC' }}>
+              <input type="checkbox" required checked={agreed} onChange={e => setAgreed(e.target.checked)}
+                style={{ accentColor: '#4F46E5', width: 16, height: 16, marginTop: 1, flexShrink: 0 }}/>
+              <span style={{ fontSize: 12.5, color: '#475569', lineHeight: 1.55 }}>
+                I agree to the{' '}
+                <a href="/terms" target="_blank" rel="noopener" style={{ color: '#4F46E5', fontWeight: 600 }}>Terms and Conditions</a>
+                {' '}and the{' '}
+                <a href="/privacy" target="_blank" rel="noopener" style={{ color: '#4F46E5', fontWeight: 600 }}>Privacy Policy</a>
+              </span>
+            </label>
+
             <button type="submit" disabled={loading} style={{ ...primaryBtn, opacity: loading ? 0.7 : 1 }}>
               {loading ? <><span style={spinner}/> Creating account…</> : 'Create Account →'}
             </button>
@@ -160,7 +190,7 @@ export default function Register({ onNavigate }) {
         </div>
 
         <div style={{ textAlign: 'center', marginTop: 20, fontSize: 11, color: '#CBD5E1' }}>
-          By registering you agree to our Terms of Service.
+          <a href="/terms" target="_blank" rel="noopener" style={{ color: '#94A3B8' }}>Terms and Conditions</a> · <a href="/privacy" target="_blank" rel="noopener" style={{ color: '#94A3B8' }}>Privacy Policy</a>
         </div>
       </div>
 

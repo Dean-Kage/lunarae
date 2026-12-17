@@ -58,7 +58,7 @@ const esc = s => String(s == null ? '' : s)
  * Send a transactional email.
  * @returns {Promise<object>} nodemailer info, or { devMode: true, notConfigured: true } when SMTP is off
  */
-async function sendMail({ to, subject, html, text, replyTo }) {
+async function sendMail({ to, subject, html, text, replyTo, headers }) {
   const transport = getTransport()
   const from = fromAddress()
 
@@ -78,7 +78,7 @@ async function sendMail({ to, subject, html, text, replyTo }) {
     return { messageId: 'dev-fallback', devMode: true, notConfigured: true }
   }
 
-  const info = await transport.sendMail({ from, to, subject, html, text: text || '', ...(replyTo ? { replyTo } : {}) })
+  const info = await transport.sendMail({ from, to, subject, html, text: text || '', ...(replyTo ? { replyTo } : {}), ...(headers ? { headers } : {}) })
   console.log(`[MAIL] sent → ${to} subject="${subject}" id=${info.messageId}`)
   return info
 }

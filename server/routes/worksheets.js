@@ -7,7 +7,7 @@ const verify   = require('../middleware/auth')
 const log      = require('../utils/logger')
 const audit    = require('../middleware/audit')
 const { buildWorkbook }    = require('../export/excelExporter')
-const { validateWorksheet, generateXml, safeFilename } = require('../export/asycudaXmlExporter')
+const { validateWorksheet, generateXml, declarationItems, safeFilename } = require('../export/asycudaXmlExporter')
 const { getLatestRate } = require('../intelligence/rbz/rbzService')
 
 /* ── Ensure the worksheets table exists (auto-run on first import) ──────────── */
@@ -417,8 +417,15 @@ router.post('/:id/export/xml', verify, audit('WORKSHEET_XML_EXPORTED', 'workshee
     }
 
     // ── 5. Generate XML ──────────────────────────────────────────────────────
-    const xml      = generateXml(ws, rbzRate, (await taxCodeSvc.get()).codes)
+    // Same-tariff lines are combined into one ASYCUDA item unless the user turned it off
+    // (?consolidate=0 or body.consolidate === false). Amounts are summed, never recalculated.
+    const consolidate = !(req.query.consolidate === '0' || (req.body && req.body.consolidate === false))
+    const xml      = generateXml(ws, rbzRate, (await taxCodeSvc.get()).codes, { consolidate })
     const filename = safeFilename(ws)
+    const { items: xmlItems } = declarationItems(ws, { consolidate })
+    res.setHeader('X-Asycuda-Items', String(xmlItems.length))
+    res.setHeader('X-Invoice-Lines', String((ws.line_items || []).length))
+    res.setHeader('Access-Control-Expose-Headers', 'Content-Disposition, X-Asycuda-Items, X-Invoice-Lines')
 
     // ── 6. Record XML generation audit ─────────────────────────────────────
     await db.query(
@@ -439,7 +446,7 @@ router.post('/:id/export/xml', verify, audit('WORKSHEET_XML_EXPORTED', 'workshee
     log('info', 'worksheet_xml_exported', {
       entity: 'worksheet', entityId: wsId,
       actorId: user_id, actorName: req.user.full_name,
-      details: `${(ws.line_items || []).length} items, exchange_rate=${rbzRate}`,
+      details: `${(ws.line_items || []).length} lines -> ${xmlItems.length} ASYCUDA items (combine=${consolidate}), exchange_rate=${rbzRate}`,
     })
 
     res.setHeader('Content-Type', 'application/xml; charset=utf-8')

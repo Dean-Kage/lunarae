@@ -892,7 +892,7 @@ function Footer({ onNavigate, jump, contact }) {
         </div>
         <div className="lx-footer-bottom">
           <span>© {new Date().getFullYear()} Lunarae AI. All rights reserved.</span>
-          <span>For use by clearing agents · Not affiliated with or endorsed by ZIMRA · <a href="/privacy" style={{ color: 'inherit', textDecoration: 'underline' }}>Privacy Policy</a></span>
+          <span>For use by clearing agents · Not affiliated with or endorsed by ZIMRA · <a href="/privacy" style={{ color: 'inherit', textDecoration: 'underline' }}>Privacy Policy</a> · <a href="/terms" style={{ color: 'inherit', textDecoration: 'underline' }}>Terms and Conditions</a></span>
         </div>
       </div>
     </footer>

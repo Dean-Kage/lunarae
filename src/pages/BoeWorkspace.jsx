@@ -9,6 +9,8 @@ import {
   INCOTERMS, PRE_BOARD_TERMS, DELIVERED_TERMS, COUNTRY_CODES, downloadXml, fmtUSD, stages,
 } from "../features/boe/boeLogic.js";
 import ResultsTable, { LineDrawer, needsAttention } from "../features/boe/ResultsTable.jsx";
+import ConsolidationPanel from "../features/boe/ConsolidationPanel.jsx";
+import { consolidatePreference, setConsolidatePreference } from "../features/boe/consolidate.js";
 import ClassificationReviewModal from "../components/review/ClassificationReviewModal.jsx";
 import InvoiceReviewGrid from "../components/invoice/InvoiceReviewGrid.jsx";
 import ReadinessScore from "../components/invoice/ReadinessScore.jsx";
@@ -119,7 +121,9 @@ export default function BoeWorkspace({ onNavigate }) {
     return { t: "Generate the declaration", s: "All checks passed", go: () => setStage("gen"), b: "Go" };
   })();
 
-  const doXml = () => { setXmlLoading(true); try { downloadXml(result, rbzRate) } finally { setXmlLoading(false) } };
+  const [combine, setCombine] = useState(consolidatePreference);
+  const toggleCombine = on => { setCombine(on); setConsolidatePreference(on); };
+  const doXml = () => { setXmlLoading(true); try { downloadXml(result, rbzRate, { consolidate: combine }) } finally { setXmlLoading(false) } };
   const openWorksheet = () => { setWsForm({ importer: result?.importer || "", exporter: result?.exporter || "", invoice_number: "", transport_mode: transport.toLowerCase() }); setShowWsModal(true); };
   const initials = String(user?.full_name || user?.email || "U").split(/[\s@.]+/).filter(Boolean).slice(0, 2).map(s => s[0].toUpperCase()).join("");
   const isAdmin = user?.role === "admin" || user?.role === "super_admin";
@@ -359,7 +363,8 @@ export default function BoeWorkspace({ onNavigate }) {
                       <div className="bw-pad" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 12 }}>
                         <div className="bw-box" style={{ marginBottom: 0 }}>
                           <h6>ASYCUDA XML</h6>
-                          <div style={{ marginBottom: 10 }}>{lines.length.toLocaleString()} items · taxation lines use the ASYCUDA tax codes set by your administrator.</div>
+                          <ConsolidationPanel lines={lines} origin={COUNTRY_CODES[result.country_of_origin] || ""} combine={combine} onToggle={toggleCombine} />
+                          <div className="mini" style={{ margin: "8px 0 10px" }}>Taxation lines use the ASYCUDA tax codes set by your administrator.</div>
                           <button className={canRegister ? "bw-primary" : "bw-ghost"} onClick={doXml} disabled={xmlLoading}>{xmlLoading ? <span className="bw-spin" /> : "↓"} {canRegister ? "Download XML" : "Download draft XML"}</button>
                           {!canRegister && <div className="mini" style={{ marginTop: 6, color: "var(--amber)" }}>Draft: checks are still open. Do not submit until they are resolved.</div>}
                         </div>

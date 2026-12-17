@@ -24,6 +24,7 @@ import Worksheet         from './pages/Worksheet.jsx'
 const Communications   = lazy(() => import('./pages/Communications.jsx'))
 const Shipments        = lazy(() => import('./pages/Shipments.jsx'))
 const Clients          = lazy(() => import('./pages/Clients.jsx'))
+const DutyTracker      = lazy(() => import('./pages/DutyTracker.jsx'))
 const Trips            = lazy(() => import('./pages/Trips.jsx'))
 const Fleet            = lazy(() => import('./pages/Fleet.jsx'))
 const DriverTrip       = lazy(() => import('./pages/DriverTrip.jsx'))
@@ -31,6 +32,9 @@ const Invoices         = lazy(() => import('./pages/Invoices.jsx'))
 const InvoicePrint     = lazy(() => import('./pages/InvoicePrint.jsx'))
 const TrackShipment    = lazy(() => import('./pages/TrackShipment.jsx'))
 const Privacy          = lazy(() => import('./pages/Privacy.jsx'))
+const Terms            = lazy(() => import('./pages/Terms.jsx'))
+import TermsGate        from './components/TermsGate.jsx'
+import AnnouncementBanner from './components/AnnouncementBanner.jsx'
 import SubscriptionGate    from './components/SubscriptionGate.jsx'
 import Login            from './pages/Login.jsx'
 import Register         from './pages/Register.jsx'
@@ -63,6 +67,7 @@ const PAGE_ROUTES = {
   communications:  '/communications',
   shipments:       '/shipments',
   clients:         '/clients',
+  duties:          '/duties',
   trips:           '/trips',
   invoices:        '/invoices',
   fleet:           '/fleet',
@@ -197,6 +202,8 @@ function AppInner() {
       <Route path="/drive/:token" element={<Suspense fallback={<LazySpinner />}><DriverTrip /></Suspense>} />
       {/* Public privacy policy (required by Meta for the WhatsApp app); open to everyone */}
       <Route path="/privacy" element={<Suspense fallback={<LazySpinner />}><Privacy onNavigate={() => rnav(user ? '/dashboard' : '/')} /></Suspense>} />
+      {/* Public Terms and Conditions (agreed to at sign-up / first sign-in) */}
+      <Route path="/terms" element={<Suspense fallback={<LazySpinner />}><Terms onNavigate={() => rnav(user ? '/dashboard' : '/')} /></Suspense>} />
       <Route path="/payment/failed"  element={<PaymentFailed  onNavigate={navigate} />} />
       <Route path="/payment/pending" element={<PaymentPending onNavigate={navigate} />} />
 
@@ -372,6 +379,15 @@ function AppInner() {
           </AppShell>
         </ProtectedRoute>
       } />
+      <Route path="/duties" element={
+        <ProtectedRoute>
+          <AppShell onNavigate={navigate} page="duties">
+            <Suspense fallback={<LazySpinner />}>
+              <DutyTracker />
+            </Suspense>
+          </AppShell>
+        </ProtectedRoute>
+      } />
       <Route path="/clients" element={
         <ProtectedRoute>
           <AppShell onNavigate={navigate} page="clients">
@@ -395,9 +411,17 @@ function AppInner() {
       } />
     </Routes>
 
+    {/* ── Admin announcement (System Settings); not on public customer pages ── */}
+    {user && !location.pathname.startsWith('/track/') && !location.pathname.startsWith('/drive/') && !location.pathname.endsWith('/print') && <AnnouncementBanner />}
+
+    {/* ── Terms and Conditions: signed-in users who haven't agreed to the current version must agree first ── */}
+    {user && user.terms_accepted === false && !['/terms', '/privacy'].includes(location.pathname) && !location.pathname.startsWith('/track/') && !location.pathname.startsWith('/drive/') && (
+      <TermsGate />
+    )}
+
     {/* ── Full-page onboarding overlay for new users ──────── */}
     {/* Never over public customer pages such as /track/:token */}
-    {showOnboarding && user && user.company_type !== 'transporter' && !location.pathname.startsWith('/track/') && !location.pathname.startsWith('/drive/') && !location.pathname.endsWith('/print') && location.pathname !== '/privacy' && (
+    {showOnboarding && user && user.terms_accepted !== false && user.company_type !== 'transporter' && !location.pathname.startsWith('/track/') && !location.pathname.startsWith('/drive/') && !location.pathname.endsWith('/print') && location.pathname !== '/privacy' && (
       <OnboardingFlow
         onNavigate={(dest) => {
           setShowOnboarding(false)
@@ -408,7 +432,7 @@ function AppInner() {
     )}
 
     {/* ── Guided tour: starts once per page for first-time users; "?" button replays it ── */}
-    <TourManager user={user} suspended={showOnboarding && user?.company_type !== 'transporter'} navigate={rnav} />
+    <TourManager user={user} suspended={user?.terms_accepted === false || (showOnboarding && user?.company_type !== 'transporter')} navigate={rnav} />
     </>
   )
 }

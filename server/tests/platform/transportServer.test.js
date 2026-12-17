@@ -30,7 +30,7 @@ const PORT = 5000 + Math.floor(Math.random() * 90)
     if (!up) return
     const reg = async (who, account_type) => {
       const r = await fetch(base + '/api/auth/register', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ full_name: who, email: `${who}.${Date.now()}.${crypto.randomBytes(3).toString('hex')}@example.com`, password: 'Tr-pass-123', confirm_password: 'Tr-pass-123', company_name: `${who} Co`, account_type }) })
+        body: JSON.stringify({ full_name: who, email: `${who}.${Date.now()}.${crypto.randomBytes(3).toString('hex')}@example.com`, password: 'Tr-pass-123', confirm_password: 'Tr-pass-123', company_name: `${who} Co`, accept_terms: true, account_type }) })
       return { h: { Cookie: (r.headers.get('set-cookie') || '').split(';')[0] }, user: (await r.json()).user }
     }
     const go = async (m, u, h, body) => { const r = await fetch(base + '/api' + u, { method: m, headers: { ...h, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined }); let b = null; try { b = await r.json() } catch {} return { s: r.status, b } }

@@ -1,11 +1,14 @@
 /* BOE helpers
    COPIED VERBATIM from src/pages/LunaraeBOE.jsx (sha256 7d44ea20ddb0…) by a generator so the new
    BOE workspace (/boe/workspace) runs exactly the same calculation and API flow as /boe.
-   LunaraeBOE.jsx is protected and was not modified. Do not change the logic here without
+   On 17 Dec 2026 the ASYCUDA XML generator (line consolidation + XML escaping) was updated in
+   both copies, with the owner's approval. Do not change the logic here without
    changing it there too — or, once the workspace replaces /boe, delete the copy in LunaraeBOE. */
 /* Duty, VAT, excise, surtax, CBCA, licences and prohibitions all come from the server
    (SI 203/2022 tariff + supplied SIs). This page no longer holds its own HS table: the
    local 236-code table used to override the server's rates and controls (defect D2). */
+
+import { consolidateLines, consolidatePreference } from './consolidate.js';
 
 // Normalise HS code — strip dots, pad to 8 digits
 function normaliseHS(raw) {
@@ -185,7 +188,10 @@ const COUNTRY_CODES = {
 /* ═══════════════════════════════════════════════════════════════════
    ASYCUDA XML GENERATOR
    ═══════════════════════════════════════════════════════════════════ */
-function generateASYCUDAXml(boe, rbzRate) {
+// opts.consolidate (default: the user's choice, on unless turned off): lines with the same tariff code and the same tax treatment become one
+// ASYCUDA item (./consolidate.js — totals unchanged, flagged lines and vehicles kept on their own).
+function generateASYCUDAXml(boe, rbzRate, opts = {}) {
+  const xesc = v => String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const now = new Date();
   const dateStr = now.toISOString().split("T")[0];
   const ref = `LUN-${Date.now().toString().slice(-8)}`;
@@ -205,7 +211,9 @@ function generateASYCUDAXml(boe, rbzRate) {
   const n = (v, d=2) => Number(v||0).toFixed(d);
   const nn = v => Number(v||0);
 
-  const itemsXml = (boe.line_items || []).map(item => {
+  const combine = opts.consolidate ?? consolidatePreference();
+  const xmlItems = combine ? consolidateLines(boe.line_items, { origin: originCode }).items : (boe.line_items || []);
+  const itemsXml = xmlItems.map(item => {
     const fob = nn(item.fob_value_usd);
     const cif = nn(item.cif_value_usd);
     const cifZwg = cif * rbz;
@@ -247,8 +255,8 @@ function generateASYCUDAXml(boe, rbzRate) {
     </Tarification>
     <Goods_description>
       <Country_of_origin_code>${originCode}</Country_of_origin_code>
-      <Description_of_goods>${String(item.description||"").slice(0,70)}</Description_of_goods>
-      <Commercial_Description>${String(item.description||"").slice(0,70)}</Commercial_Description>
+      <Description_of_goods>${xesc(String(item.description||"").slice(0,70))}</Description_of_goods>
+      <Commercial_Description>${xesc(String(item.commercial_description||item.description||"").slice(0,70))}</Commercial_Description>
     </Goods_description>
     <Licence_number>${item.import_licence_required?"REQD":"OGIL"}</Licence_number>
     <Taxation>
@@ -285,7 +293,7 @@ ${taxXml}
   <Property>
     <Forms><Number_of_the_form>1</Number_of_the_form><Total_number_of_forms>1</Total_number_of_forms></Forms>
     <Nbers>
-      <Total_number_of_items>${(boe.line_items||[]).length}</Total_number_of_items>
+      <Total_number_of_items>${xmlItems.length}</Total_number_of_items>
       <Total_number_of_packages>${(boe.line_items||[]).reduce((s,i)=>s+(i.quantity||0),0)}</Total_number_of_packages>
     </Nbers>
     <Date_of_declaration>${dateStr}</Date_of_declaration>
@@ -301,12 +309,12 @@ ${taxXml}
     </Type>
   </Identification>
   <Traders>
-    <Exporter><Exporter_name>${(boe.exporter||"").toUpperCase()}</Exporter_name></Exporter>
-    <Consignee><Consignee_name>${(boe.importer||"").toUpperCase()}</Consignee_name></Consignee>
+    <Exporter><Exporter_name>${xesc((boe.exporter||"").toUpperCase())}</Exporter_name></Exporter>
+    <Consignee><Consignee_name>${xesc((boe.importer||"").toUpperCase())}</Consignee_name></Consignee>
   </Traders>
   <Declarant>
     <Declarant_code>${boe.importer_tin||""}</Declarant_code>
-    <Declarant_name>${(boe.importer||"").toUpperCase()}</Declarant_name>
+    <Declarant_name>${xesc((boe.importer||"").toUpperCase())}</Declarant_name>
     <Reference><Number>${ref}</Number></Reference>
   </Declarant>
   <General_information>
@@ -349,8 +357,8 @@ ${itemsXml}
 </ASYCUDA>`;
 }
 
-function downloadXml(boe, rbzRate) {
-  const xml = generateASYCUDAXml(boe, rbzRate);
+function downloadXml(boe, rbzRate, opts) {
+  const xml = generateASYCUDAXml(boe, rbzRate, opts);
   const blob = new Blob([xml], { type:"application/xml;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");

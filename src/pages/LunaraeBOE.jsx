@@ -4,6 +4,8 @@ import ClassificationReviewModal from "../components/review/ClassificationReview
 import ProcessingProgress from "../components/processing/ProcessingProgress.jsx";
 import InvoiceReviewGrid from "../components/invoice/InvoiceReviewGrid.jsx";
 import ReadinessScore from '../components/invoice/ReadinessScore.jsx'
+import { consolidateLines, consolidatePreference, setConsolidatePreference } from "../features/boe/consolidate.js";
+import ConsolidationPanel from "../features/boe/ConsolidationPanel.jsx";
 import RepairSuggestions from '../components/invoice/RepairSuggestions.jsx'
 import DebugPanel from '../components/invoice/DebugPanel.jsx'
 import DocumentTimeline from '../components/invoice/DocumentTimeline.jsx'
@@ -190,7 +192,10 @@ const COUNTRY_CODES = {
 /* ═══════════════════════════════════════════════════════════════════
    ASYCUDA XML GENERATOR
    ═══════════════════════════════════════════════════════════════════ */
-function generateASYCUDAXml(boe, rbzRate) {
+// opts.consolidate (default: the user's choice, on unless turned off): lines with the same tariff code and the same tax treatment become one
+// ASYCUDA item (./consolidate.js — totals unchanged, flagged lines and vehicles kept on their own).
+function generateASYCUDAXml(boe, rbzRate, opts = {}) {
+  const xesc = v => String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const now = new Date();
   const dateStr = now.toISOString().split("T")[0];
   const ref = `LUN-${Date.now().toString().slice(-8)}`;
@@ -210,7 +215,9 @@ function generateASYCUDAXml(boe, rbzRate) {
   const n = (v, d=2) => Number(v||0).toFixed(d);
   const nn = v => Number(v||0);
 
-  const itemsXml = (boe.line_items || []).map(item => {
+  const combine = opts.consolidate ?? consolidatePreference();
+  const xmlItems = combine ? consolidateLines(boe.line_items, { origin: originCode }).items : (boe.line_items || []);
+  const itemsXml = xmlItems.map(item => {
     const fob = nn(item.fob_value_usd);
     const cif = nn(item.cif_value_usd);
     const cifZwg = cif * rbz;
@@ -252,8 +259,8 @@ function generateASYCUDAXml(boe, rbzRate) {
     </Tarification>
     <Goods_description>
       <Country_of_origin_code>${originCode}</Country_of_origin_code>
-      <Description_of_goods>${String(item.description||"").slice(0,70)}</Description_of_goods>
-      <Commercial_Description>${String(item.description||"").slice(0,70)}</Commercial_Description>
+      <Description_of_goods>${xesc(String(item.description||"").slice(0,70))}</Description_of_goods>
+      <Commercial_Description>${xesc(String(item.commercial_description||item.description||"").slice(0,70))}</Commercial_Description>
     </Goods_description>
     <Licence_number>${item.import_licence_required?"REQD":"OGIL"}</Licence_number>
     <Taxation>
@@ -290,7 +297,7 @@ ${taxXml}
   <Property>
     <Forms><Number_of_the_form>1</Number_of_the_form><Total_number_of_forms>1</Total_number_of_forms></Forms>
     <Nbers>
-      <Total_number_of_items>${(boe.line_items||[]).length}</Total_number_of_items>
+      <Total_number_of_items>${xmlItems.length}</Total_number_of_items>
       <Total_number_of_packages>${(boe.line_items||[]).reduce((s,i)=>s+(i.quantity||0),0)}</Total_number_of_packages>
     </Nbers>
     <Date_of_declaration>${dateStr}</Date_of_declaration>
@@ -306,12 +313,12 @@ ${taxXml}
     </Type>
   </Identification>
   <Traders>
-    <Exporter><Exporter_name>${(boe.exporter||"").toUpperCase()}</Exporter_name></Exporter>
-    <Consignee><Consignee_name>${(boe.importer||"").toUpperCase()}</Consignee_name></Consignee>
+    <Exporter><Exporter_name>${xesc((boe.exporter||"").toUpperCase())}</Exporter_name></Exporter>
+    <Consignee><Consignee_name>${xesc((boe.importer||"").toUpperCase())}</Consignee_name></Consignee>
   </Traders>
   <Declarant>
     <Declarant_code>${boe.importer_tin||""}</Declarant_code>
-    <Declarant_name>${(boe.importer||"").toUpperCase()}</Declarant_name>
+    <Declarant_name>${xesc((boe.importer||"").toUpperCase())}</Declarant_name>
     <Reference><Number>${ref}</Number></Reference>
   </Declarant>
   <General_information>
@@ -354,8 +361,8 @@ ${itemsXml}
 </ASYCUDA>`;
 }
 
-function downloadXml(boe, rbzRate) {
-  const xml = generateASYCUDAXml(boe, rbzRate);
+function downloadXml(boe, rbzRate, opts) {
+  const xml = generateASYCUDAXml(boe, rbzRate, opts);
   const blob = new Blob([xml], { type:"application/xml;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -454,6 +461,8 @@ export default function LunaraeV2({ onNavigate }) {
   const [error, setError]         = useState(null);
   const [pdfLoading, setPdfLoading] = useState(false);
   const [xmlLoading, setXmlLoading] = useState(false);
+  // Combine lines with the same tariff code into one ASYCUDA item (features/boe/consolidate.js; owner-approved 2026-12-17)
+  const [combineLines, setCombineLines] = useState(consolidatePreference);
   const [reviewItem, setReviewItem] = useState(null); // { item, index }
   const [dragging, setDragging]   = useState(false);
   const [showWsModal, setShowWsModal] = useState(false);
@@ -1137,7 +1146,7 @@ export default function LunaraeV2({ onNavigate }) {
         )}
         {result && (
           <>
-            <button className="lb lx hm" onClick={()=>{setXmlLoading(true);try{downloadXml(result,rbzRate)}finally{setXmlLoading(false)}}} disabled={xmlLoading} style={{ fontSize:11, padding:"7px 13px" }}>
+            <button className="lb lx hm" onClick={()=>{setXmlLoading(true);try{downloadXml(result,rbzRate,{consolidate:combineLines})}finally{setXmlLoading(false)}}} disabled={xmlLoading} style={{ fontSize:11, padding:"7px 13px" }}>
               {xmlLoading?"…":"↓"} ASYCUDA XML
             </button>
           </>
@@ -1520,7 +1529,7 @@ export default function LunaraeV2({ onNavigate }) {
                     >
                       💾 Save as Worksheet
                     </button>
-                    <button className="lb lx" onClick={()=>{setXmlLoading(true);try{downloadXml(result,rbzRate)}finally{setXmlLoading(false)}}} disabled={xmlLoading} style={{ fontSize:11, padding:"6px 12px" }}>
+                    <button className="lb lx" onClick={()=>{setXmlLoading(true);try{downloadXml(result,rbzRate,{consolidate:combineLines})}finally{setXmlLoading(false)}}} disabled={xmlLoading} style={{ fontSize:11, padding:"6px 12px" }}>
                       {xmlLoading?"…":"↓"} ASYCUDA XML
                     </button>
                   </div>
@@ -1728,12 +1737,15 @@ export default function LunaraeV2({ onNavigate }) {
               <div className="lcard" style={{ textAlign:"center", padding:24 }}>
                 <div style={{ fontSize:13, fontWeight:600, color:"#f8fafc", marginBottom:6 }}>Export Documents</div>
                 <div style={{ fontSize:12, color:"#475569", marginBottom:18 }}>Download your completed BOE for ZIMRA submission</div>
-                <button className="lb lx" onClick={()=>{setXmlLoading(true);try{downloadXml(result,rbzRate)}finally{setXmlLoading(false)}}} disabled={xmlLoading} style={{ minWidth:200 }}>
+                <div style={{ textAlign:"left", maxWidth:520, margin:"0 auto 18px", padding:"12px 14px", border:"1px solid #1e293b", borderRadius:10 }}>
+                  <ConsolidationPanel dark lines={result.line_items || []} origin={COUNTRY_CODES[result.country_of_origin] || ""} combine={combineLines} onToggle={on => { setCombineLines(on); setConsolidatePreference(on); }} />
+                </div>
+                <button className="lb lx" onClick={()=>{setXmlLoading(true);try{downloadXml(result,rbzRate,{consolidate:combineLines})}finally{setXmlLoading(false)}}} disabled={xmlLoading} style={{ minWidth:200 }}>
                   {xmlLoading ? <span className="spin" style={{ width:14,height:14,border:"2px solid rgba(255,255,255,.3)",borderTop:"2px solid #fff",borderRadius:"50%",display:"inline-block" }}/> : "📂"}
                   Download ASYCUDA XML
                 </button>
                 <div style={{ marginTop:12, fontSize:10, color:"#334155" }}>
-                  XML formatted for ZIMRA ASYCUDA World · {result.line_items?.length||0} line items · SI 203/2022 tariff
+                  XML formatted for ZIMRA ASYCUDA World · {result.line_items?.length||0} invoice lines{combineLines ? ` → ${consolidateLines(result.line_items || [], { origin: COUNTRY_CODES[result.country_of_origin] || "" }).items.length} ASYCUDA items` : ""} · SI 203/2022 tariff
                 </div>
               </div>
             </div>

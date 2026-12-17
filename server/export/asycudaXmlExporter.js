@@ -17,6 +17,7 @@
 
 const { ZW_VAT_RATE } = require('../constants');
 const { DEFAULT_TAX_CODES } = require('./asycudaTaxCodes');
+const { consolidateLines } = require('./consolidateLines');
 
 // ── Lookup tables ─────────────────────────────────────────────────────────────
 
@@ -182,8 +183,31 @@ function taxationLines(item, rbz, codes = DEFAULT_TAX_CODES) {
   return { xml, total: lines.reduce((t, l) => t + l.amount, 0), omitted }
 }
 
-/** taxCodes: from export/asycudaTaxCodes.js (defaults 101 duty, 102 VAT, 103 surtax). */
-function generateXml(ws, rbzRate, taxCodes = DEFAULT_TAX_CODES) {
+/**
+ * The items that go into the XML. With consolidate on (the default), invoice lines that share the
+ * same tariff code and every tax/permit attribute become ONE ASYCUDA item, using the same rules as
+ * the BOE pages (export/consolidateLines.js, generated from src/features/boe/consolidate.js).
+ * Amounts are summed, never recalculated. Lines whose recalculation failed are kept on their own.
+ * @returns {{ items: object[], stats: object|null, separate: object[] }}
+ */
+function declarationItems(ws, { consolidate = true } = {}) {
+  const lines = (Array.isArray(ws.line_items) ? ws.line_items : []).map((l, i) => ({
+    ...l,
+    line_no: l.line_no != null ? l.line_no : i + 1,
+    hs_code: l.hs_code || l.approved_hs,
+    description: l.description || l.desc,
+    quantity: l.quantity != null ? l.quantity : l.qty,
+    review_required: l.review_required || !!l._recalc_error,
+  }));
+  if (!consolidate) return { items: lines, stats: null, separate: [] };
+  const origin = resolveCountryCode(ws.country_of_export || ws.country_of_origin || '', 'ZW');
+  const r = consolidateLines(lines, { origin });
+  return { items: r.items, stats: r.stats, separate: r.separate };
+}
+
+/** taxCodes: from export/asycudaTaxCodes.js (defaults 101 duty, 102 VAT, 103 surtax).
+ *  opts.consolidate (default true): combine same-tariff lines — see declarationItems(). */
+function generateXml(ws, rbzRate, taxCodes = DEFAULT_TAX_CODES, opts = {}) {
   const now     = new Date();
   const dateStr = now.toISOString().split('T')[0];
   const ref     = `LUN-${Date.now().toString().slice(-8)}`;
@@ -210,7 +234,7 @@ function generateXml(ws, rbzRate, taxCodes = DEFAULT_TAX_CODES) {
   const freightUsd    = nn(ws.freight_usd);
   const insuranceUsd  = nn(ws.insurance_usd);
   const totalCifUsd   = nn(ws.cif_value_usd) || (totalFob + freightUsd + insuranceUsd);
-  const items         = Array.isArray(ws.line_items) ? ws.line_items : [];
+  const items         = declarationItems(ws, opts).items;
 
   const itemsXml = items.map((item, idx) => {
     const fob       = nn(item.fob_value_usd);
@@ -227,6 +251,7 @@ function generateXml(ws, rbzRate, taxCodes = DEFAULT_TAX_CODES) {
     const totalTax  = tax.total;
     const hs        = normaliseHS(item.hs_code || item.approved_hs);
     const desc      = xe(String(item.description || item.desc || '').slice(0, 70));
+    const commDesc  = xe(String(item.commercial_description || item.description || item.desc || '').slice(0, 70));
     const qty       = item.quantity || item.qty || 0;
     const dutyRate  = nn(item.duty_rate) * 100; // duty_rate stored as decimal (0.4 → 40%)
     const freightShare = fob > 0 && totalFob > 0 ? fob / totalFob : 0;
@@ -250,7 +275,7 @@ function generateXml(ws, rbzRate, taxCodes = DEFAULT_TAX_CODES) {
     <Goods_description>
       <Country_of_origin_code>${exportCountryCode}</Country_of_origin_code>
       <Description_of_goods>${desc}</Description_of_goods>
-      <Commercial_Description>${desc}</Commercial_Description>
+      <Commercial_Description>${commDesc}</Commercial_Description>
     </Goods_description>
     <Licence_number>${item.import_licence_required ? 'REQD' : 'OGIL'}</Licence_number>
     <Taxation>
@@ -381,4 +406,4 @@ function safeFilename(ws) {
   return `${base}.xml`;
 }
 
-module.exports = { validateWorksheet, generateXml, taxationLines, safeFilename };
+module.exports = { validateWorksheet, generateXml, declarationItems, taxationLines, safeFilename };

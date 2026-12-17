@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react'
 import { useAuth } from '../context/AuthContext.jsx'
 import { API } from '../config/api.js'
 import WelcomeGiftBanner from '../components/welcome/WelcomeGiftBanner.jsx'
+import FeatureShowcase from '../components/showcase/FeatureShowcase.jsx'
+import DutyDueCard from '../components/duty/DutyDueCard.jsx'
 import {
   FilePlus, FileText, Brain, ClipboardCheck, BarChart2, ArrowUpRight,
   Zap, TrendingUp, TrendingDown, CheckCircle, AlertTriangle, Clock,
@@ -269,6 +271,10 @@ export default function Dashboard({ onNavigate }) {
             </button>
           </div>
         </div>
+
+        {/* ── What's new: short looping demo of a feature (components/showcase/features.js) ── */}
+        <DutyDueCard onNavigate={onNavigate} />
+        <FeatureShowcase onNavigate={onNavigate} />
 
         {/* ── KPI tiles ─────────────────────────────────── */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(220px,1fr))', gap: 16, marginBottom: 28 }}>

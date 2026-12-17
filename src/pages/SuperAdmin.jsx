@@ -6,7 +6,7 @@ import {
   Search, Menu, X, ChevronLeft, TrendingUp, TrendingDown,
   Activity, AlertTriangle, CheckCircle, XCircle,
   LogOut, Database, Zap, Globe, Home, ExternalLink,
-  RefreshCw, Copy, ArrowRight, Brain, DollarSign, AlertCircle, Clock, Gift,
+  RefreshCw, Copy, ArrowRight, Brain, DollarSign, AlertCircle, Clock, Gift, Mail,
 } from 'lucide-react'
 import RecentActivityWidget, { AuditKpiWidgets, MostActiveUsersWidget } from '../components/activity/RecentActivityWidget.jsx'
 import ActivityCenter from './ActivityCenter.jsx'
@@ -19,6 +19,8 @@ import SiteContentEditor from '../components/admin/SiteContentEditor.jsx'
 import AsycudaTaxCodesEditor from '../components/admin/AsycudaTaxCodesEditor.jsx'
 import LearningEngineAdmin from '../components/admin/LearningEngineAdmin.jsx'
 import WelcomeOutreachAdmin from '../components/admin/WelcomeOutreachAdmin.jsx'
+import EmailCampaignsAdmin from '../components/admin/EmailCampaignsAdmin.jsx'
+import SystemSettingsAdmin from '../components/admin/SystemSettingsAdmin.jsx'
 
 /* ── Responsive hook ──────────────────────────────────────── */
 function useIsMobile(bp = 768) {
@@ -1396,9 +1398,6 @@ function StubSection({ title, subtitle, Icon: Ic, desc }) {
 function SectionBoeActivity() {
   return <StubSection title="BOE Activity" subtitle="Live feed of all submissions" Icon={FileText} desc="Real-time feed of BOE submissions across all companies. Filter by company, date range, and status. Coming soon." />
 }
-function SectionSettings() {
-  return <StubSection title="System Settings" subtitle="Platform configuration" Icon={Settings} desc="API keys, rate limits, AI service configuration, feature flags, and platform-wide settings. Coming soon." />
-}
 function SectionSupport() {
   return <StubSection title="Support" subtitle="User tickets and admin notes" Icon={HelpCircle} desc="User support requests, admin notes, and escalation management. Coming soon." />
 }
@@ -1880,6 +1879,7 @@ const SECTIONS = [
   { id: 'asycuda_tax_codes',    label: 'ASYCUDA Tax Codes',    Icon: Database      },
   { id: 'learning_engine',      label: 'Learning Engine',      Icon: Brain         },
   { id: 'welcome_messages',     label: 'Welcome Messages',     Icon: Gift          },
+  { id: 'email_campaigns',      label: 'Email Campaigns',      Icon: Mail          },
   { id: 'settings',             label: 'System Settings',      Icon: Settings      },
   { id: 'support',              label: 'Support',              Icon: HelpCircle    },
 ]
@@ -2160,7 +2160,8 @@ export default function SuperAdmin({ onNavigate }) {
             {section === 'asycuda_tax_codes'     && <AsycudaTaxCodesEditor />}
             {section === 'learning_engine'       && <LearningEngineAdmin />}
             {section === 'welcome_messages'      && <WelcomeOutreachAdmin />}
-            {section === 'settings'              && <SectionSettings />}
+            {section === 'email_campaigns'       && <EmailCampaignsAdmin />}
+            {section === 'settings'              && <SystemSettingsAdmin />}
             {section === 'support'               && <SectionSupport />}
           </main>
         </div>

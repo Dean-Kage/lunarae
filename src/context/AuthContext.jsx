@@ -43,6 +43,20 @@ export function AuthProvider({ children }) {
     return data.user
   }, [])
 
+  // Agree to the current Terms and Conditions (shown by components/TermsGate.jsx)
+  const acceptTerms = useCallback(async (version) => {
+    const res  = await fetch(`${API}/api/auth/accept-terms`, {
+      ...CREDS,
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({ accept_terms: true, version }),
+    })
+    const data = await res.json().catch(() => ({}))
+    if (!res.ok) throw new Error(data.error || 'Could not save — please try again')
+    setUser(u => (u ? { ...u, terms_accepted: true, terms_version: data.terms_version || version } : u))
+    return true
+  }, [])
+
   const logout = useCallback(async () => {
     try {
       await fetch(`${API}/api/auth/logout`, { ...CREDS, method: 'POST', headers: { 'Content-Type': 'application/json' } })
@@ -76,7 +90,7 @@ export function AuthProvider({ children }) {
   }, [])
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, updateProfile, changePassword }}>
+    <AuthContext.Provider value={{ user, loading, login, register, logout, updateProfile, changePassword, acceptTerms }}>
       {children}
     </AuthContext.Provider>
   )

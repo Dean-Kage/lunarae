@@ -160,6 +160,26 @@ const welcomeRouters = require('./welcome/routes').createWelcomeRouters({
 })
 app.use('/api/welcome',       welcomeRouters.userRouter)
 app.use('/api/admin/welcome', welcomeRouters.adminRouter)
+// Email campaigns: feature announcements (super_admin sends; signed unsubscribe link); migration 0014
+const campaignRouters = require('./campaigns/routes').createCampaignRouters({
+  db: require('./db'), verify: require('./middleware/auth'), requireRole: require('./middleware/requireRole'),
+})
+app.use('/api/email',           campaignRouters.publicRouter)
+app.use('/api/admin/campaigns', campaignRouters.adminRouter)
+// System settings: announcement banner, sign-ups on/off, supplier lookup limits + read-only health; migration 0017
+const settingsRouters = require('./settings/routes').createSettingsRouters({
+  db: require('./db'), verify: require('./middleware/auth'), requireRole: require('./middleware/requireRole'),
+  settings: require('./settings/settingsService').sharedSettings(),
+})
+app.use('/api/settings',       settingsRouters.publicRouter)
+app.use('/api/admin/settings', settingsRouters.adminRouter)
+// Duty payment tracker (ZIMRA Public Notice 72 of 2026 — pay within 7 days of assessment); migration 0018
+app.use('/api/duty-tracker', require('./duty/routes').createDutyTrackerRouter({
+  db: require('./db'), verify: require('./middleware/auth'),
+}))
+if (process.env.PLATFORM_JOBS !== 'off' && process.env.DUTY_REMINDERS !== 'off') {
+  require('./duty/reminders').startDutyReminders({ db: require('./db'), mailer: require('./utils/mailer') })
+}
 // Usage-limit fail-open monitoring (see middleware/usageFailOpenMonitor.js)
 app.get('/api/admin/usage-fail-open', require('./middleware/auth'), require('./middleware/requireRole')('super_admin'),
   (req, res) => res.json(require('./middleware/usageFailOpenMonitor').monitor.stats()))
@@ -181,6 +201,11 @@ app.use('/api/invoice',              require('./invoice/invoiceRoutes'))
 app.use('/api/track',                platform.trackingRouter)    // public shipment tracking links
 app.use('/api/drive',                platform.driverRouter)      // driver trip links (no login)
 app.use('/api/v1',                   platform.publicApiRouter)   // organisation API keys
+// Supplier "Look up online" (web search + AI summary, business info only); migration 0016
+app.use('/api/suppliers', require('./suppliers/routes').createSupplierLookupRouter({
+  db: require('./db'), verify: require('./middleware/auth'), limiter: aiLimiter,
+  settings: require('./settings/settingsService').sharedSettings(),
+}))
 app.use('/api',                      platform.apiRouter)         // /whatsapp, /shipments, /integrations
 if (process.env.PLATFORM_JOBS !== 'off') platform.startBackgroundJobs()
 app.use('/api/intelligence/rbz',     rbzRoutes)

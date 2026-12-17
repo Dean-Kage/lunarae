@@ -1,6 +1,7 @@
 'use strict'
 
 const { withType, setCompanyType } = require('../utils/companyType')
+const Terms = require('../terms/terms')
 const router = require('express').Router()
 const { OAuth2Client } = require('google-auth-library')
 const bcrypt = require('bcryptjs')
@@ -155,6 +156,10 @@ router.post('/google', authLimiter, audit('LOGIN', 'user'), async (req, res) => 
       }
       await db.query('UPDATE users SET last_login = NOW() WHERE id = ?', [user.id])
     } else {
+      // Admin → System Settings can pause new sign-ups (existing users above still sign in)
+      if ((await require('../settings/settingsService').settingOr('signups.enabled', true)) === false) {
+        return res.status(403).json({ error: 'New sign-ups are paused for now. If you already have an account, sign in with the email you used before.', code: 'SIGNUPS_PAUSED' })
+      }
       // ── 3. Create new Lunarae company + user ─────────────────────────────
       const companyName = displayName.trim() || email.split('@')[0]
 
@@ -193,7 +198,7 @@ router.post('/google', authLimiter, audit('LOGIN', 'user'), async (req, res) => 
     res.cookie('lunarae_token', token, COOKIE_OPTS)
 
     console.log(`[sso/google] ${isNew ? 'new' : 'existing'} user id=${user.id} email=${user.email}`)
-    return res.json({ token, user: await withType(safeUser(user)), sso: 'google' })
+    return res.json({ token, user: await Terms.withTerms(db, await withType(safeUser(user))), sso: 'google' })
 
   } catch (err) {
     console.error('[sso/google] error:', err.message)

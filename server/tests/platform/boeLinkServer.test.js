@@ -30,7 +30,7 @@ const PORT = 4900 + Math.floor(Math.random() * 90)
     if (!up) return
     const reg = async who => {
       const r = await fetch(base + '/api/auth/register', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ full_name: who, email: `${who}.${Date.now()}.${crypto.randomBytes(3).toString('hex')}@example.com`, password: 'Boe-pass-123', confirm_password: 'Boe-pass-123', company_name: `${who} Co` }) })
+        body: JSON.stringify({ full_name: who, email: `${who}.${Date.now()}.${crypto.randomBytes(3).toString('hex')}@example.com`, password: 'Boe-pass-123', confirm_password: 'Boe-pass-123', company_name: `${who} Co`, accept_terms: true }) })
       return { Cookie: (r.headers.get('set-cookie') || '').split(';')[0] }
     }
     const A = await reg('boea'), B = await reg('boeb')
